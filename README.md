@@ -33,7 +33,8 @@ sends, posts, publishes, pays or signs in **waits for your approval**.
 2. Sign up, preview the site, and change it in chat ("change the headline", "add a gallery").
 3. Publish. The site is served at `<slug>.<PLATFORM_DOMAIN>` after you approve it. `/s/<slug>` is the same page.
 4. A contact form on the live site creates a lead in the CRM (`/crm`).
-5. The dashboard (`/dashboard`) shows the website, leads, and the AI Team. The AI Team stays locked until you upgrade. Upgrade is a Razorpay test stub and does not charge a card.
+5. **Projects** (`/projects`) is home after sign-in. The builder is a chat on the left and a live preview on the right. **Settings** (`/account`) covers profile, workspace, domains, plan and usage, integrations, and team.
+6. The AI Team is open for every account (`AI_TEAM_UNLOCKED` defaults to true). Industry screens and Bot Mode stay available. Set the flag to `false` to bring the lock back. Upgrade remains a Razorpay test stub and does not charge a card.
 
 The short click-path is `docs/LAUNCH-DEMO.md`. What is done and what is next is `docs/LAUNCH-PLAN.md`.
 

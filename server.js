@@ -150,11 +150,8 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/board.html') { // groups + task boards (shown inside the Groups tab)
       return send(res, 200, await fs.readFile(path.join(dir, 'board.html')), 'text/html; charset=utf-8');
     }
-    if (req.method === 'GET' && (url.pathname === '/start' || url.pathname === '/studio' || url.pathname === '/studio.html')) {
-      return send(res, 200, await fs.readFile(path.join(dir, 'studio.html')), 'text/html; charset=utf-8');
-    }
-    if (req.method === 'GET' && (url.pathname === '/dashboard' || url.pathname === '/dash.html')) {
-      return send(res, 200, await fs.readFile(path.join(dir, 'dash.html')), 'text/html; charset=utf-8');
+    if (req.method === 'GET' && ['/start', '/studio', '/studio.html', '/dashboard', '/dash.html', '/projects', '/account', '/team'].includes(url.pathname)) {
+      return send(res, 200, await fs.readFile(path.join(dir, 'shell.html')), 'text/html; charset=utf-8');
     }
     if (req.method === 'GET' && (url.pathname === '/crm' || url.pathname === '/crm/' || url.pathname === '/crm.html')) {
       return send(res, 200, await fs.readFile(path.join(dir, 'crm.html')), 'text/html; charset=utf-8');

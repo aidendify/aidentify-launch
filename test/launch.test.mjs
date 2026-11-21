@@ -163,7 +163,8 @@ test('a published form stores the lead and creates a CRM business', async () => 
     assert.equal(dash.d.leads[0].name, 'Meera Nair');
     assert.equal(dash.d.leads[0].crm.business_id > 0, true);
     assert.equal(dash.d.plan, 'website');
-    assert.equal(dash.d.team.every((t) => t.locked), true);
+    assert.equal(dash.d.unlocked, true);
+    assert.equal(dash.d.team.every((t) => t.locked), false, 'AI Team is open unless AI_TEAM_UNLOCKED is false');
     const crm = await fetch(s.base + '/api/crm/v1/businesses?q=Meera', { headers: auth(token) });
     const rows = await crm.json();
     assert.equal(crm.status, 200, JSON.stringify(rows));
@@ -172,6 +173,26 @@ test('a published form stores the lead and creates a CRM business', async () => 
     assert.equal(up.d.plan, 'team');
     assert.equal(up.d.payment.mode, 'test');
     assert.equal(up.d.payment.charged, false);
+    assert.equal(up.d.team.every((t) => t.locked), false);
+    const pages = await Promise.all(['/projects', '/account', '/team', '/studio'].map((p) => fetch(s.base + p)));
+    for (const r of pages) assert.equal(r.status, 200);
+    const teamHtml = await (await fetch(s.base + '/team')).text();
+    assert.match(teamHtml, /AI Team/);
+    assert.match(teamHtml, /Bot Mode/);
+    assert.match(await (await fetch(s.base + '/account')).text(), /Plan and usage/);
+    assert.match(await (await fetch(s.base + '/projects')).text(), /Projects/);
+  } finally { await s.stop(); }
+});
+
+test('the AI Team lock returns only when AI_TEAM_UNLOCKED is false', async () => {
+  const s = await startServer({ RATE_LIMIT: 'off', AI_PROVIDER: 'mock', AI_MOCK: 'on', AI_TEAM_UNLOCKED: 'false' });
+  try {
+    const token = await owner(s, 'locked@brightbean.example');
+    const dash = await s.api('/api/launch', undefined, token);
+    assert.equal(dash.d.unlocked, false);
+    assert.equal(dash.d.team.every((t) => t.locked), true);
+    const up = await s.api('/api/launch/upgrade', {}, token);
+    assert.equal(up.d.plan, 'team');
     assert.equal(up.d.team.every((t) => t.locked), false);
   } finally { await s.stop(); }
 });

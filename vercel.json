@@ -41,15 +41,27 @@
     },
     {
       "source": "/studio",
-      "destination": "/studio.html"
+      "destination": "/shell.html"
     },
     {
       "source": "/start",
-      "destination": "/studio.html"
+      "destination": "/shell.html"
     },
     {
       "source": "/dashboard",
-      "destination": "/dash.html"
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/team",
+      "destination": "/shell.html"
     },
     {
       "source": "/crm",

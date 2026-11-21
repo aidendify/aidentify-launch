@@ -1,46 +1,50 @@
-:root { --ink: #141820; --mute: #5c6573; --line: #e6e1d8; --paper: #f7f4ef; --card: #fffdfb; --accent: #3d35d8; }
+:root { --ink: #f4f5f8; --mute: #a1a7b5; --line: rgba(255,255,255,.1); --paper: #07080d; --card: #12141c; --accent: #4c8dff; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 "Avenir Next", "Segoe UI", sans-serif; }
+html, body { margin: 0; background: radial-gradient(900px 420px at 50% -8%, rgba(76,141,255,.22), transparent 55%), var(--paper); color: var(--ink); font: 17px/1.5 "Avenir Next", "Segoe UI", sans-serif; }
 a { color: inherit; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 6vw; }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; }
-.brand-logo { display: block; }
-.brand-ai { color: #111; }
-.brand-rest { color: #111; }
+.brand-logo { display: block; border-radius: 8px; }
+.brand-ai, .brand-rest { color: #fff; }
 .nav { display: flex; align-items: center; gap: 22px; }
 .nav a { text-decoration: none; color: var(--mute); }
-.btn { background: var(--ink); color: #fff !important; text-decoration: none; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; font: inherit; }
-.btn.big { padding: 14px 22px; }
-.ghost { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; font: inherit; cursor: pointer; }
+.btn { background: #fff; color: #0c0d12 !important; text-decoration: none; border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; font: inherit; font-weight: 650; }
+.btn.big { padding: 12px 20px; background: var(--accent); color: #fff !important; }
+.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: 10px 14px; font: inherit; cursor: pointer; }
 .mob { display: none; }
-.hero { padding: 4vh 6vw 2vh; max-width: 920px; }
-.eyebrow { letter-spacing: .16em; text-transform: uppercase; font-size: 12px; color: var(--accent); margin: 0 0 10px; }
-h1 { font-size: clamp(42px, 6vw, 76px); line-height: .98; letter-spacing: -.045em; margin: 0 0 12px; font-weight: 650; }
-.lede, .sub { color: var(--mute); max-width: 46ch; }
-.prompt { margin-top: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 14px; box-shadow: 0 20px 50px rgba(40, 30, 10, .06); }
-textarea { width: 100%; border: 0; resize: vertical; font: inherit; background: transparent; color: inherit; min-height: 110px; outline: none; }
+.hero { padding: 6vh 6vw 2vh; max-width: 860px; margin: 0 auto; text-align: center; }
+.eyebrow { letter-spacing: .18em; text-transform: uppercase; font-size: 12px; color: var(--accent); margin: 0 0 12px; }
+h1 { font-size: clamp(46px, 7vw, 84px); line-height: .96; letter-spacing: -.05em; margin: 0 auto 14px; font-weight: 650; max-width: 12ch; }
+.lede, .sub { color: var(--mute); }
+.lede { max-width: 46ch; margin: 0 auto; }
+.prompt { margin: 28px auto 0; text-align: left; background: rgba(18,20,28,.9); border: 1px solid var(--line); border-radius: 28px; padding: 16px; box-shadow: 0 0 0 1px rgba(76,141,255,.18), 0 30px 80px rgba(0,0,0,.35); }
+textarea { width: 100%; border: 0; resize: vertical; font: inherit; background: transparent; color: inherit; min-height: 120px; outline: none; }
+textarea::placeholder { color: #6d7382; }
 .prompt-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .hint { color: var(--mute); font-size: 14px; }
-.templates, .how { padding: 28px 6vw 10px; }
+.templates, .how { padding: 36px 6vw 8px; max-width: 1080px; margin: 0 auto; }
 h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -.03em; margin: 0 0 6px; }
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
-.gallery button { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; cursor: pointer; font: inherit; display: grid; gap: 4px; }
+.gallery button { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; cursor: pointer; font: inherit; color: inherit; display: grid; gap: 4px; }
+.gallery button:hover { border-color: rgba(76,141,255,.5); }
 .gallery button span { color: var(--mute); font-size: 14px; }
-.swatch { display: block; height: 72px; border-radius: 12px; margin-bottom: 6px; }
+.swatch { display: block; height: 84px; border-radius: 12px; margin-bottom: 8px; }
 .swatch.cafe { background: linear-gradient(145deg, #3f2a1d, #c4a484); }
-.swatch.clinic { background: linear-gradient(145deg, #0f766e, #d5ebe7); }
-.swatch.coach { background: linear-gradient(145deg, #be123c, #ffd5de); }
-.swatch.property { background: linear-gradient(145deg, #1e3a5f, #d5deea); }
-.swatch.studio { background: linear-gradient(145deg, #111, #ddd); }
-.swatch.local { background: linear-gradient(145deg, #9a3412, #f3d7c4); }
+.swatch.clinic { background: linear-gradient(145deg, #0f766e, #9ee7dc); }
+.swatch.coach { background: linear-gradient(145deg, #9f1239, #fda4af); }
+.swatch.property { background: linear-gradient(145deg, #1e3a5f, #93c5fd); }
+.swatch.studio { background: linear-gradient(145deg, #111, #d4d4d8); }
+.swatch.local { background: linear-gradient(145deg, #9a3412, #fdba74); }
 .how ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.how li { background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--line); display: grid; gap: 6px; }
+.how li { background: var(--card); border-radius: 18px; padding: 18px; border: 1px solid var(--line); display: grid; gap: 8px; }
 .how li span { color: var(--mute); }
-footer { display: flex; justify-content: space-between; gap: 12px; padding: 28px 6vw 40px; color: var(--mute); font-size: 14px; }
+footer { display: flex; justify-content: space-between; gap: 12px; padding: 36px 6vw 48px; color: var(--mute); font-size: 14px; max-width: 1080px; margin: 0 auto; }
 @media (max-width: 800px) {
   .nav { display: none; }
   .mob { display: block; }
-  .mob a { display: block; padding: 8px 0; }
+  .mob a { display: block; padding: 8px 0; color: var(--ink); }
   .gallery, .how ol { grid-template-columns: 1fr; }
+  .hero { text-align: left; }
+  h1 { margin-left: 0; }
 }
