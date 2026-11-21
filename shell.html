@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIdentify Launch</title>
+<link rel="icon" href="/brand/aidentify-logo.svg">
+<link rel="stylesheet" href="/launch.css">
+<script>document.documentElement.dataset.page=(location.pathname.replace(/\/$/,'')||'/projects');</script>
+</head>
+<body>
+<div id="auth" class="auth-wrap" hidden>
+  <form class="auth" id="auth-form">
+    <a class="brand" href="/" aria-label="AIdentify home"><img src="/brand/aidentify-logo.svg" alt="" width="28" height="28"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></a>
+    <h1 id="auth-title">Create your account</h1>
+    <p class="muted" id="auth-copy">Then we draft the website from what you wrote.</p>
+    <label>Your name<input id="nm" autocomplete="name"></label>
+    <label>Email<input id="em" type="email" autocomplete="email"></label>
+    <label>Password<input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+    <label>Describe your business or idea<textarea id="idea" rows="4" placeholder="Describe your business or idea"></textarea></label>
+    <div class="row"><button type="button" id="mic">Speak</button><button type="submit" class="primary" id="enter">Continue</button></div>
+    <p><button type="button" id="swap" class="ghost">I already have an account</button></p>
+    <p class="muted" id="err" role="status"></p>
+  </form>
+</div>
+<div id="shell" class="shell" hidden>
+  <aside class="side">
+    <a class="brand" href="/projects" aria-label="AIdentify home"><img src="/brand/aidentify-logo.svg" alt="" width="28" height="28"><span><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a>
+    <nav class="nav" aria-label="Workspace">
+      <a href="/projects" data-nav="/projects">Projects</a>
+      <a href="/studio" data-nav="/studio">Builder</a>
+      <a href="/dashboard" data-nav="/dashboard">Dashboard</a>
+      <a href="/crm" data-nav="/crm">CRM</a>
+      <a href="/team" data-nav="/team">AI Team</a>
+      <a href="/account" data-nav="/account">Settings</a>
+    </nav>
+    <div class="grow"></div>
+    <button type="button" id="out" class="ghost">Sign out</button>
+  </aside>
+  <div class="main">
+    <section class="view view-projects pad" id="view-projects">
+      <p class="eyebrow">Workspace</p>
+      <h1>Projects</h1>
+      <p class="muted">Your website, your leads, and your AI team live here.</p>
+      <div class="cards" id="project-cards"></div>
+      <form class="composer" id="home-prompt">
+        <label class="sr">Describe a change or a new idea<textarea id="home-idea" rows="3" placeholder="Describe a change or a new idea"></textarea></label>
+        <div class="row"><span class="sp"></span><button class="primary" type="submit">Continue in the builder</button></div>
+      </form>
+    </section>
+    <section class="view view-studio" id="view-studio">
+      <div class="topbar">
+        <strong id="site-name">Website</strong>
+        <span class="pill" id="site-pill">Draft</span>
+        <span class="sp"></span>
+        <a id="open-live" href="/projects" target="_blank" rel="noopener" hidden>Open live</a>
+        <button type="button" id="publish" class="primary">Publish</button>
+      </div>
+      <div class="layout">
+        <section class="chat">
+          <div class="row">
+            <select id="template" aria-label="Template"></select>
+            <select id="versions" aria-label="Version history"><option value="">Version history</option></select>
+          </div>
+          <div class="msgs" id="msgs"></div>
+          <label>Edit the site<textarea id="edit" rows="3" placeholder="Change the headline, add a gallery..."></textarea></label>
+          <div class="row"><button type="button" id="mic2">Speak</button><button type="button" class="primary" id="send">Update</button></div>
+          <p class="muted" id="note" role="status"></p>
+        </section>
+        <section class="preview">
+          <div class="preview-bar">
+            <button type="button" data-device="desktop" class="on">Desktop</button>
+            <button type="button" data-device="tablet">Tablet</button>
+            <button type="button" data-device="phone">Phone</button>
+          </div>
+          <div class="frame-wrap" id="frame-wrap"><iframe id="frame" title="Website preview"></iframe></div>
+        </section>
+      </div>
+    </section>
+    <section class="view view-dash pad" id="view-dash">
+      <h1>Dashboard</h1>
+      <p class="muted" id="site-status">Loading…</p>
+      <div class="grid2">
+        <article class="card">
+          <h2>Website</h2>
+          <p id="site-link"></p>
+          <p><a href="/studio">Open the builder</a></p>
+          <h2>Recent leads</h2>
+          <div id="leads"></div>
+          <p><a id="open-crm" href="/crm">Open the CRM</a></p>
+        </article>
+        <article class="card">
+          <h2>This month</h2>
+          <p id="usage-line" class="muted"></p>
+          <div class="bar"><span id="usage-bar"></span></div>
+          <h2>Domain</h2>
+          <p class="muted" id="domain-note"></p>
+          <p><a href="/account">Manage domains in Settings</a></p>
+          <h2>AI Team</h2>
+          <p class="muted">Follow-ups, posts, and invoices, with your approval.</p>
+          <p><a href="/team">Open AI Team</a></p>
+        </article>
+      </div>
+    </section>
+    <section class="view view-team pad" id="view-team">
+      <h1>AI Team</h1>
+      <p class="muted" id="team-copy">Every industry workspace is open. Classic screens keep their original layout. Bot Mode is the full workplace.</p>
+      <div class="row">
+        <a class="btn primary" id="bot-link" href="/app?bot=1">Bot Mode</a>
+        <a class="btn" id="classic-link" href="/clinic">Classic home</a>
+      </div>
+      <div class="cards" id="team"></div>
+    </section>
+    <section class="view view-settings pad" id="view-settings">
+      <h1>Settings</h1>
+      <div class="settings">
+        <nav class="set-nav" aria-label="Settings">
+          <button type="button" data-set="profile" class="on">Profile</button>
+          <button type="button" data-set="workspace">Workspace</button>
+          <button type="button" data-set="domains">Domains</button>
+          <button type="button" data-set="plan">Plan and usage</button>
+          <button type="button" data-set="integrations">Integrations</button>
+          <button type="button" data-set="people">Team</button>
+        </nav>
+        <div>
+          <article class="card set" id="set-profile">
+            <h2>Profile</h2>
+            <p id="who" class="muted"></p>
+            <label>Business name<input id="prof-name"></label>
+            <label>What you do<textarea id="prof-about" rows="3"></textarea></label>
+            <label>City<input id="prof-loc"></label>
+            <button type="button" class="primary" id="save-profile">Save profile</button>
+            <p class="muted" id="prof-note" role="status"></p>
+          </article>
+          <article class="card set" id="set-workspace" hidden>
+            <h2>Workspace</h2>
+            <p class="muted">One website per account in this version. The name on the site is edited in the builder.</p>
+            <p id="ws-line"></p>
+          </article>
+          <article class="card set" id="set-domains" hidden>
+            <h2>Domains</h2>
+            <p class="muted">We show the DNS records. Connecting the name waits for your approval. SSL follows once the records match.</p>
+            <label>Domain<input id="domain" placeholder="yourbusiness.com"></label>
+            <div class="row"><button type="button" id="show-dns">Show DNS records</button><button type="button" class="primary" id="connect">Connect domain</button><button type="button" id="verify">Check DNS</button></div>
+            <pre class="records" id="records" hidden></pre>
+            <p class="muted" id="domain-set-note" role="status"></p>
+          </article>
+          <article class="card set" id="set-plan" hidden>
+            <h2>Plan and usage</h2>
+            <p id="plan-line"></p>
+            <p class="muted" id="plan-note"></p>
+            <div class="bar"><span id="plan-bar"></span></div>
+          </article>
+          <article class="card set" id="set-integrations" hidden>
+            <h2>Integrations</h2>
+            <p class="muted">Connections open in the classic workspace: Google, email, WhatsApp, and social accounts. Nothing sends until you approve it.</p>
+            <p><a id="integ-link" href="/app">Open classic connections</a></p>
+          </article>
+          <article class="card set" id="set-people" hidden>
+            <h2>Team</h2>
+            <p class="muted">You are the owner. Extra people are added in the CRM.</p>
+            <p><a href="/crm">Open CRM members</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="/launch.js"></script>
+</body>
+</html>

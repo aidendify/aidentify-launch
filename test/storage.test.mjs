@@ -47,9 +47,11 @@ test('postgres store', { skip: URL_ ? false : 'no test database (set DATABASE_UR
     await t.test('schema, migrations are idempotent', async () => {
       await st.init(); const st2 = sqlStore(c.q, { schema, driver: c.driver }); await st2.init();
       const m = await c.q(`select version from "${schema}".agentsphere_migrations order by version`);
-      assert.deepEqual(m.map((r) => Number(r.version)), [1, 2, 3, 4]);
+      assert.deepEqual(m.map((r) => Number(r.version)), [1, 2, 3, 4, 5, 6]);
       const ix = await c.q(`select indexname from pg_indexes where schemaname = $1`, [schema]);
       assert.ok(ix.some((r) => r.indexname === 'agentsphere_kv_k_prefix'));
+      const tables = await c.q(`select tablename from pg_tables where schemaname = $1`, [schema]);
+      assert.ok(tables.some((r) => r.tablename === 'aaas_logins'));
     });
     await t.test('get / put / listPrefix (LIKE characters escaped)', async () => {
       await st.put('as_a:x', '1', 1); await st.put('as_b:x', '2', 2); await st.put('as_a:x', '3', 3);

@@ -1,7 +1,7 @@
-<h1 align="center">AaaS</h1>
+<h1 align="center">AIdentify Launch</h1>
 
-<p align="center"><b>Self-hosted Agents as a Service platform. Proprietary: all rights reserved.</b><br>
-Small businesses and agencies create AI agent workers, connect their tools, and run them from the web or Slack.</p>
+<p align="center"><b>Describe a business. Publish a website. Catch every lead. Grow into an AI team.</b><br>
+The brand is AIdentify. This product is AIdentify Launch: a website builder for small businesses, a built-in CRM, and the existing AIdentify agents behind an upgrade.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/release-v1.6.0-6d5efc?style=flat-square" alt="Release v1.6.0">
@@ -26,6 +26,42 @@ AaaS is a self-hosted Node.js app. You sign in, tell it what kind of business yo
 **Chief of Staff** orchestrator with matching agents (lead forms, follow-ups, research, social posting, a CRM and
 more). Agents use real tools: your connected apps, web search, a real browser, email and social posting. Anything that
 sends, posts, publishes, pays or signs in **waits for your approval**.
+
+## What you can do
+
+1. Open `/` and describe the business.
+2. Sign up, preview the site, and change it in chat ("change the headline", "add a gallery").
+3. Publish. The site is served at `<slug>.<PLATFORM_DOMAIN>` after you approve it. `/s/<slug>` is the same page.
+4. A contact form on the live site creates a lead in the CRM (`/crm`).
+5. **Projects** (`/projects`) is home after sign-in. The builder is a chat on the left and a live preview on the right. **Settings** (`/account`) covers profile, workspace, domains, plan and usage, integrations, and team.
+6. The AI Team is open for every account (`AI_TEAM_UNLOCKED` defaults to true). Industry screens and Bot Mode stay available. Set the flag to `false` to bring the lock back. Upgrade remains a Razorpay test stub and does not charge a card.
+
+The short click-path is `docs/LAUNCH-DEMO.md`. What is done and what is next is `docs/LAUNCH-PLAN.md`.
+
+AI for Launch is the platform key (`OPENROUTER_API_KEY` or another provider key in the environment), with a per-account monthly cap. Customers are not asked to bring a key.
+
+## Launch environment
+
+Copy nothing secret into git. Set these in the environment (or a local `.env`, which is gitignored):
+
+| Variable | Required | Why |
+| --- | --- | --- |
+| `SESSION_SECRET` | yes | Signs login tokens. `openssl rand -hex 32` |
+| `OPENROUTER_API_KEY` | for live drafts | Platform AI key. With `AI_PROVIDER=mock` and `AI_MOCK=on`, drafts are local and no key is used. |
+| `PLATFORM_DOMAIN` | for real links | Apex the published sites hang from, for example `sites.example.com`. Default `localhost`, so `bright-bean.localhost` works on this machine. |
+| `PLATFORM_CNAME_TARGET` | with custom domains | Where customers point a CNAME. Default `sites.<PLATFORM_DOMAIN>`. |
+| `PLATFORM_APEX_IP` | with apex domains | A record for a bare domain. Default `76.76.21.21` (Vercel anycast). |
+| `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` | to attach domains in Vercel | Optional. Without them the wizard still shows DNS records and this app serves the host after DNS matches. |
+| `VERCEL_TEAM_ID` | with a team project | Sent as `teamId` on the Vercel Domains API. |
+| `DOMAIN_PROVIDER` | no | `vercel`, `cloudflare`, or `manual`. |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID` | no | Reserved for the Cloudflare for SaaS adapter. That adapter is a stub and does not call Cloudflare. |
+| `CRM_DATABASE_URL` | on Vercel | Postgres for the CRM. Unset on a single server uses a local PGlite database in `data/crm-pglite`. `pglite:memory` is for tests. `off` disables the CRM. |
+| `CRM_DB_SCHEMA` | no | Default `crm`. |
+| `LAUNCH_WEBSITE_AI_CALLS`, `LAUNCH_TEAM_AI_CALLS` | no | Monthly AI completions per account. Defaults 40 and 400. |
+| `RAZORPAY_KEY_ID` | no | Test mode only. Must start with `rzp_test_`. A live key is refused. No charge is made. |
+| `DATABASE_URL` | on Vercel | Neon (or any Postgres) for the main key-value table, same as before. |
+
+`npm test` covers site generation, host routing, domain verification, and a form lead landing in the CRM. `npm run test:crm` runs the ported CRM suite when `CRM_TEST_DATABASE_URL` (default `postgres://crm:crm_local_dev@127.0.0.1:5432/aidentify_crm_test`) is up.
 
 ## Quick start
 

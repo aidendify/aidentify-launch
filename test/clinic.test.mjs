@@ -88,7 +88,7 @@ test('dental team: seeded numbers, CRUD, approvals, import, form, and chat', asy
     assert.deepEqual(d.plans.map((p) => p.id), ['self', 'hosted']);
     assert.deepEqual(d.plans.map((p) => p.priceInr), [2999, 4999]);
     assert.equal(d.plans.find((p) => p.id === 'self').setupInr, 9999);
-    assert.match(d.pricing.byokNote, /paid by you directly/);
+    assert.match(d.pricing.byokNote, /platform provides the AI/);
     assert.match(d.pricing.annualNote, /waived on an annual plan/);
     assert.equal(d.demo, true);
     assert.equal(d.invoices.filter((i) => i.state === 'paid').length, 3);

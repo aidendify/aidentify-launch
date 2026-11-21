@@ -31,4 +31,5 @@ data.bak-*/
 public/
 .vercel
 .env*
+!.env.example
 backups/

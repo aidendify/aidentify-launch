@@ -40,6 +40,42 @@
       "destination": "/clinic.html"
     },
     {
+      "source": "/studio",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/start",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/team",
+      "destination": "/shell.html"
+    },
+    {
+      "source": "/crm",
+      "destination": "/crm.html"
+    },
+    {
+      "source": "/s/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/crm/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/setup",
       "destination": "/setup.html"
     },
