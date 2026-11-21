@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- AIdentify Launch: prompt-to-website builder, template gallery, version history, publish on a subdomain, custom-domain DNS wizard (Vercel adapter, Cloudflare stub), Website agent approvals, CRM v1, and a dashboard with Website / CRM / AI Team plans.
+- Platform AI for Launch customers, with a monthly cap. Customer-facing pricing copy no longer asks people to bring their own key.
+
 ## [2.15.5] - 2026-11-20 — PostgreSQL set up: accounts, sign-ins, records
 
 ### Added

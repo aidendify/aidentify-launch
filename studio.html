@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your website · AIdentify Launch</title>
+<link rel="icon" href="/brand/aidentify-logo.svg">
+<link rel="stylesheet" href="/launch.css">
+</head>
+<body data-page="studio">
+<header>
+  <a class="brand" href="/" aria-label="AIdentify home"><img src="/brand/aidentify-logo.svg" alt="" width="28" height="28"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></a>
+  <span class="sp"></span>
+  <a class="quiet" href="/dashboard">Dashboard</a>
+  <button type="button" id="publish" class="primary" hidden>Publish</button>
+</header>
+<div id="auth" class="auth" hidden>
+  <p class="eyebrow">AIdentify Launch</p>
+  <h1 id="auth-title">Create your account</h1>
+  <p class="muted" id="auth-copy">Then we draft the website from what you wrote.</p>
+  <label>Your name<input id="nm" autocomplete="name"></label>
+  <label>Email<input id="em" type="email" autocomplete="email"></label>
+  <label>Password<input id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <label>Describe your business or idea<textarea id="idea" rows="4" placeholder="Describe your business or idea"></textarea></label>
+  <div class="row"><button type="button" id="mic">Speak</button><button type="button" class="primary" id="enter">Continue</button></div>
+  <p><button type="button" class="quiet" id="swap" style="border:0;background:none;color:#3d35d8;padding:0">I already have an account</button></p>
+  <p class="muted" id="err" role="status"></p>
+</div>
+<div id="app" class="layout" hidden>
+  <section class="chat">
+    <div class="row">
+      <select id="template" aria-label="Template"></select>
+      <select id="versions" aria-label="Version history"><option value="">Version history</option></select>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <label class="sr">Edit the site<textarea id="edit" rows="3" placeholder="Change the headline, add a gallery..."></textarea></label>
+    <div class="row"><button type="button" id="mic2">Speak</button><button type="button" class="primary" id="send">Update</button></div>
+    <p class="muted" id="note" role="status"></p>
+  </section>
+  <section class="preview"><iframe id="frame" title="Website preview"></iframe></section>
+</div>
+<script src="/launch.js"></script>
+</body>
+</html>

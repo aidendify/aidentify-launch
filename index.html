@@ -2548,7 +2548,7 @@ function showOnboard(){
    <label>Phone or WhatsApp (10 digits)<input name="phone" inputmode="numeric" maxlength="16" placeholder="Optional, e.g. 9876543210" oninput="var d=this.value.replace(/\D/g,'');if(d.length===12&&d.indexOf('91')===0)d=d.slice(2);else if(d.length===11&&d[0]==='0')d=d.slice(1);this.value=d.slice(0,10)"></label>
    <label>Website<input name="website" maxlength="160" placeholder="Optional"></label>
    <label>What should we help with first?<textarea name="help" rows="3" placeholder="e.g. reply to new patient enquiries the same day"></textarea></label>
-   <details class="hide" id="obAi"><summary><b>Use your own AI key (optional)</b> — test as much as you like on your own credit</summary><div style="margin-top:8px">${aiKeyFields('ob')}</div><small class="muted">Leave this empty to start on the shared demo key (a free daily allowance). You can add or change a key later from the user menu → AI key.</small></details>
+   <details class="hide" id="obAi"><summary><b>Platform AI</b></summary><div style="margin-top:8px">${aiKeyFields('ob')}</div><small class="muted">AIdentify provides the AI key, with a monthly cap. Leave this empty. A saved provider key is only for an older workspace and is not part of Launch.</small></details>
    <p class="err hide" id="obErr" role="alert"></p>
    <div class="acts"><button class="btn dk" type="submit">Start working</button></div></form>`;
   SYNC.mode().then(m=>{if(m==='server'){const d=el.querySelector('#obAi');d&&d.classList.remove('hide')}});

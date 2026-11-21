@@ -60,7 +60,7 @@ try {
 
 // Local defaults. Do not force the rate limit off: a public server should keep it on.
 // Set RATE_LIMIT=off in .env only for a private demo on this computer.
-const { handle, HttpError, store, runDueRoutines, runBoardWorker, resetBoards, DATA_DIR, storageProblem, hostedMode } = await import('./lib/backend.js');
+const { handle, HttpError, store, secret, runDueRoutines, runBoardWorker, resetBoards, DATA_DIR, storageProblem, hostedMode } = await import('./lib/backend.js');
 if (storageProblem()) { console.error('\n*** ' + storageProblem() + '\n'); process.exit(1); }
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -84,6 +84,15 @@ async function serve(req, res) {
   const url = new URL(req.url, 'http://x');
   const ip = req.socket.remoteAddress || 'local';
   try {
+    const hostHeader = req.headers['x-forwarded-host'] || req.headers.host || '';
+    const { htmlForHost, isPlatformSubdomain } = await import('./lib/launch/hosts.js');
+    const hosted = await htmlForHost(await store(), hostHeader, await secret());
+    if (hosted) {
+      if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) return send(res, 200, hosted, 'text/html; charset=utf-8');
+      if (!url.pathname.startsWith('/api/launch/public/')) return send(res, 404, { error: 'not_found' });
+    } else if (isPlatformSubdomain(hostHeader) && !url.pathname.startsWith('/api/')) {
+      return send(res, 404, { error: 'not_found', message: 'This site is not published.' });
+    }
     let homeSectionPath = url.pathname;
     while (homeSectionPath.endsWith('/')) homeSectionPath = homeSectionPath.slice(0, -1);
     if (req.method === 'GET' && ['/why-aidentify', '/benefits', '/how-it-works', '/who-its-for', '/features', '/faq'].includes(homeSectionPath)) {
@@ -126,7 +135,7 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/clinic-theme.css') {
       return send(res, 200, await fs.readFile(path.join(dir, 'clinic-theme.css')), 'text/css; charset=utf-8');
     }
-    if (req.method === 'GET' && (url.pathname === '/home.css' || url.pathname === '/home.js')) {
+    if (req.method === 'GET' && (url.pathname === '/home.css' || url.pathname === '/home.js' || url.pathname === '/launch.css' || url.pathname === '/launch.js')) {
       const file = url.pathname.slice(1);
       return send(res, 200, await fs.readFile(path.join(dir, file)), file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8');
     }
@@ -141,19 +150,34 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/board.html') { // groups + task boards (shown inside the Groups tab)
       return send(res, 200, await fs.readFile(path.join(dir, 'board.html')), 'text/html; charset=utf-8');
     }
+    if (req.method === 'GET' && (url.pathname === '/start' || url.pathname === '/studio' || url.pathname === '/studio.html')) {
+      return send(res, 200, await fs.readFile(path.join(dir, 'studio.html')), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'GET' && (url.pathname === '/dashboard' || url.pathname === '/dash.html')) {
+      return send(res, 200, await fs.readFile(path.join(dir, 'dash.html')), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'GET' && (url.pathname === '/crm' || url.pathname === '/crm/' || url.pathname === '/crm.html')) {
+      return send(res, 200, await fs.readFile(path.join(dir, 'crm.html')), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'GET' && /^\/crm\/(book|f)\/[a-z0-9-]{3,60}$/.test(url.pathname)) {
+      const { crmEnabled } = await import('./lib/crm/db.js');
+      const html = crmEnabled() ? await (await import('./lib/crm/booking.js')).publicPage(url.pathname) : null;
+      if (!html) return send(res, 404, { error: 'not_found' });
+      return send(res, 200, html, 'text/html; charset=utf-8');
+    }
     if (req.method === 'GET' && (url.pathname === '/clinic' || url.pathname === '/clinic.html' || packForPath(url.pathname))) { // one page per industry: /clinic, /Realestate, …
       return send(res, 200, await fs.readFile(path.join(dir, 'clinic.html')), 'text/html; charset=utf-8');
     }
     if (req.method === 'GET' && /^\/zips\/[a-z-]+\.zip\.txt$/.test(url.pathname)) {
       return send(res, 200, await fs.readFile(path.join(dir, url.pathname)), 'text/plain; charset=utf-8');
     }
-    if (url.pathname.startsWith('/c/') || url.pathname.startsWith('/book/') || url.pathname.startsWith('/api/clinic/form/')) {
+    if (url.pathname.startsWith('/c/') || url.pathname.startsWith('/book/') || url.pathname.startsWith('/api/clinic/form/') || url.pathname.startsWith('/api/crm/v1/public/') || url.pathname.startsWith('/api/launch/public/')) {
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.setHeader('Access-Control-Allow-Headers', 'content-type');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     }
-    if (url.pathname.startsWith('/p/') || url.pathname.startsWith('/t/') || url.pathname.startsWith('/c/') || url.pathname.startsWith('/book/') || url.pathname.startsWith('/api/')) {
+    if (url.pathname.startsWith('/p/') || url.pathname.startsWith('/t/') || url.pathname.startsWith('/c/') || url.pathname.startsWith('/book/') || url.pathname.startsWith('/s/') || url.pathname.startsWith('/api/')) {
       const body = req.method === 'GET' || req.method === 'HEAD' ? '' : await readBody(req, url.pathname === '/api/ai' ? 65536 : url.pathname === '/api/media/upload' ? 18 * 1024 * 1024 : 4 * 1024 * 1024);
       if (url.pathname === '/api/health') {
         const out = await handle({ method: 'GET', pathname: '/api/health', headers: req.headers, ip });

@@ -40,6 +40,30 @@
       "destination": "/clinic.html"
     },
     {
+      "source": "/studio",
+      "destination": "/studio.html"
+    },
+    {
+      "source": "/start",
+      "destination": "/studio.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/dash.html"
+    },
+    {
+      "source": "/crm",
+      "destination": "/crm.html"
+    },
+    {
+      "source": "/s/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/crm/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/setup",
       "destination": "/setup.html"
     },
