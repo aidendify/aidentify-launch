@@ -85,6 +85,14 @@ async function serve(req, res) {
   const ip = req.socket.remoteAddress || 'local';
   try {
     const hostHeader = req.headers['x-forwarded-host'] || req.headers.host || '';
+    { // Website builder: a custom domain or <slug>.<SITES_DOMAIN> serves its published pages (same rule as middleware.js on Vercel)
+      const { siteHostRewrite } = await import('./middleware.js');
+      const to = siteHostRewrite(hostHeader, url.pathname, process.env);
+      if (to && req.method === 'GET') {
+        const out = await handle({ method: 'GET', pathname: to, body: '', headers: req.headers, ip, query: url.searchParams });
+        if (out.__status !== 404) return send(res, out.__status || 200, out.__html, 'text/html; charset=utf-8'); // else: maybe a first-builder (Launch) site below
+      }
+    }
     const { htmlForHost, isPlatformSubdomain } = await import('./lib/launch/hosts.js');
     const hosted = await htmlForHost(await store(), hostHeader, await secret());
     if (hosted) {
@@ -153,6 +161,12 @@ async function serve(req, res) {
     if (req.method === 'GET' && ['/start', '/studio', '/studio.html', '/dashboard', '/dash.html', '/projects', '/account', '/team'].includes(url.pathname)) {
       return send(res, 200, await fs.readFile(path.join(dir, 'shell.html')), 'text/html; charset=utf-8');
     }
+    if (req.method === 'GET' && (url.pathname === '/website' || url.pathname.startsWith('/website/') || url.pathname === '/website.html')) {
+      return send(res, 200, await fs.readFile(path.join(dir, 'website.html')), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'GET' && ['/website.css', '/website.js', '/theme.css'].includes(url.pathname)) {
+      return send(res, 200, await fs.readFile(path.join(dir, url.pathname.slice(1))), url.pathname.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8');
+    }
     if (req.method === 'GET' && (url.pathname === '/crm' || url.pathname === '/crm/' || url.pathname === '/crm.html')) {
       return send(res, 200, await fs.readFile(path.join(dir, 'crm.html')), 'text/html; charset=utf-8');
     }
@@ -185,7 +199,7 @@ async function serve(req, res) {
       if (out && out.__redirect) { res.writeHead(302, { Location: out.__redirect, 'Cache-Control': 'no-store' }); return res.end(); }
       if (out && out.__bytes && out.__name) res.setHeader('Content-Disposition', 'attachment; filename="' + out.__name + '"');
       if (out && out.__bytes) return send(res, 200, out.__bytes, out.__type || 'application/octet-stream');
-      if (out && out.__html) return send(res, 200, out.__html, 'text/html; charset=utf-8');
+      if (out && out.__html) return send(res, out.__status || 200, out.__html, 'text/html; charset=utf-8');
       if (out && typeof out.__text === 'string') return send(res, 200, out.__text, 'text/plain; charset=utf-8');
       return send(res, 200, out);
     }
