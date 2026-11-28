@@ -34,5 +34,6 @@ export default function middleware(request) {
   const url = new URL(request.url);
   const to = siteHostRewrite(request.headers.get('host'), url.pathname, process.env);
   if (!to) return new Response(null, { headers: { 'x-middleware-next': '1' } });
-  return new Response(null, { headers: { 'x-middleware-rewrite': new URL(to, url).toString() } });
+  // Vercel hands the function the ORIGINAL url, so the target page also travels in a request header (api/index.js reads it)
+  return new Response(null, { headers: { 'x-middleware-rewrite': new URL(to, url).toString(), 'x-middleware-override-headers': 'x-aidentify-site-path', 'x-middleware-request-x-aidentify-site-path': to } });
 }

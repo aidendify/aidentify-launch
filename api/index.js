@@ -21,6 +21,9 @@ export default function handler(req, res) {
 }
 async function inner(req, res) {
   const url = new URL(req.url, 'http://localhost');
+  // middleware.js: a customer domain → its published page. Only this exact public path shape is accepted.
+  const sitePath = String(req.headers['x-aidentify-site-path'] || '');
+  if (/^\/api\/site-host(\/[a-z0-9-]{1,40})?$/.test(sitePath) && (!/^\/(api|c|book)\//.test(url.pathname) || url.pathname === '/api/index.js' || url.pathname.startsWith('/api/site-host'))) url.pathname = sitePath;
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'vercel';
   res.setHeader('Cache-Control', 'no-store');
   if (url.pathname.startsWith('/c/') || url.pathname.startsWith('/book/') || url.pathname.startsWith('/api/clinic/form/') || url.pathname.startsWith('/api/crm/v1/public/') || url.pathname.startsWith('/api/launch/public/')) {
