@@ -5,6 +5,55 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.15.10] - 2026-11-26 — tests never upload pictures to a public image host
+
+### Fixed
+- `test/v2159.test.mjs` failed on machines with internet: with the tunnel off, the app uploaded the test picture to a
+  free public image host instead of failing. While tests run, image hosts are now off too (unless a test points
+  `IMAGE_HOST_URL` at its own fake host); the test also checks that no upload is attempted. The app is unchanged.
+
+## [2.15.9] - 2026-11-26 — npm test passes on Windows and no longer waits on a tunnel
+
+### Fixed
+- `test/security.test.mjs` failed on Windows: it made its temp folder under `/tmp`, which Windows does not have.
+  It now uses the system temp folder (all tests checked).
+- `npm test` waited ~25 s on machines with cloudflared: the picture test opened a real Cloudflare tunnel. The tunnel
+  is now off while tests run (`MEDIA_TUNNEL=on` turns it back on there); the app itself is unchanged.
+- A cloudflared you installed yourself was never found (the app always used the npm copy) — a name clash from v2.15.7.
+
+## [2.15.8] - 2026-11-25 — Coverage for Jenkins/SonarQube; `npm run users` JSON error fixed
+
+### Added
+- `npm run test:coverage` (c8): every test with coverage → `coverage/lcov.info`. `.c8rc.json`, `sonar-project.properties`
+  (lcov path, sources/tests, coverage exclusions with reasons), `docs/JENKINS.md` (pipeline stages).
+- 16 test files for the parts the tests did not reach (live apps, Settings API, boards, public pages, live readers,
+  images/web search/app directory, WhatsApp QR rules, owner-app API, channels, Chief's tools and routines, accounts,
+  Composio, agency staff, front desk and Chief-of-Staff rules, model providers). Server code: lines 81.8% → 89.7%,
+  branches 69.5% → 72.6%; SonarQube's combined figure ≈ 77% → ≈ 83%.
+
+### Fixed
+- `npm run users` and the report views failed with "invalid input syntax for type json" when a saved record had half
+  an emoji (text cut in the middle of 🎉). Saves are cleaned, the views read every record safely
+  (`aaas_jsonb`), old records are repaired once (migrations 7–8), and `npm run users` brings the views up to date itself.
+- Two tool calls in one model turn (e.g. two "remember"s) could overwrite each other's memory or routine change.
+- Saving a group crashed when the workspace held an empty agent slot.
+
+## [2.15.7] - 2026-11-20 — SonarQube report cleared
+
+### Fixed
+- All 124 slow regular expressions (S5852) replaced by linear helpers (`lib/text.js`) or rewritten; same answers,
+  checked against the old patterns by `test/v2157.test.mjs`.
+- Programs (git, sh, bwrap, cloudflared, powershell, bash) start from fixed system folders (`lib/bin.js`), not PATH.
+- Random numbers from crypto; code-point sort compares; floating promises marked; `Number.*` helpers; duplicated
+  branches, `=!`, control-character regex and regex precedence fixed; Dockerfile copies only what the server runs.
+- `test/storage.test.mjs` expected 4 migrations; there are 6 since v2.15.5 (passes on real PostgreSQL 16 now).
+
+## [2.15.6] - 2026-11-20 — browser starts on Windows, X picture, clearer db:setup errors
+
+### Fixed
+- App's browser (Take over, Open browser, X posting): Chrome → Edge → Chrome/Edge on disk → Playwright Chromium, real reasons shown.
+- Post on X (free) copies the picture for Ctrl+V; Chief says which X way is used.
+- db:setup shows the real connection error and the right hint.
 ### Added
 - AIdentify Launch: prompt-to-website builder, template gallery, version history, publish on a subdomain, custom-domain DNS wizard (Vercel adapter, Cloudflare stub), Website agent approvals, CRM v1, and a dashboard with Website / CRM / AI Team plans.
 - Platform AI for Launch customers, with a monthly cap. Customer-facing pricing copy no longer asks people to bring their own key.

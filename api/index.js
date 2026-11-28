@@ -15,12 +15,12 @@ async function rawBody(req) {
 export default function handler(req, res) {
   return obsScope(() => {
     const t0 = Date.now(), store = obs();
-    res.on('finish', () => { try { obsDone({ method: req.method, pathname: new URL(req.url, 'http://x').pathname, status: res.statusCode, ms: Date.now() - t0, store }); } catch { /* never break a response */ } });
+    res.on('finish', () => { try { obsDone({ method: req.method, pathname: new URL(req.url, 'http://localhost').pathname, status: res.statusCode, ms: Date.now() - t0, store }); } catch { /* never break a response */ } });
     return inner(req, res);
   });
 }
 async function inner(req, res) {
-  const url = new URL(req.url, 'http://x');
+  const url = new URL(req.url, 'http://localhost');
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'vercel';
   res.setHeader('Cache-Control', 'no-store');
   if (url.pathname.startsWith('/c/') || url.pathname.startsWith('/book/') || url.pathname.startsWith('/api/clinic/form/') || url.pathname.startsWith('/api/crm/v1/public/') || url.pathname.startsWith('/api/launch/public/')) {

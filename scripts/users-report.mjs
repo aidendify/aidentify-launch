@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { connect } from '../lib/db.js';
+import { connect, sqlStore } from '../lib/db.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -45,6 +45,12 @@ export function usersFromKv(kvObj) {
   });
 }
 
+// bring the tables and views up to this version first (same as the app does on start; safe to repeat), so the report
+// works even before the server was restarted after an update
+async function upToDate(c) {
+  try { await sqlStore(c.q, { driver: c.driver }).init(); } catch (e) { console.error('Note: could not update the views (' + e.message + '); reading them as they are.'); }
+}
+
 async function main() {
   loadEnv();
   const since = sinceMs(opt('since')), url = (process.env.DATABASE_URL || '').trim(), S = process.env.DATABASE_SCHEMA ? '"' + process.env.DATABASE_SCHEMA + '".' : '';
@@ -52,6 +58,7 @@ async function main() {
   if (args.includes('--logins')) {
     if (!url) { console.error('Sign-in history is kept in PostgreSQL (aaas_logins). Set it up first: npm run db:setup'); process.exit(2); }
     const c = await connect(url);
+    await upToDate(c);
     rows = (await c.q(`select email, event, method, to_char(at at time zone 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI') as at_ist from ${S}aaas_logins where at >= to_timestamp($1::double precision / 1000) order by at desc`, [since])).map((r) => ({ ...r }));
     await c.close();
     console.log(`${rows.length} sign-ups/sign-ins${since ? ' since ' + opt('since') : ''}:`);
@@ -61,6 +68,7 @@ async function main() {
   }
   if (url) {
     const c = await connect(url);
+    await upToDate(c);
     rows = (await c.q(`select email, name, to_char(signed_up_at, 'YYYY-MM-DD HH24:MI') as signed_up_at, to_char(last_seen_at, 'YYYY-MM-DD HH24:MI') as last_seen_at, sign_in_method, business, industry, city, business_phone, suspended, account_type
       from ${S}aaas_users where signed_up_at >= (to_timestamp($1::double precision / 1000) at time zone 'Asia/Kolkata') order by signed_up_at desc nulls last`, [since]));
     await c.close(); from = 'PostgreSQL';

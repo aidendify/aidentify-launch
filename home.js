@@ -11,7 +11,8 @@ const sectionPages = new Map([
   ['/features', ['features', 'Features']],
   ['/faq', ['faq', 'FAQ']],
 ]);
-const currentPath = location.pathname.replace(/\/+$/, '');
+let currentPath = location.pathname;
+while (currentPath.endsWith('/')) currentPath = currentPath.slice(0, -1);
 const currentSectionPage = sectionPages.get(currentPath);
 if (currentSectionPage) {
   [...$('main').children].forEach((section) => { section.hidden = section.id !== currentSectionPage[0]; });

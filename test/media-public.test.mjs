@@ -30,16 +30,16 @@ test('local image links become public links inside tool calls; copies are made o
     assert.equal(await M.publicMediaUrl(m.path), 'https://app.example.com' + m.path.replace('.png', '.jpg'), 'photos go out as JPEG');
     assert.equal(fs.readFileSync(M.mediaPath(m.id, 'jpg')).subarray(0, 2).toString('hex'), 'ffd8');
     // IMAGE_HOST=off explains what to do
-    process.env.APP_URL = 'http://10.0.0.5:3000'; process.env.IMAGE_HOST = 'off';
+    process.env.APP_URL = 'http://10.0.0.5:3000'; process.env.IMAGE_HOST = 'off'; // NOSONAR - test data: a plain-http address on purpose
     const m2 = M.saveMedia(PNG, 'image/png');
     await assert.rejects(M.publicMediaUrl(m2.path), /public https/);
     // every host failing on a public plain-http server falls back to the server's own link
-    delete process.env.IMAGE_HOST; process.env.APP_URL = 'http://54.81.208.96:3000';
+    delete process.env.IMAGE_HOST; process.env.APP_URL = 'http://54.81.208.96:3000'; // NOSONAR - test data: a plain-http address on purpose
     host.close(); await new Promise((r) => setTimeout(r, 50));
     const m3 = M.saveMedia(PNG, 'image/png');
-    assert.equal(await M.publicMediaUrl(m3.path), 'http://54.81.208.96:3000/api/media/' + m3.id + '.jpg');
+    assert.equal(await M.publicMediaUrl(m3.path), 'http://54.81.208.96:3000/api/media/' + m3.id + '.jpg'); // NOSONAR - test data: a plain-http address on purpose
     // on a private address with every host failing, the error says what failed and how to fix it
-    process.env.APP_URL = 'http://192.168.1.5:3000';
+    process.env.APP_URL = 'http://192.168.1.5:3000'; // NOSONAR - test data: a plain-http address on purpose
     const m4 = M.saveMedia(PNG, 'image/png');
     await assert.rejects(M.publicMediaUrl(m4.path), /litterbox: .*deploy\/https/);
   } finally { for (const k of ['DATA_DIR', 'IMAGE_HOST_URL', 'APP_URL', 'IMAGE_HOST']) delete process.env[k]; host.close(); }

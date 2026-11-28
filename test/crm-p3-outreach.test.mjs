@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { startCrm, crmDbUp } from './crm-helpers.mjs';
 import { lintCopy } from '../lib/crm/lint.js';
 import { classify } from '../lib/crm/gmail.js';
@@ -156,7 +157,7 @@ test('sequences: day 0, 3, 7 then closed; a reply stops it', { skip, timeout: 90
 });
 
 test('Gmail fixture provider (connector-shaped messages from a file)', { skip, timeout: 60000 }, async () => {
-  const fx = path.join(fs.mkdtempSync('/tmp/crmfx-'), 'gmail.json');
+  const fx = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'crmfx-')), 'gmail.json');
   fs.writeFileSync(fx, JSON.stringify({ messages: [
     { id: 'f1', threadId: 'x1', from: 'Owner <owner@fixclinic.example>', subject: 'Re: quick question', body: 'Sure, tell me more' },
     { id: 'f2', from: 'MAILER-DAEMON@googlemail.com', subject: 'Undeliverable', body: 'gone@fixclinic2.example' },

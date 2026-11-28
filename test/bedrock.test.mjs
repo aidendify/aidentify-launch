@@ -14,7 +14,7 @@ function fakeBedrock() {
     let body = ''; for await (const c of req) body += c;
     const json = (code, j) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     if (req.headers.authorization !== 'Bearer ' + KEY) return json(403, { message: 'The security token included in the request is invalid.' });
-    const u = new URL(req.url, 'http://x');
+    const u = new URL(req.url, 'http://localhost');
     if (u.pathname === '/foundation-models') { log.lists++; return json(200, { modelSummaries: [
       { modelId: 'amazon.nova-pro-v1:0', modelName: 'Nova Pro', inferenceTypesSupported: ['ON_DEMAND'], outputModalities: ['TEXT'] },
       { modelId: 'amazon.titan-embed-text-v2:0', inferenceTypesSupported: ['ON_DEMAND'], outputModalities: ['EMBEDDING'] },

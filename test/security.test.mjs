@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { startServer } from './helpers.mjs';
 
 const STRONG = 'Correct-Horse-Battery-42';
-process.env.AIDENTIFY_DATA_DIR ||= (await import('node:fs')).mkdtempSync('/tmp/aidentify-unit-');
+process.env.AIDENTIFY_DATA_DIR ||= fs.mkdtempSync(path.join(os.tmpdir(), 'aidentify-unit-')); // the OS temp folder (Windows has no /tmp)
 
 test('first run: no admin, setup is required, default passwords do not work', async (t) => {
   const s = await startServer();
@@ -67,7 +68,7 @@ test('remote browser and settings endpoints reject unauthenticated and non-owner
 });
 
 test('weakPassword rules', async () => {
-  process.env.AIDENTIFY_DATA_DIR = fs.mkdtempSync('/tmp/aidentify-unit-');
+  process.env.AIDENTIFY_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'aidentify-unit-'));
   const { weakPassword } = await import('../lib/backend.js');
   for (const pw of ['', 'admin1234', 'team1234', 'demo12345', 'Password1234', 'changeme123', '111111111111', '1234567890ab']) assert.ok(weakPassword(pw), pw);
   for (const pw of [STRONG, 'blue-kite-river-7', 'Tr0ub4dor&3xyz']) assert.equal(weakPassword(pw), '', pw);

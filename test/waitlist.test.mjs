@@ -46,7 +46,7 @@ test('waitlist: public sign-up, unique by email or number (upsert), admin-only l
   // a different person can now use the freed email
   const other = await s.api('/api/waitlist', { ...base, name: 'Asha', whatsapp: '9988776655', email: 'ravi@example.com', city: 'Pune' });
   assert.equal(other.d.again, false);
-  const hp = await s.api('/api/waitlist', { ...base, whatsapp: '9123456789', website: 'http://spam' });
+  const hp = await s.api('/api/waitlist', { ...base, whatsapp: '9123456789', website: 'http://spam' }); // NOSONAR - test data: a plain-http address on purpose
   assert.equal(hp.status, 200);
   assert.equal((await s.api('/api/waitlist')).status, 401, 'signed-out list is refused');
   const cust = await s.api('/api/auth/signup', { email: 'c@example.com', name: 'C', password: 'customer-pass-1' });

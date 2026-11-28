@@ -13,9 +13,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { noTrailingSlash } from '../../lib/text.js';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : d; };
-const BASE = String(opt('base', process.env.E2E_BASE || '')).replace(/\/+$/, '');
+const BASE = noTrailingSlash(opt('base', process.env.E2E_BASE || ''));
 if (!BASE) { console.error('Give --base <url>'); process.exit(2); }
 const LABEL = String(opt('label', '')), ONLY = String(opt('only', 'a,b,c,d,e,f,g,h,i,j,k,l')).split(','), REPORT = !opt('no-report', false);
 const CRON = process.env.E2E_CRON_SECRET || '';

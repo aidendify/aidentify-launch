@@ -15,6 +15,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { connect, sqlStore } from '../lib/db.js';
+import { envLine } from '../lib/text.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -26,10 +27,10 @@ function loadEnvFile() {
   const f = process.env.AIDENTIFY_ENV_FILE || path.join(ROOT, '.env');
   if (!fss.existsSync(f)) return;
   for (const line of fss.readFileSync(f, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (!m || (process.env[m[1]] ?? '') !== '') continue;
-    let v = m[2]; if (/^(['"]).*\1$/.test(v)) v = v.slice(1, -1);
-    process.env[m[1]] = v;
+    const m = envLine(line);
+    if (!m || (process.env[m[0]] ?? '') !== '') continue;
+    let v = m[1]; if (/^(['"]).*\1$/.test(v)) v = v.slice(1, -1);
+    process.env[m[0]] = v;
   }
 }
 

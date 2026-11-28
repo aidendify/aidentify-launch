@@ -3,8 +3,9 @@
 //   node test/e2e/bench.mjs --base <url> [--n 10]
 // Signs up throwaway e2e-bench-* accounts and deletes them all at the end.
 import crypto from 'node:crypto';
+import { noTrailingSlash } from '../../lib/text.js';
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : d; };
-const BASE = String(opt('base', '')).replace(/\/+$/, ''), N = Number(opt('n', 10));
+const BASE = noTrailingSlash(opt('base', '')), N = Number(opt('n', 10));
 if (!BASE) { console.error('--base <url>'); process.exit(2); }
 const PW = 'Bench-' + crypto.randomBytes(8).toString('hex') + '-1', TS = Date.now().toString(36);
 async function call(method, p, body, token) { const t0 = performance.now(); const r = await fetch(BASE + p, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }); const d = await r.json().catch(() => null); return { status: r.status, d, ms: performance.now() - t0 }; }

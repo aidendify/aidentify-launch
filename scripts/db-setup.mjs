@@ -43,6 +43,18 @@ export function writeEnvUrl(file, url) {
   fs.writeFileSync(file, out);
 }
 
+// the real reason (Node's "connection refused" can come with an empty message)
+export function connectError(e) {
+  const m = (e && (e.message || e.code)) || '';
+  if (m.trim()) return m;
+  const inner = e && Array.isArray(e.errors) ? e.errors.map((x) => x && (x.message || x.code)).filter(Boolean) : [];
+  return inner.length ? [...new Set(inner)].join('; ') : 'no answer from the database server (is PostgreSQL running on that host and port?)';
+}
+export function connectHint(why) {
+  if (/password authentication failed|role .* does not exist/i.test(why)) return 'PostgreSQL is running, but this login is wrong. Create the login and database (docs/POSTGRES.md §1), or fix the user/password in --url, then run npm run db:setup again.';
+  if (/database .* does not exist/i.test(why)) return 'PostgreSQL is running, but that database does not exist yet: create it (docs/POSTGRES.md §1), then run npm run db:setup again.';
+  return 'Start PostgreSQL first:\n  - with Docker:   docker compose up -d db\n  - on Ubuntu/EC2: sudo bash scripts/setup-postgres.sh\n  - on Windows:    install PostgreSQL 16 (docs/POSTGRES.md), check: Get-Service postgresql*\nthen run npm run db:setup again (or pass --url for another database).';
+}
 async function main() {
   const fromArg = opt('url'), fromEnv = (process.env.DATABASE_URL || '').trim() || envFileValue('DATABASE_URL');
   const url = fromArg || fromEnv || DEFAULT_URL;
@@ -51,8 +63,9 @@ async function main() {
   let c;
   try { c = await connect(url, { retries: 1 }); await c.q('select 1'); }
   catch (e) {
-    console.error('\nCould not connect: ' + e.message);
-    console.error('Start PostgreSQL first:\n  - with Docker:   docker compose up -d db\n  - on Ubuntu/EC2: sudo bash scripts/setup-postgres.sh\n  - on Windows:    install PostgreSQL (see docs/POSTGRES.md), create user aaas / database aaas\nthen run npm run db:setup again (or pass --url for another database).');
+    const why = connectError(e);
+    console.error('\nCould not connect: ' + why);
+    console.error(connectHint(why));
     process.exit(2);
   }
   const st = sqlStore(c.q, { driver: c.driver, close: c.close });

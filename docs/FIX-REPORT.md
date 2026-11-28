@@ -1,4 +1,74 @@
-# Fix report — v2.15.5 (20 Nov 2026), earlier versions below
+# Fix report — v2.15.10 (26 Nov 2026), earlier versions below
+
+## v2.15.10 — v2159 test on machines with internet
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `test\v2159.test.mjs`: "Missing expected rejection" | With the tunnel off, the app fell back to uploading the test picture to a free public image host (works with internet; this build machine has none, so it passed here) | Image hosts are off while tests run; the test asserts no upload is attempted |
+
+Verified: 300 tests (297 pass, 3 skipped without a test database, 0 fail); SonarJS lint 0 issues.
+
+## v2.15.9 — npm test on Windows
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `test\security.test.mjs` failed on Windows ("test failed" at 1:1) | Temp folder made under `/tmp`, which does not exist on Windows | System temp folder; a test checks no test uses `/tmp` |
+| `npm test` slow (~25 s on one test) | The picture test opened a real Cloudflare tunnel where cloudflared is installed | Tunnel off while tests run; test servers start with `MEDIA_TUNNEL=off` |
+| Own cloudflared install ignored | A local variable named `bin` hid the `bin()` helper (v2.15.7) | Renamed |
+
+Verified: `npm run test:coverage` 300 tests (297 pass, 3 skipped without a test database, 0 fail), no tunnel opened;
+coverage unchanged (lines 89.6%, branches 72.7%); SonarJS lint 0 issues.
+
+## v2.15.8 — Jenkins coverage step, SonarQube coverage gate, `npm run users` error
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Jenkins: `Missing script: "test:coverage"` | No coverage script or tool in v2.15.7 | `test:coverage` (c8) + `.c8rc.json` → `coverage/lcov.info` |
+| SonarQube: 0.0% coverage (needs 80%) | No report, and no `sonar-project.properties` pointing to one | `sonar-project.properties` (`sonar.javascript.lcov.reportPaths=coverage/lcov.info`), Jenkins stages in `docs/JENKINS.md` |
+| Coverage below 80% once measured (≈77%) | Large parts never run by the tests | 16 new test files; server code lines 89.7%, branches 72.6%; combined ≈ 83% |
+| `npm run users`: invalid input syntax for type json | One record held half an emoji; PostgreSQL refuses it as JSON and every view failed | Cleaned on save, safe reads in the views, one-time repair, report refreshes the views itself |
+| Memory / routine change lost | Parallel tool calls wrote the same key at once | One writer at a time per key |
+| Saving a group crashed | An empty agent slot in the workspace | Empty slots skipped |
+
+Who does what: the repository changes above ship in this version. Mahesh only updates the Jenkinsfile (stages in
+`docs/JENKINS.md`): `npm ci` → `npm run test:coverage` → `test -s coverage/lcov.info` → `sonar-scanner`.
+
+Verified: `npm run test:coverage` 297 tests (294 pass, 3 skipped without a test database, 0 fail); with a real
+PostgreSQL 16 test database the PostgreSQL tests pass too. Lint with the SonarJS rules: 0 issues (new tests included).
+The exact error was reproduced on a v2.15.7 database and is gone after `npm run users`.
+
+## v2.15.7 — SonarQube report (Syed's branch fix/static-analysis-audit + v2.15.6)
+
+| Report item | Count | Fix |
+|---|---|---|
+| Slow regular expressions (S5852, "super-linear backtracking") | 124 | Rewritten without overlapping repeats, or replaced by one-pass helpers in `lib/text.js` (trim, e-mail check/find, phone redaction, tag strip, `<<DO:…>>` markers, `.env` lines, JSON block). Browser pages use the same helpers inline (`TXT`). Old and new give the same answers (fuzz-tested) |
+| Command found through PATH (S4036) | 6 | `lib/bin.js`: git, sh, bwrap, cloudflared, powershell, bash started from fixed system folders |
+| Pseudo-random numbers (S2245) | 9 | `crypto.randomInt` / `crypto.getRandomValues` (retry jitter, test ids, confetti, chat-widget visitor id) |
+| Plain http (S5332) | 19 | Request URLs parsed against `http://localhost`; the few test addresses that must be plain http are marked NOSONAR with the reason |
+| Weak hash (S4790) | 1 | Kept MD5: Composio's upload API asks for it as a transfer checksum, not security (NOSONAR with the reason) |
+| Alphabetical sort without compare (S2871) | 5 | Explicit code-point compare (`byCode`) — keeps Twilio/AWS signature order exact |
+| Floating promises (S4822) | 8 | `void` on fire-and-forget calls (remote browser timer, Slack reconnect, shutdown) |
+| `Number.*` instead of globals, `=!`, same branches, control char, regex precedence, loop flag | 12 | Fixed in place |
+| Dockerfile `COPY . .` | 1 | Copies only server.js, pages, lib, api, scripts, assets, brand, logos |
+| Android obfuscation / backup / clear text, CSS shorthand, aria-hidden, empty heading, `\|0`, extra arguments, `filter(f)` | — | Already fixed on Syed's branch (checked) |
+
+Lint with the same SonarJS rules (eslint-plugin-sonarjs 4.2): **260 findings before → 0 after** on the reported rules
+(the 90 `unicorn/no-array-callback-reference` notes are not SonarQube issues; the one Sonar raised, usage.js, is fixed).
+Re-scan in SonarQube to confirm.
+
+Tests: `npm test` 234 (232 pass, 2 skipped, 0 fail), new `test/v2157.test.mjs`. Browser suites 229/229.
+Real PostgreSQL 16: `npm run db:setup` → sign-ups and sign-ins land in `aaas_users` / `aaas_logins`, `npm run users`
+lists them; `test/storage.test.mjs` passes against it.
+
+## v2.15.6 — 20 Nov evening: browser Take over, X picture
+
+| Issue | Root cause | Fix |
+|---|---|---|
+| "No browser found" — Take over / Open browser did nothing (Windows) | If Chrome failed to start for any reason (e.g. a profile left locked by an earlier run), the app fell back only to Playwright's Chromium (not installed) and then hid the real reason | Tries Google Chrome → Microsoft Edge (on every Windows 10/11) → Chrome/Edge in the usual folders → Playwright's Chromium; remembers the one that worked; on Windows closes only browser windows still holding this app's profile; if none starts, the message names each browser and why |
+| X posted text only | "Post on X (free)" uses X's share link, which cannot carry a picture | The button copies the picture to the clipboard and opens X with the text: Ctrl+V attaches it, then Post. Automatic X (text + picture, like Facebook/Instagram) once signed in to X in the app's browser (now that the browser starts); Chief says which X way will be used when it asks for approval |
+| db:setup said "Could not connect:" with nothing after it, and "Start PostgreSQL first" for a wrong password | Node's connection-refused error has an empty message | Shows the real reason (e.g. ECONNREFUSED) and the matching hint (login wrong / database missing / start PostgreSQL) |
+
+Tests: `npm test` 224 (222 pass, 2 skipped, 0 fail), new `test/v2156.test.mjs`. Take over checked with the app choosing the browser itself. Browser 211/211 + 18/18.
 
 ## v2.15.5 — PostgreSQL: every account, sign-in and record
 

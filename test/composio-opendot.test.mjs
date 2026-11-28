@@ -18,7 +18,7 @@ function fakeComposio() {
   };
   const srv = http.createServer(async (req, res) => {
     let body = ''; for await (const c of req) body += c; const b = body ? JSON.parse(body) : {};
-    const u = new URL(req.url, 'http://x'); const p = u.pathname.replace(/^\/api\/v3\.1/, '');
+    const u = new URL(req.url, 'http://localhost'); const p = u.pathname.replace(/^\/api\/v3\.1/, '');
     const send = (code, j) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     if (req.headers['x-api-key'] !== 'test-composio-key') return send(401, { error: { message: 'bad key' } });
     if (p === '/toolkits') return send(200, { items: [{ slug: 'clickup', name: 'Clickup', meta: { logo: 'https://logos.example/clickup.png', description: 'Boards and cards', categories: [{ name: 'Productivity' }] } }, { slug: 'gmail', name: 'Gmail', meta: {} }].filter((t) => !u.searchParams.get('search') || t.slug.includes(u.searchParams.get('search').toLowerCase().slice(0, 3))) });

@@ -218,7 +218,7 @@ table { min-width:520px; }
 @media (max-width:800px) {
   .app { flex-direction:column; }
   .side { width:auto; height:auto; position:relative; border-right:0; border-bottom:1px solid var(--line); padding:12px 10px 8px; }
-  .nav { flex-direction:row; overflow:auto; gap:4px; padding-bottom:4px; flex:none; margin:0; padding:0 0 4px; }
+  .nav { flex-direction:row; overflow:auto; gap:4px; flex:none; margin:0; padding:0 0 4px; }
   .side { overflow:visible; }
   .nav button { white-space:nowrap; flex:none; min-height:40px; }
   .brand span { max-width:70vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -506,6 +506,7 @@ table { min-width:520px; }
 <div id="root"></div>
 <script src="/onboarding-rules.js"></script>
 <script>
+const rnd01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; // decoration only (confetti), from the browser's secure generator
 // "/" is the one sign-in page (sign in, create account, forgot and reset password). Only the Bot Mode frame goes to /app.
 (function () {
   if (!/^\/(index\.html)?$/.test(location.pathname)) return;
@@ -541,7 +542,7 @@ let advanced = true; // the dashboard is home; the full-page Chief opens only wh
 let chiefTipNow = false;
 let botMode = false;
 // Domain-specific URL: the page is served at every industry path (/clinic, /Realestate, …).
-const START_PATH = (location.pathname.replace(/\.html$/i, '').replace(/\/+$/, '').replace(/^\/index$/, '') || '/clinic');
+const START_PATH = (((p) => { let i = p.length; while (i > 0 && p[i - 1] === '/') i--; return p.slice(0, i); })(location.pathname.replace(/\.html$/i, '')).replace(/^\/index$/, '') || '/clinic');
 // "/" lists every industry; each industry path (/clinic, /Realestate, …) has its own sign-in for that industry.
 const ON_ROOT = /^\/(index(\.html)?)?$/.test(location.pathname);
 try { if (!ON_ROOT) sessionStorage.setItem('aaas_link', START_PATH); else sessionStorage.removeItem('aaas_link'); } catch (e) {}
@@ -792,7 +793,7 @@ function obBuildStart(title, agents) {
       await new Promise((r) => setTimeout(r, Math.max(0, (reduce ? 400 : items.length * 380 + 300) - (Date.now() - started))));
       clearInterval(timer); while (k < items.length) tick();
       el.querySelector('h2').textContent = 'Your team is ready 🎉'; el.classList.add('ok');
-      if (!reduce) { const c = document.createElement('div'); c.className = 'obb-confetti'; c.innerHTML = [...Array(36)].map((_, i) => `<i style="--x:${Math.round(Math.random() * 100)}vw;--d:${(Math.random() * .6).toFixed(2)}s;--r:${Math.round(Math.random() * 360)}deg;--c:${OB_AV[i % OB_AV.length]}"></i>`).join(''); el.appendChild(c); }
+      if (!reduce) { const c = document.createElement('div'); c.className = 'obb-confetti'; c.innerHTML = [...Array(36)].map((_, i) => `<i style="--x:${Math.round(rnd01() * 100)}vw;--d:${(rnd01() * .6).toFixed(2)}s;--r:${Math.round(rnd01() * 360)}deg;--c:${OB_AV[i % OB_AV.length]}"></i>`).join(''); el.appendChild(c); }
       await new Promise((r) => setTimeout(r, reduce ? 300 : 1300)); el.remove();
     },
     fail() { clearInterval(timer); el.remove(); },
@@ -1204,7 +1205,7 @@ function waInboxHtml() {
     ${cards || ''}${threads || (cards ? '' : '<p class="small">No WhatsApp messages yet.</p>')}<h2>Enquiries</h2>`;
 }
 // ---------- real estate: the lead pipeline ----------
-const crore = (n) => { const v = Math.round(Number(n) || 0); if (v >= 1e7) return '₹' + (v / 1e7).toFixed(2).replace(/\.?0+$/, '') + ' Cr'; if (v >= 1e5) return '₹' + (v / 1e5).toFixed(2).replace(/\.?0+$/, '') + ' L'; return inr(v); };
+const crore = (n) => { const v = Math.round(Number(n) || 0); if (v >= 1e7) return '₹' + String(Number((v / 1e7).toFixed(2))) + ' Cr'; if (v >= 1e5) return '₹' + String(Number((v / 1e5).toFixed(2))) + ' L'; return inr(v); };
 const leadWants = (l) => { const r = l.req || {}; if (!isRE()) return [r.need, r.budget ? crore(r.budget) : ''].filter(Boolean).join(' · ') || 'Not collected yet'; const bits = [r.bhk != null ? (r.bhk ? r.bhk + ' BHK' : 'Plot / commercial') : '', (r.locations || []).join(' / '), r.budget ? crore(r.budget) : '']; return bits.filter(Boolean).join(' · ') || 'Not collected yet'; };
 const propOf = (id) => ((state.flow && state.flow.catalogue) || []).find((p) => p.id === Number(id));
 function funnelHtml() {
@@ -1400,14 +1401,14 @@ function scheduledPosts() {
     <p class="small">Approved posts go out by themselves: right away, or on their date. Connect the accounts first in Settings › Integrations (Composio).</p>`;
 }
 // X for free: X's API charges per post, so without an X app the owner posts it in one tap (text ready, picture saved)
-function postPic(p) { return String(p.image || p.media || '').trim() || (String(p.text || '').match(/(https?:\/\/\S+?\.(?:png|jpe?g|webp)|\/api\/media\/[a-f0-9]{32}\.(?:png|jpg|webp))/i) || [])[0] || ''; }
+function postPic(p) { return String(p.image || p.media || '').trim() || (String(p.text || '').match(/(https?:\/\/[^\s?]*\.(?:png|jpe?g|webp)|\/api\/media\/[a-f0-9]{32}\.(?:png|jpg|webp))/i) || [])[0] || ''; }
 function xText(p) { return String(p.text || '').split('\n').filter((l) => !/^\s*Image attached by the user:/i.test(l)).join('\n').split(/(\s+)/).filter((part) => { const marker = part.toLowerCase().indexOf('/api/media/'); return marker < 0 || marker + 11 === part.length; }).join('').trim().slice(0, 280); }
 function xShare(p) {
   if (!(p.platforms || []).some((n) => /^x$|twitter|^x \(/i.test(String(n)))) return '';
   const u = p.publish, xr = u && (u.per || []).find((x) => /^x$|twitter|^x \(/i.test(String(x.network)));
   if (xr && xr.ok) return '';
   const pic = postPic(p);
-  return `<a class="btn" href="https://x.com/intent/post?text=${encodeURIComponent(xText(p))}" target="_blank" rel="noopener" data-xshare="1">Post on X (free)</a>${pic ? `<a class="btn-ghost" href="${esc(pic)}" download target="_blank" rel="noopener">Save picture</a>` : ''}<span class="small" style="flex-basis:100%">X opens with the text ready${pic ? ': attach the saved picture and press Post' : ': press Post'}. Free, no X app needed.</span>`;
+  return `<button class="btn" type="button" data-act="x-share" data-id="${esc(String(p.id))}" data-xshare="1" data-href="https://x.com/intent/post?text=${encodeURIComponent(xText(p))}" data-pic="${esc(pic)}">Post on X (free)</button>${pic ? `<a class="btn-ghost" href="${esc(pic)}" download target="_blank" rel="noopener">Save picture</a>` : ''}<span class="small" style="flex-basis:100%">${pic ? 'The picture is copied for you and X opens with the text ready: in X press Ctrl+V (⌘V on Mac) to attach the picture, then Post.' : 'X opens with the text ready: press Post.'} Free, no X app needed. For automatic posting, sign in to X in Settings › Integrations › X.</span>`;
 }
 let pollT = null;
 function pollPublishing() { clearTimeout(pollT); pollT = null; if (!(state.posts || []).some((p) => p.publish && p.publish.status === 'publishing')) return; pollT = setTimeout(async () => { pollT = 'busy'; try { state = await api('/api/clinic'); render(); } catch { /* next time */ } pollPublishing(); }, 8000); }
@@ -1825,7 +1826,7 @@ function crm() {
     <label class="crm-search">Search<input data-crm-q value="${esc(crmQ)}" placeholder="Name, phone or email" autocomplete="off"></label>
     <p class="small">${rows.length} of ${all.length} contacts</p>
     <div class="scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Source</th><th>Last activity</th></tr></thead><tbody>
-      ${rows.slice(0, 50).map((r) => `<tr><td><details><summary><b>${esc(r.name)}</b>${r.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(r.phone)}${r.email ? ' · ' + esc(r.email) : ''}</div></summary>${hist(r)}</details></td><td>${pill(r.type === 'Lead' ? 'new' : 'booked').replace(/>[^<]*</, '>' + esc(r.type) + '<')}</td><td>${esc(r.source)}</td><td>${esc(when(r.last))}</td></tr>`).join('') || `<tr><td colspan="4">${all.length ? 'Nobody matches that search.' : 'No contacts yet. Add your first enquiry, or import a CSV in Settings › Privacy & data.'}</td></tr>`}
+      ${rows.slice(0, 50).map((r) => `<tr><td><details><summary><b>${esc(r.name)}</b>${r.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(r.phone)}${r.email ? ' · ' + esc(r.email) : ''}</div></summary>${hist(r)}</details></td><td>${pill(r.type === 'Lead' ? 'new' : 'booked').replace(/>[^<>]*</, '>' + esc(r.type) + '<')}</td><td>${esc(r.source)}</td><td>${esc(when(r.last))}</td></tr>`).join('') || `<tr><td colspan="4">${all.length ? 'Nobody matches that search.' : 'No contacts yet. Add your first enquiry, or import a CSV in Settings › Privacy & data.'}</td></tr>`}
     </tbody></table></div>${rows.length > 50 ? '<p class="small">Showing the first 50. Search to narrow the list.</p>' : ''}`;
 }
 // Skills: standing instructions the owner teaches the team once. Every draft follows them.
@@ -2308,6 +2309,22 @@ async function act(name, el) {
     if (name === 'modal') { modal = { kind: el.dataset.kind, lead: el.dataset.kind === 'msg' ? el.dataset.lead || '' : undefined, edit: el.dataset.edit || '', inv: el.dataset.inv || '', amount: el.dataset.amount || '', enquiry: el.dataset.enquiry || '', appt: el.dataset.appt || '', patient: el.dataset.patient || '', newPerson: !!el.dataset.new, date: el.dataset.date || '', name: el.dataset.name || '' };
       if (modal.kind === 'festival' && (state.posts || []).some((p) => p.festival === modal.name && dayKey(p.at) === modal.date && p.status !== 'rejected')) { modal = null; flash(el.dataset.name + ' posts are already drafted. They are in Approvals.'); render(); return; } if (modal.kind === 'invoice' && !(state.patients || []).length) { modal = null; throw new Error('Add a person first: book them from Front Desk.'); } render(); if (modal.kind === 'pay') { const m = modal; const r = await fetch('/api/clinic/invoices/' + m.inv + '/pay', { headers: { authorization: 'Bearer ' + token } }); const d = await r.json().catch(() => ({})); if (!r.ok) { modal = null; throw new Error((d.error && d.error.message) || d.message || 'That invoice did not open.'); } if (modal === m) { m.pay = d; render(); } } return; }
     if (name === 'modal-close') { modal = null; render(); return; }
+    if (name === 'x-share') {
+      // X's share link can't carry a picture: put the picture on the clipboard (PNG), then open X with the text
+      const href = el.dataset.href, pic = el.dataset.pic;
+      let copied = false;
+      if (pic && navigator.clipboard && window.ClipboardItem) {
+        const png = fetch(pic).then((r) => { if (!r.ok) throw new Error('picture'); return r.blob(); }).then((b) => new Promise((ok, bad) => {
+          const im = new Image(), u = URL.createObjectURL(b);
+          im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob((x) => (x ? ok(x) : bad(new Error('png'))), 'image/png'); };
+          im.onerror = () => bad(new Error('image')); im.src = u;
+        }));
+        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); copied = true; } catch { copied = false; }
+      }
+      window.open(href, '_blank', 'noopener');
+      flash(pic ? (copied ? 'Picture copied. In X, press Ctrl+V (⌘V on Mac) to attach it, then press Post.' : 'Couldn’t copy the picture here: press Save picture, then attach it in X.') : 'X opened with the text ready: press Post.');
+      return;
+    }
     if (name === 'xb-open') { flash('Opening the app’s browser…'); await api('/api/clinic/xbrowser/open', { home: !!(state.xBrowser && state.xBrowser.signedIn) }); xbViewer(true); return; }
     if (name === 'xb-check') { const r = await api('/api/clinic/xbrowser/check', {}); flash(r.state.signedIn ? 'Signed in to X as ' + r.state.handle + '.' : 'Not signed in to X in the app’s browser.'); await reload(); return; }
     if (name === 'xb-forget') { await api('/api/clinic/xbrowser/forget', {}); flash('X posts will no longer go through the app’s browser.'); await reload(); return; }

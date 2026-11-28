@@ -17,7 +17,7 @@ function fakeComposio() {
   };
   const srv = http.createServer(async (req, res) => {
     let body = ''; for await (const c of req) body += c; const b = body ? JSON.parse(body) : {};
-    const u = new URL(req.url, 'http://x'); const p = u.pathname.replace(/^\/api\/v3\.1/, '');
+    const u = new URL(req.url, 'http://localhost'); const p = u.pathname.replace(/^\/api\/v3\.1/, '');
     const send = (code, j) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     let m;
     if (p === '/auth_configs') return send(200, { auth_config: { id: 'ac_1' } });

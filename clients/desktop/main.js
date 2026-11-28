@@ -4,10 +4,20 @@ const fs = require('fs');
 const path = require('path');
 
 function configFile() { return path.join(app.getPath('userData'), 'server.json'); }
+function normalizeServerUrl(value) {
+  if (typeof value !== 'string') return '';
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    let end = value.length;
+    while (end > 0 && value[end - 1] === '/') end--; // trailing slashes off (no regex: linear time)
+    return value.slice(0, end);
+  } catch { return ''; }
+}
 function readUrl() {
   try {
     const u = JSON.parse(fs.readFileSync(configFile(), 'utf8')).url;
-    if (/^https?:\/\//i.test(u)) return String(u).replace(/\/+$/, '');
+    return normalizeServerUrl(u);
   } catch { /* first run */ }
   return '';
 }

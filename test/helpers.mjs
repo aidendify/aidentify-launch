@@ -18,7 +18,7 @@ export async function startServer(env = {}, { seed = null } = {}) {
   const port = await freePort();
   const child = spawn(process.execPath, ['server.js'], {
     cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { PATH: process.env.PATH, HOME: dir, PORT: String(port), HOST: '127.0.0.1', AIDENTIFY_DATA_DIR: path.join(dir, 'data'), AIDENTIFY_ENV_FILE: envFile, AIDENTIFY_WORKERS: 'off', SAMPLE_DATA: 'on', SESSION_SECRET: crypto.randomBytes(24).toString('hex'), ...env },
+    env: { PATH: process.env.PATH, HOME: dir, PORT: String(port), HOST: '127.0.0.1', AIDENTIFY_DATA_DIR: path.join(dir, 'data'), AIDENTIFY_ENV_FILE: envFile, AIDENTIFY_WORKERS: 'off', SAMPLE_DATA: 'on', MEDIA_TUNNEL: 'off', SESSION_SECRET: crypto.randomBytes(24).toString('hex'), ...env },
   });
   let log = ''; child.stdout.on('data', (d) => { log += d; }); child.stderr.on('data', (d) => { log += d; });
   const base = `http://127.0.0.1:${port}`;

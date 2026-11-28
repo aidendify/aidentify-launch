@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { startServer } from './helpers.mjs';
 import { fakeSMTP } from './mocks.mjs';
 import { parseCsv, cleanFieldDefs } from '../lib/leads.js';
+import { _test as approvalTest } from '../lib/approvals.js';
 
 const PW = 'Integr-pass-123!';
 const MOCK = { RATE_LIMIT: 'off', AI_PROVIDER: 'mock', AI_MOCK: 'on' };
@@ -19,6 +20,13 @@ test('csv parser and field definitions', () => {
   assert.throws(() => cleanFieldDefs([{ label: 'Email' }]), /built-in/);
   assert.throws(() => cleanFieldDefs([{ label: 'Plan', type: 'select' }]), /option/);
   assert.deepEqual(cleanFieldDefs([{ label: 'Monthly budget', type: 'number' }])[0], { key: 'monthly_budget', label: 'Monthly budget', type: 'number' });
+});
+
+test('approval email recipient lists validate each address', () => {
+  assert.equal(approvalTest.validEmailList('one@example.com'), true);
+  assert.equal(approvalTest.validEmailList('one@example.com, two@example.org'), true);
+  assert.equal(approvalTest.validEmailList('one@example.com,not-an-email'), false);
+  assert.equal(approvalTest.validEmailList('one@example.com,,two@example.org'), false);
 });
 
 test('Gmail connect, check, error + reconnect, disconnect: per account', async () => {

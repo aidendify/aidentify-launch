@@ -9,13 +9,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { envLine, trimEndChars } from '../lib/text.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // .env only fills variables that are not already set (same rule as server.js)
 try {
   for (const l of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n')) {
-    const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+    const m = envLine(l);
+    if (m && process.env[m[0]] === undefined) process.env[m[0]] = /^(['"]).*\1$/.test(m[1]) ? m[1].slice(1, -1) : m[1];
   }
 } catch { /* no .env */ }
 
@@ -43,11 +44,24 @@ const num = (s) => {
   if (s == null) return null;
   const m = String(s).replace(/,/g, '').trim().match(/^([\d.]+)\s*([KkMm])?$/);
   if (!m) return null;
-  const v = parseFloat(m[1]) * (m[2] ? (/k/i.test(m[2]) ? 1e3 : 1e6) : 1);
+  const v = Number.parseFloat(m[1]) * (m[2] ? (/k/i.test(m[2]) ? 1e3 : 1e6) : 1);
   return Math.round(v);
 };
-const N = '([\\d][\\d,.]*\\s?[KkMm]?)';
-const find = (text, res) => { for (const re of res) { const m = text.match(re); if (m) return m[1].trim(); } return null; };
+// a count such as 1,234 or 1.2K. Page text is tidied first ("1.2 K" → "1.2K", runs of spaces/newlines → one space),
+// so the patterns need no overlapping \s runs and stay linear.
+const N = '(?<![\\d,.])(\\d[\\d,.]*[KkMm]?)';
+const tidy = (text) => String(text || '').replace(/(\d) ([KkMm])\b/g, '$1$2').replace(/\s+/g, ' ');
+// LinkedIn "me" page: the name is the line a little above "Contact info" (an optional pronoun line between)
+const PRONOUN = /^(He\/Him|She\/Her|They\/Them)$/;
+function nameAboveContact(text) {
+  const ls = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const k = ls.findIndex((l) => l.includes('Contact info'));
+  if (k < 1) return '';
+  const back = [k - 3, k - 2, k - 1].filter((j) => j >= 0 && !PRONOUN.test(ls[j]));
+  const hit = back.find((j) => ls[j].length >= 3 && ls[j].length <= 60);
+  return hit === undefined ? '' : ls[hit];
+}
+const find = (text, res) => { const t = tidy(text); for (const re of res) { const m = t.match(re); if (m) return m[1].trim(); } return null; };
 
 // ---------- browser ----------
 async function openBrowser() {
@@ -99,18 +113,18 @@ async function readX(ctx) {
   const ct = await visit(ctx, 'x', 'content', 'https://x.com/i/account_analytics/content', 9000);
   for (const p of [prof, ov, ct]) { if (p.shot) out.shots.push(p.shot); if (p.error) out.notes.push(`${p.url}: ${p.error}`); }
   // public counts on the profile page are valid whoever is signed in
-  out.followers = num(find(prof.text, [new RegExp(N + '\\s*Followers', 'i')]));
-  out.following = num(find(prof.text, [new RegExp(N + '\\s*Following', 'i')]));
-  out.posts = num(find(prof.text, [new RegExp(N + '\\s*posts', 'i')]));
+  out.followers = num(find(prof.text, [new RegExp(N + ' ?Followers', 'i')]));
+  out.following = num(find(prof.text, [new RegExp(N + ' ?Following', 'i')]));
+  out.posts = num(find(prof.text, [new RegExp(N + ' ?posts', 'i')]));
   if (signedOut.x(ov) && signedOut.x(prof)) { out.signedIn = false; return out; }
   out.viewer = (prof.text.match(/\nPost\n[^\n]*\n@(\w+)/) || ov.text.match(/\nPost\n[^\n]*\n@(\w+)/) || [])[1] || '';
   if (out.viewer && out.viewer.toLowerCase() !== X_USER.toLowerCase()) { out.signedIn = 'other'; out.notes.push(`Signed in as @${out.viewer}, not @${X_USER}: analytics (verified followers, impressions, Content) not read. Followers taken from the public profile page.`); return out; }
   out.signedIn = true;
-  const ver = ov.text.match(/Verified followers\s*\n?\s*([\d,]+)\s*\/\s*([\d,.]+\s?[KkMm]?)/i);
+  const ver = tidy(ov.text).match(/Verified followers ?([\d,]+) ?\/ ?(\d[\d,.]*[KkMm]?)/i);
   if (ver) { out.verified = num(ver[1]); out.verifiedTotal = num(ver[2]); }
   else out.notes.push(/Premium|Subscribe|Upgrade|Get verified/i.test(ov.text) ? 'Overview did not show "Verified followers" (looks Premium-locked)' : 'Overview did not show "Verified followers"');
-  out.impressions = find(ov.text, [new RegExp('Impressions\\s*\\n?\\s*' + N, 'i')]);
-  out.engagements = find(ov.text, [new RegExp('Engagements\\s*\\n?\\s*' + N, 'i')]);
+  out.impressions = find(ov.text, [new RegExp('Impressions ?' + N, 'i')]);
+  out.engagements = find(ov.text, [new RegExp('Engagements ?' + N, 'i')]);
   out.overviewRange = find(ov.text, [/\b(\d+D|7 days|28 days|90 days|1Y)\b/]);
   // Content tab: count rows that look like post rows with a date
   const rows = ct.text.split('\n').filter((l) => /\b(Oct|Nov|Dec|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep)\s+\d{1,2}\b/.test(l));
@@ -128,12 +142,12 @@ async function readLinkedIn(ctx) {
   if (signedOut.linkedin(dash) && signedOut.linkedin(aud)) { out.signedIn = false; return out; }
   const me = await visit(ctx, 'linkedin', 'me', 'https://www.linkedin.com/in/me/', 6000);
   if (me.shot) out.shots.push(me.shot);
-  out.viewer = (me.text.match(/\n\s*([^\n]{3,60})\n\s*(?:He\/Him|She\/Her|They\/Them)?\s*\n?[^\n]*\n?[^\n]*Contact info/) || [])[1] || '';
+  out.viewer = nameAboveContact(me.text);
   if (!me.text.includes(LI_NAME)) { out.signedIn = 'other'; out.notes.push(`The signed-in LinkedIn account is not ${LI_NAME} (its own profile page does not show that name): its analytics were not used.`); return out; }
   out.signedIn = true;
   const all = [aud.text, dash.text].join('\n');
-  out.followers = num(find(all, [new RegExp('Total followers\\s*\\n?\\s*' + N, 'i'), new RegExp(N + '\\s*\\n?\\s*Total followers', 'i'), new RegExp(N + '\\s*followers', 'i')]));
-  out.impressions = find([con.text, dash.text].join('\n'), [new RegExp(N + '\\s*\\n?\\s*Impressions', 'i'), new RegExp('Impressions\\s*\\n?\\s*' + N, 'i'), new RegExp(N + '\\s*\\n?\\s*Post impressions', 'i')]);
+  out.followers = num(find(all, [new RegExp('Total followers ?' + N, 'i'), new RegExp(N + ' ?Total followers', 'i'), new RegExp(N + ' ?followers', 'i')]));
+  out.impressions = find([con.text, dash.text].join('\n'), [new RegExp(N + ' ?Impressions', 'i'), new RegExp('Impressions ?' + N, 'i'), new RegExp(N + ' ?Post impressions', 'i')]);
   out.impressionsRange = find([con.text, dash.text].join('\n'), [/(Past \d+ days)/i]);
   if (out.followers == null) out.notes.push('Followers number not found');
   return out;
@@ -145,12 +159,12 @@ async function readFacebook(ctx) {
   const ins = await visit(ctx, 'facebook', 'insights', 'https://www.facebook.com/professional_dashboard/insights/', 9000);
   for (const p of [prof, ins]) { if (p.shot) out.shots.push(p.shot); if (p.error) out.notes.push(`${p.url}: ${p.error}`); }
   if (signedOut.facebook(prof) && signedOut.facebook(ins)) { out.signedIn = false; return out; }
-  out.followers = num(find(prof.text, [new RegExp(N + '\\s*followers', 'i')]));
-  out.followersText = find(prof.text, [new RegExp(N + '\\s*followers', 'i')]);
+  out.followers = num(find(prof.text, [new RegExp(N + ' ?followers', 'i')]));
+  out.followersText = find(prof.text, [new RegExp(N + ' ?followers', 'i')]);
   // on your own profile Facebook shows "Edit profile"; on someone else's it shows "Add friend"/"Follow"
   if (!/Edit profile/i.test(prof.text) && /\n(Add friend|Follow|Message)\n/.test(prof.text)) { out.signedIn = 'other'; out.notes.push(`Signed in as a different Facebook account (the ${FB_USER} profile shows "Add friend"): reach not read. Followers taken from the public profile.`); return out; }
   out.signedIn = true;
-  out.reach = find(ins.text, [new RegExp('(?:Post reach|Reach|Viewers)\\s*\\n?\\s*' + N, 'i')]);
+  out.reach = find(ins.text, [new RegExp('(?:Post reach|Reach|Viewers) ?' + N, 'i')]);
   out.reachRange = find(ins.text, [/(Last \d+ days|Past \d+ days)/i]);
   if (signedOut.facebook(ins)) out.notes.push('Professional dashboard insights not available in this profile');
   if (out.followers == null) out.notes.push('Followers number not found on the profile page');
@@ -197,7 +211,7 @@ function writeOutputs(res, t0, t1) {
   const section = SEP + md.replace(/^# .*\n/, '').replace(/^## /gm, '### ');
   const cur = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   if (!cur || /^# .*\nSnapshot .*npm run social:snapshot/.test(cur)) fs.writeFileSync(file, md); // ours alone: replace
-  else fs.writeFileSync(file, (cur.includes(SEP) ? cur.slice(0, cur.indexOf(SEP)) : cur.replace(/\n+$/, '\n')) + section); // keep the other routine's report, replace only our section
+  else fs.writeFileSync(file, (cur.includes(SEP) ? cur.slice(0, cur.indexOf(SEP)) : (cur.endsWith('\n') ? trimEndChars(cur, '\n') + '\n' : cur)) + section); // keep the other routine's report, replace only our section
   const x = res[0];
   const tsv = path.join(OUT, 'x-verified-followers.tsv');
   if (x.followers != null) {

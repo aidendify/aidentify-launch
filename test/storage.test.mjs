@@ -9,11 +9,17 @@ import crypto from 'node:crypto';
 import { startServer } from './helpers.mjs';
 import { connect, sqlStore, driverFor } from '../lib/db.js';
 import { hashRows } from '../scripts/db-migrate.mjs';
+import { envLine } from '../lib/text.js';
 
 function testUrl() {
   if (process.env.DATABASE_URL_TEST) return process.env.DATABASE_URL_TEST;
   const f = process.env.NEON_ENV_FILE;
-  if (f && fs.existsSync(f)) { const m = fs.readFileSync(f, 'utf8').match(/^\s*NEON_DATABASE_URL\s*=\s*(['"]?)(.*)\1\s*$/m); if (m) return m[2]; }
+  if (f && fs.existsSync(f)) {
+    for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+      const m = envLine(line);
+      if (m && m[0] === 'NEON_DATABASE_URL') return /^(['"]).*\1$/.test(m[1]) ? m[1].slice(1, -1) : m[1];
+    }
+  }
   return '';
 }
 const URL_ = testUrl();
@@ -47,7 +53,9 @@ test('postgres store', { skip: URL_ ? false : 'no test database (set DATABASE_UR
     await t.test('schema, migrations are idempotent', async () => {
       await st.init(); const st2 = sqlStore(c.q, { schema, driver: c.driver }); await st2.init();
       const m = await c.q(`select version from "${schema}".agentsphere_migrations order by version`);
-      assert.deepEqual(m.map((r) => Number(r.version)), [1, 2, 3, 4, 5, 6]);
+      const nums = m.map((r) => Number(r.version)); // every migration once, in order (1..n)
+      assert.deepEqual(nums, nums.map((_, i) => i + 1));
+      assert.ok(nums.length >= 6, 'v2.15.5 views and sign-in table are migrations 5 and 6');
       const ix = await c.q(`select indexname from pg_indexes where schemaname = $1`, [schema]);
       assert.ok(ix.some((r) => r.indexname === 'agentsphere_kv_k_prefix'));
       const tables = await c.q(`select tablename from pg_tables where schemaname = $1`, [schema]);

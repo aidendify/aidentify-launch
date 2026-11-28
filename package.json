@@ -1,8 +1,8 @@
 {
   "name": "aidentify",
-  "version": "2.15.5",
+  "version": "2.15.10",
   "private": true,
-    "description": "AIdentify Launch: describe a business, publish a website, capture leads in the CRM, then upgrade into the AI team.",
+  "description": "AIdentify Launch: describe a business, publish a website, capture leads in the CRM, then upgrade into the AI team.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
@@ -16,6 +16,7 @@
     "crm:migrate": "node scripts/crm-migrate.mjs",
     "crm:import": "node scripts/crm-import-sheet.mjs",
     "crm:load": "node scripts/crm-load.mjs",
+    "test:coverage": "c8 node --test --test-concurrency=1 test/*.test.mjs",
     "test:clinic": "node --test test/clinic.test.mjs",
     "db:migrate-from-file": "node scripts/db-migrate.mjs from-file",
     "db:export-to-file": "node scripts/db-migrate.mjs to-file",
@@ -52,6 +53,7 @@
     "cloudflared": "^0.7.3"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.17"
+    "@electric-sql/pglite": "^0.5.17",
+    "c8": "^10.1.3"
   }
 }

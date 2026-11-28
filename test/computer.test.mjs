@@ -11,7 +11,7 @@ const EXE = ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', process.env
 
 function site() {
   return http.createServer((req, res) => {
-    const u = new URL(req.url, 'http://x'), who = /(?:^|;\s*)who=([^;]+)/.exec(req.headers.cookie || '');
+    const u = new URL(req.url, 'http://localhost'), who = /(?:^|;\s*)who=([^;]+)/.exec(req.headers.cookie || '');
     res.setHeader('content-type', 'text/html');
     if (u.pathname === '/login' && u.searchParams.get('user')) {
       res.writeHead(302, { 'set-cookie': 'who=' + encodeURIComponent(u.searchParams.get('user')) + '; Max-Age=86400; Path=/', location: '/account' }); return res.end();

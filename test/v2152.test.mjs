@@ -15,7 +15,7 @@ function fakeLinkedIn({ dropPicture = false } = {}) {
   const log = { token: [], init: [], put: [], status: 0, posts: [], deleted: [], versions: [] };
   const srv = http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c);
-    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://x');
+    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://localhost');
     const send = (code, j, h = {}) => { res.writeHead(code, { 'content-type': 'application/json', ...h }); res.end(JSON.stringify(j)); };
     const ver = req.headers['linkedin-version']; if (ver) log.versions.push(ver);
     if (u.pathname.startsWith('/rest/') && ver === '202610') return send(426, { message: 'Requested version 20261000 is not active' }); // newest one not live yet: app tries the next

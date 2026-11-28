@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { startCrm, crmDbUp } from './crm-helpers.mjs';
 import { assertPublicUrl, sign } from '../lib/crm/webhooks.js';
 const skip = (await crmDbUp()) ? false : 'no CRM test database';
@@ -20,7 +21,7 @@ test('booking, forms and webhooks end to end', { skip, timeout: 90000 }, async (
   const recv = http.createServer((req, res) => { let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => { got.push({ headers: req.headers, body: b }); res.writeHead(req.url === '/fail' ? 500 : 200).end('ok'); }); });
   await new Promise((r) => recv.listen(0, '127.0.0.1', r));
   const hookUrl = `http://127.0.0.1:${recv.address().port}/hook`;
-  const calOut = path.join(fs.mkdtempSync('/tmp/crmcal-'), 'events.jsonl');
+  const calOut = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'crmcal-')), 'events.jsonl');
   const s = await startCrm({ CRM_CALENDAR_SYNC: 'fixture', CRM_CALENDAR_FIXTURE_OUT: calOut });
   try {
     const A = await s.signup('p7@example.com');

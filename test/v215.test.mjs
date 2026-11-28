@@ -8,6 +8,7 @@ import { addApproval, saveApproval, withApprovals } from '../lib/appr-store.js';
 import { brandCard } from '../lib/media.js';
 import { parseReport, clinicAfterDecision } from '../lib/clinic.js';
 import { NO_SHARED_APP } from '../lib/composio.js';
+import crypto from 'node:crypto';
 
 const PW = 'Tr1ckyHorse#Blue92';
 const ENV = { RATE_LIMIT: 'off', AI_PROVIDER: 'mock', AI_MOCK: 'on', SAMPLE_DATA: 'off' };
@@ -27,7 +28,7 @@ async function owner(s, email) {
 // a store whose reads and writes take a little time, so racing writers really interleave
 function slowStore() {
   const m = new Map();
-  return { m, get: async (k) => { await sleep(Math.random() * 6); return m.has(k) ? { v: m.get(k) } : null; }, put: async (k, v) => { await sleep(Math.random() * 6); m.set(k, v); } };
+  return { m, get: async (k) => { await sleep(crypto.randomInt(6)); return m.has(k) ? { v: m.get(k) } : null; }, put: async (k, v) => { await sleep(crypto.randomInt(6)); m.set(k, v); } };
 }
 
 test('#1 approvals are never lost when several are queued and decided at the same time', async () => {

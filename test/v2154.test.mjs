@@ -8,6 +8,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import { startServer } from './helpers.mjs';
 import { queueSocialPost, clinicAfterDecision } from '../lib/clinic.js';
+import crypto from 'node:crypto';
 
 const PW = 'Tr1ckyHorse#Blue92';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,7 +56,7 @@ function xSite({ dropPicture = false } = {}) {
   const log = { created: [], deleted: [] };
   const srv = http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c);
-    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://x'), signed = /(?:^|;\s*)xauth=1/.test(req.headers.cookie || '');
+    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://localhost'), signed = /(?:^|;\s*)xauth=1/.test(req.headers.cookie || '');
     const html = (b) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8">' + b); };
     const go = (to, h = {}) => { res.writeHead(302, { location: to, ...h }); res.end(); };
     if (u.pathname === '/login') return html('<title>Log in to X</title><a href="/dologin">Log in</a>');
@@ -98,7 +99,7 @@ async function xRun(opts) {
   const base = 'http://127.0.0.1:' + srv.address().port;
   const s = await startServer({ RATE_LIMIT: 'off', AI_PROVIDER: 'mock', AI_MOCK: 'on', SAMPLE_DATA: 'off', BROWSER_EXECUTABLE: EXE, BROWSER_ALLOW_PRIVATE_FOR_TESTS: '1', X_WEB_BASE: base, X_BROWSER_GAP_MS: '0', IMAGE_FALLBACK: 'on' });
   try {
-    const tok = (await s.api('/api/auth/signup', { email: 'xb' + Math.random().toString(36).slice(2, 7) + '@example.com', name: 'Owner', password: PW })).d.token;
+    const tok = (await s.api('/api/auth/signup', { email: 'xb' + crypto.randomUUID().slice(0, 5) + '@example.com', name: 'Owner', password: PW })).d.token;
     await s.api('/api/clinic/profile', { biz: 'Bright Smile', locations: ['Hyderabad'], services: ['Teeth whitening'], audience: ['Families'], final: true, role: 'marketing' }, tok);
     await s.api('/api/clinic/role', { role: 'marketing' }, tok);
     await s.api('/api/ai/key', { provider: 'openrouter', key: 'sk-or-mock-key-000000000000', model: '' }, tok);

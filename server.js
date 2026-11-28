@@ -76,12 +76,12 @@ async function readBody(req, max = 4 * 1024 * 1024) {
 }
 
 const server = http.createServer((req, res) => obsScope(() => { // one JSON log line per API request (lib/obs.js)
-  const t0 = Date.now(), store = obs(), pth = new URL(req.url, 'http://x').pathname;
+  const t0 = Date.now(), store = obs(), pth = new URL(req.url, 'http://localhost').pathname;
   if (pth.startsWith('/api/') || pth.startsWith('/p/') || pth.startsWith('/t/') || pth.startsWith('/c/')) res.on('finish', () => { try { obsDone({ method: req.method, pathname: pth, status: res.statusCode, ms: Date.now() - t0, store }); } catch { /* never break a response */ } });
   return serve(req, res);
 }));
 async function serve(req, res) {
-  const url = new URL(req.url, 'http://x');
+  const url = new URL(req.url, 'http://localhost');
   const ip = req.socket.remoteAddress || 'local';
   try {
     const hostHeader = req.headers['x-forwarded-host'] || req.headers.host || '';
@@ -224,7 +224,7 @@ async function shutdown(sig) {
   try { const st = await store(); if (st.flush) await st.flush(); } catch { /* nothing to flush */ }
   process.exit(0);
 }
-for (const sig of ['SIGTERM', 'SIGINT']) process.prependListener(sig, () => { shutdown(sig); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.prependListener(sig, () => { void shutdown(sig); });
 
 server.listen(PORT, HOST, async () => {
   console.log(`AaaS running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);

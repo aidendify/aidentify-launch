@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { startServer } from './helpers.mjs';
+import crypto from 'node:crypto';
 
 const PW = 'Tr1ckyHorse#Blue92';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -16,7 +17,7 @@ function fakeComposioLinkedIn({ uploadNeedsAuth = false, dropPicture = false } =
   let n = 0;
   const srv = http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c);
-    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://x');
+    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://localhost');
     const send = (code, j) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     const b = () => { try { return JSON.parse(raw.toString() || '{}'); } catch { return {}; } };
     let m;
@@ -60,7 +61,7 @@ async function run(opts) {
   const base = 'http://127.0.0.1:' + srv.address().port;
   const s = await startServer({ RATE_LIMIT: 'off', AI_PROVIDER: 'mock', AI_MOCK: 'on', SAMPLE_DATA: 'off', COMPOSIO_API_KEY: 'test-composio-key', COMPOSIO_BASE_URL: base + '/api/v3.1', LINKEDIN_POLL_MS: '30', LINKEDIN_WAIT_MS: '400', IMAGE_FALLBACK: 'on' });
   try {
-    const tok = (await s.api('/api/auth/signup', { email: 'cxli' + Math.random().toString(36).slice(2, 7) + '@example.com', name: 'Owner', password: PW })).d.token;
+    const tok = (await s.api('/api/auth/signup', { email: 'cxli' + crypto.randomUUID().slice(0, 5) + '@example.com', name: 'Owner', password: PW })).d.token;
     const H = { 'content-type': 'application/json', authorization: 'Bearer ' + tok };
     await s.api('/api/clinic/profile', { biz: 'Bright Smile', locations: ['Hyderabad'], services: ['Teeth whitening'], audience: ['Families'], final: true, role: 'marketing' }, tok);
     await s.api('/api/clinic/role', { role: 'marketing' }, tok);

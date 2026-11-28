@@ -15,7 +15,7 @@ function fakeNetworks() {
   const accounts = new Map();
   const srv = http.createServer(async (req, res) => {
     const chunks = []; for await (const c of req) chunks.push(c);
-    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://x');
+    const raw = Buffer.concat(chunks), u = new URL(req.url, 'http://localhost');
     const send = (code, j) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
     const b = () => { try { return JSON.parse(raw.toString() || '{}'); } catch { return {}; } };
     let m;

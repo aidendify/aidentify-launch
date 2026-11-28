@@ -12,7 +12,7 @@ const EXE = ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', process.env
 function fakeInsta() {
   const comments = [];
   const srv = http.createServer(async (req, res) => {
-    const u = new URL(req.url, 'http://x');
+    const u = new URL(req.url, 'http://localhost');
     if (req.method === 'POST' && u.pathname === '/c') { let b = ''; for await (const c of req) b += c; comments.push(JSON.parse(b)); res.end('{}'); return; }
     res.setHeader('content-type', 'text/html');
     const post = u.pathname.match(/^\/p\/(\w+)\/?$/);

@@ -13,10 +13,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { envLine } from '../lib/text.js';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 try {
   for (const l of fs.readFileSync(path.join(root, '.env'), 'utf8').split('\n')) {
-    const m = l.match(/^\s*(BROWSER_[A-Z_]+|LOGIN_BROWSER)\s*=\s*(.*)$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/(^|\s+)#.*$/, '').trim();
+    const e = envLine(l, /[A-Z_]/); if (!e || !/^(BROWSER_[A-Z_]+|LOGIN_BROWSER)$/.test(e[0]) || process.env[e[0]]) continue;
+    const hash = e[1].search(/(^|\s)#/); // a "# comment" after the value
+    process.env[e[0]] = (hash < 0 ? e[1] : e[1].slice(0, hash)).trim();
   }
 } catch { /* no .env */ }
 const dir = path.resolve(root, process.env.BROWSER_PROFILE_DIR || 'data/browser-profile');
