@@ -1,5 +1,35 @@
 # AaaS handoff
 
+## v2.17.0: one dashboard, one theme, new home and pricing (29 Nov 2026, IST), on `main`
+
+What changed, in plain words:
+- **One dashboard.** Owners use the dashboard at `/Aesthetic` (and the other industry paths). It now has a
+  **Website** tab (the builder from PR #2) and **Settings › AI credits**. Platform staff (admin, pricing) who sign in
+  there see an **Admin** section with tabs: Overview, Customers, AI credits, Quote requests, Plans & pricing, Agents &
+  usage, Support, Team & roles, Settings. Each Admin tab shows the old `/app` staff page inside the dashboard
+  (`/app?embed=admin&tab=…`). `/app` on its own now sends people to the dashboard; Bot Mode (`/app?bot=1`) still works.
+- **One theme.** `theme.css` holds the colours, fonts (Geist, Inter), buttons and cards for every page. Light is the
+  default; the sidebar has a Dark mode switch (saved as `as_theme`). Design notes: `docs/DESIGN.md`.
+- **Home page and pricing.** `/` is the prompt-first home page (`home.html`, `home.css`, `home.js`). The typed idea is
+  saved (`sessionStorage.launch_prompt` and `localStorage.aidentify_pending_prompt`); after sign-up and the business
+  profile, the dashboard opens the Website tab, builds from the idea, and sends it to Chief. `/pricing` reads every
+  number from the `PRICING` block in `pricing.js`. Per `docs/LAUNCH-PLAN.md` the home page has no prices and no "free".
+- **AI credits (v2.16.0, ported from the router branch).** ₹1 = 1 credit, 3× markup, 50 credits at sign-up, Claude
+  Haiku default, Auto mode. Recharge is test mode (no money moves). Website builds are now paid in credits.
+- **Main-app fixes v2.15.6 to v2.15.10** are in (coverage, Windows-safe tests, no tunnel or image host in tests).
+
+Vercel (project `aidentify/aidentify-launch`):
+- Added for Preview and Production: `OPENROUTER_API_KEY`, `OPENROUTER_PROVISIONING_KEY` (Phani approved).
+- Preview only: `AI_PROVIDER` set to openrouter and `AI_MOCK` set to off, so previews use real AI. Production still
+  has its old values (mock AI) until Phani approves going live.
+- Already there: `DATABASE_URL`, `DATABASE_SCHEMA`, `CRM_DATABASE_URL`, `CRM_DB_SCHEMA`, `SESSION_SECRET`,
+  `CRON_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `APP_URL`, `BRAND_NAME`, `CLINIC_DEMO`, `AI_TEAM_UNLOCKED`.
+  `AI_CREDITS` is unset, which means on when running on Vercel.
+- Preview deployed (not production). Production was not touched.
+
+Open items for Phani: privacy, terms and data-deletion pages do not exist yet; live Razorpay for recharge is not wired;
+production still runs mock AI; the full website builder (branch `feat/website-builder`) will be rebased onto this.
+
 ## v2.16.0: Auto mode, AI credits, admin credits dashboard (29 Nov 2026, IST) — branch `feat/auto-model-router-credits`
 
 - Read `ROUTER_AND_CREDITS.md` first. Auto mode lives in `lib/router.js`, credits in `lib/credits.js`, per-user
