@@ -5,6 +5,37 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-11-29 — One dashboard, one theme, a new home page and pricing page
+
+### Added
+- **New home page.** `/` is a prompt-first page: one box ("Describe your business or idea"), example chips, how it
+  works, features, industry templates and FAQ. The idea is saved, the visitor signs up, and the dashboard's **Website**
+  builder starts building from it straight away. Chief gets the same idea so it can suggest next steps. Voice input
+  ("Speak") still works.
+- **Pricing page** at `/pricing`. Every plan, price, credit amount and recharge pack comes from one `PRICING` block in
+  `pricing.js`, so changing prices is a one-file edit. Recharge packs match the in-app ones (₹199 = 200, ₹499 = 550,
+  ₹999 = 1,200 credits; ₹1 = 1 credit).
+- **Admin inside the dashboard.** Platform staff (admin and pricing roles) who sign in at `/Aesthetic` now get an
+  **Admin** section in the same dashboard, with tabs for Overview, Customers, AI credits (with the routing table and
+  credit price), Quote requests, Plans & pricing, Agents & usage, Support, Team & roles and Settings. The pricing role
+  sees its four tabs only.
+- **Dark mode switch** in the dashboard sidebar. Light is the default.
+
+### Changed
+- **One global theme** (`theme.css`, see `docs/DESIGN.md`): the same colours, Geist and Inter fonts, buttons and cards
+  on the home page, pricing, sign-in and sign-up, the dashboard, Admin, CRM, Settings and the setup and waitlist pages.
+  The old black look is gone; dark mode is the dark version of the same theme.
+- **Simpler AI credits screen.** A big balance, the recharge packs right under it, a short "Recent use" list, and the
+  model picker tucked under "Choose the AI model (optional)".
+- `/app` on its own now opens the dashboard. It is only used for the Bot Mode frame (`/app?bot=1`) and the Admin tabs
+  (`/app?embed=admin&tab=…`).
+- Website builds run in the customer's AI context when AI credits are on, so they are routed as a "build" and paid in
+  credits.
+
+### Fixed
+- `/api/branding` no longer returns a 500 when the page is opened on `localhost` or a bare host name.
+- The CRM search box and the Chief button use the theme in dark mode.
+
 ## [2.16.0] - 2026-11-29 — Auto mode picks the cheapest model; AI credits with an admin dashboard
 
 ### Added

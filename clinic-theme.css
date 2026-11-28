@@ -1,25 +1,30 @@
-/* Shared clinic theme. One set of tokens for chat, Home, sign-up, the wizard, pricing and settings. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Shared clinic theme. One set of tokens for chat, Home, sign-up, the wizard, pricing and settings.
+   v2.16: the values come from /theme.css (--ai-* tokens, loaded first), so the owner dashboard matches the new home page.
+   Only colours, fonts, radius, shadows and control styling live here. No layout. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist:wght@500;600&display=swap');
 
 :root {
-  --font: Inter, "Segoe UI", system-ui, sans-serif;
-  --bg: #f5f6fb;
-  --card: #ffffff;
-  --ink: #17182b;
-  --muted: #5e6478;
-  --line: #e4e7f2;
-  --primary: #2f2a86;
-  --primary-d: #241f6b;
-  --accent: #0e8f62;
-  --soft: #eef0fb;
-  --green: #0e8f62;
-  --green-bg: #e7f6ef;
-  --amber: #8a5a00;
-  --amber-bg: #fff6e5;
-  --red: #b42318;
-  --red-bg: #fdecec;
-  --shadow: 0 10px 28px rgba(23, 24, 43, .06);
-  --radius: 14px;
+  --font: var(--ai-font, Inter, "Segoe UI", system-ui, sans-serif);
+  --bg: var(--ai-bg, #f7f7fb);
+  --card: var(--ai-surface, #ffffff);
+  --ink: var(--ai-ink, #14142b);
+  --muted: var(--ai-ink-2, #4a4b65);
+  --line: var(--ai-line, #e4e4ef);
+  --line-strong: var(--ai-line-strong, #d3d3e3);
+  --primary: var(--ai-primary, #4f46e5);
+  --primary-d: var(--ai-primary-hover, #4338ca);
+  --primary-soft: var(--ai-primary-soft, #eeedff);
+  --primary-soft-2: #dcd9ff;
+  --accent: var(--ai-success, #0e8f62);
+  --soft: var(--ai-surface-2, #f1f1f8);
+  --green: var(--ai-success, #0e8f62);
+  --green-bg: var(--ai-success-soft, #e7f6ef);
+  --amber: var(--ai-warn, #8a5a00);
+  --amber-bg: var(--ai-warn-soft, #fff6e5);
+  --red: var(--ai-danger, #b42318);
+  --red-bg: var(--ai-danger-soft, #fdecec);
+  --shadow: var(--ai-shadow-sm, 0 1px 2px rgba(20, 20, 43, .06)), 0 6px 20px -10px rgba(20, 20, 43, .10);
+  --radius: var(--ai-r, 14px);
   --space: 20px;
   --blue: var(--primary);
   --blue-d: var(--primary-d);
@@ -42,3 +47,41 @@ h1, h2, h3, b, button, input, select, textarea { font-family: var(--font); }
 .chart div { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
 .chart i { display: block; height: 8px; border-radius: 99px; background: var(--primary); opacity: .85; }
 .chart i.g { background: var(--accent); }
+
+/* ---- v2.16 skin: control styling over the page's own rules (":root" only raises priority; no layout changes) ---- */
+:root body { font-family: var(--font); -webkit-font-smoothing: antialiased; }
+:root h1 { font-family: var(--ai-display, var(--font)); }
+:root .btn { border-radius: var(--ai-r-sm, 10px); font-weight: 600; transition: background .15s, box-shadow .15s, transform .15s; box-shadow: 0 6px 16px -8px rgba(79, 70, 229, .65); }
+:root .btn:active { transform: translateY(1px); }
+:root .btn-ghost { border-radius: var(--ai-r-sm, 10px); background: var(--card); border-color: var(--line-strong); font-weight: 500; transition: background .15s, border-color .15s; }
+:root .btn-ghost:hover { background: var(--soft); border-color: var(--line-strong); }
+:root .btn-danger { border-radius: var(--ai-r-sm, 10px); }
+:root .form input, :root .form select, :root .form textarea, :root .stack input, :root .stack select, :root .stack textarea { border-color: var(--line-strong); border-radius: var(--ai-r-sm, 10px); transition: border-color .15s, box-shadow .15s; }
+:root .form input:focus, :root .form select:focus, :root .form textarea:focus, :root .stack input:focus, :root .stack select:focus, :root .stack textarea:focus { outline: none; border-color: var(--primary); box-shadow: var(--ai-ring, 0 0 0 3px rgba(79, 70, 229, .22)); }
+:root :focus-visible { outline-color: var(--primary); }
+:root .side { background: var(--card); }
+:root .nav button { border-radius: var(--ai-r-sm, 10px); }
+:root .nav button[aria-current="page"] { background: var(--primary-soft); color: var(--ai-primary-text, var(--primary)); }
+:root .nav button[aria-current="page"] .badge { background: var(--primary); color: #fff; }
+:root .brand .brand-ai { background: var(--ai-grad-text, none); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root .tabs button.on, :root .role-switch button.on { background: var(--ink); border-color: var(--ink); }
+:root .callout { border-left-color: var(--primary); }
+:root .bubble.u { background: var(--primary-soft); }
+
+/* sign-in / create account (signed-out screen only) */
+:root .landing { background: var(--ai-aurora, none), var(--bg); }
+:root .landing .hero h1 { font-family: var(--ai-display, var(--font)); letter-spacing: -.035em; }
+:root .landing .panel { border-radius: var(--ai-r-lg, 24px); box-shadow: var(--ai-shadow-lg, 0 30px 80px -30px rgba(20, 20, 43, .35)); border-color: var(--line); }
+:root .landing .panel .btn[type="submit"] { background: var(--ai-grad, var(--primary)); min-height: 46px; border-radius: 999px; font-size: 15px; }
+:root .landing .panel .btn-ghost { min-height: 44px; border-radius: 999px; }
+:root .landing .tabs { background: var(--soft); border-radius: 999px; padding: 4px; }
+:root .landing .tabs button { border-radius: 999px; border-color: transparent; background: transparent; }
+:root .landing .tabs button.on { background: var(--card); color: var(--ink); border-color: var(--line); box-shadow: var(--ai-shadow-sm); }
+:root .landing .stack input { min-height: 46px; font-size: 16px; }
+:root .landing .dom { border-radius: var(--ai-r-sm, 10px); background: color-mix(in srgb, var(--card) 85%, transparent); }
+:root .landing .dom:hover { border-color: var(--primary); background: var(--primary-soft); }
+.idea-saved { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent); font-size: 14px; color: var(--ink); margin: 0 0 4px; }
+.idea-saved b { display: block; font-size: 12.5px; color: var(--ai-primary-text, var(--primary)); margin-bottom: 2px; }
+.idea-saved q { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; quotes: "“" "”"; }
+.back-home { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); text-decoration: none; margin-bottom: 14px; }
+.back-home:hover { color: var(--ink); }

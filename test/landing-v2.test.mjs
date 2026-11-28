@@ -28,10 +28,11 @@ test('landing v2 reuses the waitlist business types, with no default on the main
   assert.match(homeBrand, /src="\/brand\/aidentify-logo\.svg"/);
   assert.match(homeBrand, /class="brand-ai">AI<\/span>/);
   assert.match(homeBrand, /class="brand-rest">dentify<\/span>/);
-  assert.match(productHome, /Run Your Business Smarter\. Let AI Handle the Repetitive Work\./);
-  assert.match(productHome, /Describe your business\. Get a website\./);
+  assert.match(productHome, /Describe your business\.<br><span class="grad">Get more bookings\.<\/span>/);
+  assert.match(productHome, /href="\/theme\.css"/, 'the home page uses the one global theme');
   assert.match(productHome, /Describe your business or idea/);
-  assert.match(productHome, /id="prompt"/);
+  assert.match(productHome, /<form class="prompt" id="idea" action="\/Aesthetic"/);
+  assert.match(productHome, /<textarea id="ideaText" name="prompt"/);
   assert.match(productHome, /Powered by Intelligence IT/);
   assert.match(productHome, /href="\/Aesthetic">Sign in/);
   assert.doesNotMatch(productHome, /Get Started Free/);
@@ -40,9 +41,9 @@ test('landing v2 reuses the waitlist business types, with no default on the main
   assert.doesNotMatch(productHome, /—|–/);
   assert.doesNotMatch(productHome, /href="\/white-label"|href="\/v1"/);
   const primaryNav = productHome.match(/<nav class="nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
-  const mobileNav = productHome.match(/<details class="mob"[^>]*>([\s\S]*?)<\/details>/)?.[1] || '';
-  assert.match(primaryNav, /href="\/how-it-works"/);
-  assert.match(mobileNav, /href="\/how-it-works"/);
+  assert.match(primaryNav, /href="#how"/);
+  assert.match(primaryNav, /href="\/pricing"/);
+  assert.match(read('home.js'), /sessionStorage\.setItem\('launch_prompt'/, 'the idea goes to the Website builder after sign-up');
   assert.match(read('home.js'), /SpeechRecognition/);
   assert.match(read('home.css'), /grid-template-columns:\s*repeat\(3,/);
   assert.match(main, /name="businessType" required/);

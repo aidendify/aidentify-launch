@@ -1,108 +1,86 @@
-/* Home page ("/"): theme toggle, industry tabs, mobile menu. */
+/* Home page ("/"): idea box -> saved locally -> sign up -> the app hands the idea to Chief. Theme toggle. */
 const $ = (s, r = document) => r.querySelector(s);
-const SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>';
-
-const sectionPages = new Map([
-  ['/why-aidentify', ['problem', 'Why AIdentify']],
-  ['/benefits', ['benefits', 'Benefits']],
-  ['/how-it-works', ['how', 'How it works']],
-  ['/who-its-for', ['who', 'Who it’s for']],
-  ['/features', ['features', 'Features']],
-  ['/faq', ['faq', 'FAQ']],
-]);
-let currentPath = location.pathname;
-while (currentPath.endsWith('/')) currentPath = currentPath.slice(0, -1);
-const currentSectionPage = sectionPages.get(currentPath);
-if (currentSectionPage) {
-  [...$('main').children].forEach((section) => { section.hidden = section.id !== currentSectionPage[0]; });
-  document.title = `AIdentify: ${currentSectionPage[1]}`;
-  document.querySelectorAll('.nav a, .mob a').forEach((link) => {
-    if (link.getAttribute('href') === currentPath) link.setAttribute('aria-current', 'page');
-  });
-}
-
+const KEY = 'aidentify_pending_prompt'; // read by clinic.html after sign-in (takePendingPrompt)
+const SUN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>';
+const html = document.documentElement;
+const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : { matches: false };
+const isDark = () => html.dataset.theme ? html.dataset.theme === 'dark' : mq.matches;
 function paintTheme() {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  const btn = $('#themeBtn');
-  if (btn) {
-    btn.innerHTML = dark ? SUN : MOON;
-    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-  }
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? '#17182b' : '#f5f6fb';
+  const b = $('#themeBtn'); if (!b) return;
+  b.innerHTML = isDark() ? SUN : MOON;
+  b.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
 }
 paintTheme();
-const themeBtn = $('#themeBtn');
-if (themeBtn) themeBtn.onclick = () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
+$('#themeBtn')?.addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  html.dataset.theme = next;
   try { localStorage.setItem('as_theme', next); } catch (e) { /* private mode */ }
   paintTheme();
-};
+});
+if (mq.addEventListener) mq.addEventListener('change', paintTheme);
 
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-function selectTab(tab) {
-  tabs.forEach((t) => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', on ? 'true' : 'false');
-    t.tabIndex = on ? 0 : -1;
-    const panel = document.getElementById(t.getAttribute('aria-controls'));
-    if (panel) panel.hidden = !on;
-  });
-  tab.focus();
+const topBar = $(".top");
+const onScroll = () => topBar && topBar.classList.toggle('scrolled', scrollY > 8);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+const form = $('#idea'), ta = $('#ideaText'), status = $('#ideaStatus');
+const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 260) + 'px'; };
+ta.addEventListener('input', grow);
+try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.text) { ta.value = saved.text; grow(); } } catch (e) { /* ignore */ }
+
+// rotating placeholder examples (stops once the visitor types)
+const EX = [
+  'Describe your business or idea',
+  'A skin clinic in Hyderabad. I want a page that gets more consultation bookings on WhatsApp…',
+  'A salon in Bengaluru. I want more weekend appointments and festive-offer enquiries…',
+  'A business coach. I want a page that books discovery calls…',
+  'A broker in Pune with 2 and 3 BHK flats. I want more site visits…',
+];
+let ei = 0;
+const rot = setInterval(() => { if (ta.value || document.activeElement === ta) return; ei = (ei + 1) % EX.length; ta.placeholder = EX[ei]; }, 3500);
+
+function fill(text) {
+  ta.value = text; grow();
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.idea === text)));
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
 }
-tabs.forEach((tab, i) => {
-  tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
-  tab.addEventListener('click', () => selectTab(tab));
-  tab.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
-    e.preventDefault();
-    const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length] : e.key === 'Home' ? tabs[0] : tabs[tabs.length - 1];
-    selectTab(next);
-  });
+document.querySelectorAll('[data-idea]').forEach((b) => b.addEventListener('click', () => {
+  fill(b.dataset.idea);
+  if (b.classList.contains('tpl')) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}));
+document.querySelectorAll('[data-focus-idea]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => ta.focus(), 350); }));
+
+ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.submit(); } });
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = ta.value.trim();
+  if (text.length < 8) {
+    status.textContent = 'Tell us a little about your business first.';
+    form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+    ta.focus(); return;
+  }
+  clearInterval(rot);
+  // launch_prompt (this tab) is what the dashboard's Website builder reads; the localStorage copy survives a new tab (email link, Google).
+  try { sessionStorage.setItem('launch_prompt', text.slice(0, 2000)); } catch (e) { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ text: text.slice(0, 2000), at: Date.now(), from: 'home' })); } catch (e) { /* private mode: the ?prompt= below still carries it */ }
+  status.textContent = 'Saved. Taking you to sign up…';
+  const signedIn = (() => { try { return !!localStorage.getItem('aaas_clinic_token'); } catch (e) { return false; } })();
+  setTimeout(() => { location.href = signedIn ? '/Aesthetic?screen=website' : '/Aesthetic#signup'; }, 250);
 });
 
-document.querySelectorAll('.mob a').forEach((a) => a.addEventListener('click', () => { const d = a.closest('details'); if (d) d.open = false; }));
+// voice input (Chrome / Android): "Speak" fills the idea box
+const mic = $('#mic'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (mic && SR) {
+  mic.hidden = false;
+  mic.addEventListener('click', () => {
+    const rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false;
+    rec.onresult = (e) => { ta.value = (ta.value ? ta.value + ' ' : '') + e.results[0][0].transcript; grow(); };
+    rec.onend = () => mic.classList.remove('on');
+    try { rec.start(); mic.classList.add('on'); status.textContent = 'Listening…'; setTimeout(() => { if (status.textContent === 'Listening…') status.textContent = ''; }, 6000); } catch (x) { /* already listening */ }
+  });
+}
 
-const setupGallery = $('.setup-gallery');
-if (setupGallery) {
-  const image = $('.setup-slide-image', setupGallery);
-  const caption = $('.setup-slide-caption', setupGallery);
-  const captionStep = $('span', caption);
-  const captionTitle = $('b', caption);
-  const steps = [...setupGallery.querySelectorAll('[data-setup-step]')];
-  let current = 0;
-  const showStep = (index) => {
-    current = (index + steps.length) % steps.length;
-    const step = steps[current];
-    image.src = step.dataset.src;
-    image.width = Number(step.dataset.width);
-    image.height = Number(step.dataset.height);
-    image.alt = step.dataset.alt;
-    captionStep.textContent = step.dataset.caption;
-    captionTitle.textContent = step.dataset.title;
-    steps.forEach((button, i) => {
-      if (i === current) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
-  };
-  steps.forEach((button, index) => button.addEventListener('click', () => showStep(index)));
-  $('[data-setup-prev]', setupGallery).addEventListener('click', () => showStep(current - 1));
-  $('[data-setup-next]', setupGallery).addEventListener('click', () => showStep(current + 1));
-  setupGallery.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); showStep(current - 1); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); showStep(current + 1); }
-  });
-}
-const idea = $('#idea'), mic = $('#mic'), hint = $('#mic-hint');
-if (mic && idea) {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { mic.hidden = true; if (hint) hint.hidden = false; }
-  else mic.addEventListener('click', () => {
-    const rec = new SR(); rec.lang = 'en-IN';
-    rec.onresult = (e) => { idea.value = e.results[0][0].transcript; };
-    try { rec.start(); } catch { /* already listening */ }
-  });
-}
+// /features, /faq, /how-it-works … serve this page; scroll to the matching section
+{ const sec = { '/benefits': 'features', '/features': 'features', '/how-it-works': 'how', '/who-its-for': 'templates', '/faq': 'faq' }[location.pathname.replace(/\/+$/, '')];
+  const el = sec && document.getElementById(sec); if (el && !location.hash) requestAnimationFrame(() => el.scrollIntoView()); }

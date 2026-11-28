@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AIdentify CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/theme.css">
+<script>try { var t = localStorage.getItem('as_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 :root{--bg:#f5f6fb;--card:#fff;--line:#e4e7f2;--ink:#17182b;--mute:#5e6478;--blue:#2f2a86;--green:#0e8f62;--red:#b42318;--amber:#8a5a00}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
@@ -25,6 +29,18 @@ tr.click:hover{background:#f8fafc;cursor:pointer}.tag{display:inline-block;backg
 .lint{color:var(--red);font-size:12px}.ok{color:var(--green)}#toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:9px 14px;border-radius:8px;display:none;max-width:420px}
 .bars{display:flex;align-items:flex-end;gap:3px;height:90px}.bars div{background:var(--blue);min-width:12px;flex:1;border-radius:3px 3px 0 0;position:relative}.bars div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--mute)}
 #login{max-width:360px;margin:80px auto}#login input{width:100%;margin:6px 0 10px}
+
+/* One global theme (theme.css): same tokens, fonts, buttons and cards as the dashboard */
+:root{--bg:var(--ai-bg);--card:var(--ai-surface);--line:var(--ai-line);--ink:var(--ai-ink);--mute:var(--ai-ink-2);--blue:var(--ai-primary);--green:var(--ai-success);--red:var(--ai-danger);--amber:var(--ai-warn)}
+body{font-family:var(--ai-font);background:var(--ai-bg)}h1,h2,h3,h4,header b{font-family:var(--ai-display);letter-spacing:-.01em}
+button{background:var(--ai-surface);color:var(--ai-ink);border-color:var(--ai-line);border-radius:10px;padding:7px 12px}button:hover:not(:disabled){border-color:var(--ai-line-strong)}
+button.p{background:var(--ai-primary);border-color:var(--ai-primary);color:#fff}button.p:hover:not(:disabled){background:var(--ai-primary-hover)}
+input,select,textarea{background:var(--ai-surface);border-color:var(--ai-line-strong);border-radius:10px}input:focus,select:focus,textarea:focus{outline:2px solid var(--ai-ring);outline-offset:1px}
+header{background:var(--ai-surface);color:var(--ai-ink);border-bottom:1px solid var(--ai-line)}header small{color:var(--ai-ink-3)}
+nav{background:var(--ai-surface)}a{color:var(--ai-primary-text)}
+.card{border-radius:14px;box-shadow:var(--ai-shadow-sm)}tr.click:hover{background:var(--ai-surface-2)}
+.tag{background:var(--ai-primary-soft);color:var(--ai-primary-text)}.st{background:var(--ai-surface-2)}
+.col{background:var(--ai-surface-2)}.bc{background:var(--ai-surface)}#toast{background:var(--ai-ink);color:var(--ai-bg)}
 </style>
 </head>
 <body>

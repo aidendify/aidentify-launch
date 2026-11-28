@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,19 +8,44 @@
 <style>
 input[type=password]::-ms-reveal, input[type=password]::-ms-clear { display:none; width:0; height:0; }
 html.bot-boot body>*{visibility:hidden!important}html.bot-boot body::before{content:"Opening Chief…";position:fixed;inset:0;display:grid;place-items:center;font:500 14px/1.4 system-ui,sans-serif;color:#8a90a6;background:inherit;z-index:9999}
-.wp-jump{align-self:center;margin:-46px 0 8px;position:relative;z-index:3;border:1px solid rgba(127,127,160,.35);background:var(--card,#fff);color:inherit;border-radius:999px;padding:7px 14px;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18);min-height:32px}.wp-jump[hidden]{display:none}</style>
+.wp-jump{align-self:center;margin:-46px 0 8px;position:relative;z-index:3;border:1px solid rgba(127,127,160,.35);background:var(--card,#fff);color:inherit;border-radius:999px;padding:7px 14px;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18);min-height:32px}.wp-jump[hidden]{display:none}
+/* One global theme (theme.css, docs/DESIGN.md): the old black and blue chrome now uses the shared tokens */
+.topbar{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar::after{display:none}
+.topbar .brand,.topbar .brand span{color:var(--ink)}
+.topbar .ib{color:var(--mute)}.topbar .ib:hover{background:var(--soft)}.topbar .badge{border-color:var(--bg)}
+.search{background:var(--soft);border-color:var(--line);color:var(--mute)}
+.search input{color:var(--ink)}.search input::placeholder{color:var(--mute2)}
+.search:focus-within{background:var(--bg);border-color:var(--accent)}
+.side,.side.side{background:var(--bg);border-right:1px solid var(--line)}
+.nav-i{color:var(--mute)}.nav-i:hover{background:var(--soft);color:var(--ink)}
+.nav-i.on{background:var(--pv);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.badge{background:var(--accent)}
+.avatar-btn{border-color:var(--line);background:var(--ai-grad,linear-gradient(120deg,#4F46E5,#8B5CF6 55%,#0EA5E9))}.avatar-btn:hover{border-color:var(--accent)}
+.btn.dk{background:var(--ai-primary,#4F46E5);color:#fff}.btn.dk:hover{background:var(--ai-primary-hover,#4338CA)}
+.btn.gh{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.ms-card{border:1px solid var(--line);border-radius:var(--ai-r-lg,24px);box-shadow:var(--ai-shadow-lg,0 12px 40px rgba(20,20,43,.08))}
+.ms-act .btn,.ms-sso{border-radius:10px}.ms-in{border-bottom-color:var(--line)}
+#nn,.bggrid{display:none}
+@media(max-width:900px){.side,.side.side{background:var(--bg)}}
+html.embed-admin .topbar,html.embed-admin .side,html.embed-admin #burger{display:none!important}
+html.embed-admin .shell{grid-template-columns:1fr!important;min-height:100vh;padding-bottom:0}
+html.embed-admin .main{padding:20px 18px 40px}html.embed-admin .col{max-width:none}
+html.embed-admin body{background:var(--bg)}
+</style>
 </head>
 <body>
 
+<link rel="stylesheet" href="/theme.css">
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"></noscript>
 <style>
-:root{--ink:#f5f5f5;--mute:#a1a1aa;--mute2:#71717a;--line:rgba(255,255,255,.08);--bg:#0a0a0a;--soft:#141414;--accent:#f5f5f5;--green:#4ade80;--gt:#86efac;--bd:rgba(255,255,255,.12);--page:#000;--navy:#e4e4e7;--dis:#52525b;--err:#f87171;--amber:#fbbf24;--dark:#f5f5f5;--link:#e4e4e7;--pv:rgba(255,255,255,.06);
---v:rgba(255,255,255,.05);--vc:#e4e4e7;--b:rgba(255,255,255,.05);--bc:#e4e4e7;--i:rgba(255,255,255,.05);--ic:#e4e4e7;--t:rgba(255,255,255,.05);--tc:#e4e4e7;--g:rgba(74,222,128,.14);--gr:rgba(255,255,255,.06);
---logo-blue:#a3a0ff;
+:root{--ink:#f4f4fa;--mute:#b4b5c8;--mute2:#8e8fa6;--line:rgba(255,255,255,.09);--bg:#13131f;--soft:#1b1b2a;--accent:#8b84ff;--green:#4ade80;--gt:#86efac;--bd:rgba(255,255,255,.13);--page:#0b0b14;--navy:#e6e5f5;--dis:#565770;--err:#f87171;--amber:#fbbf24;--dark:#f4f4fa;--link:#c9c6ff;--pv:rgba(124,116,255,.10);
+--v:rgba(124,116,255,.10);--vc:#dcd9ff;--b:rgba(56,189,248,.10);--bc:#d6efff;--i:rgba(255,255,255,.05);--ic:#e6e5f5;--t:rgba(255,255,255,.05);--tc:#e6e5f5;--g:rgba(74,222,128,.14);--gr:rgba(255,255,255,.06);
+--logo-blue:#a9a3ff;
 --serif:'Geist','Inter',system-ui,sans-serif;--sans:'Geist','Inter',system-ui,sans-serif;
 color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="light"]{--ink:#0a0a0a;--mute:#52525b;--mute2:#71717a;--line:#e7e7e7;--bg:#fff;--soft:#f4f4f5;--accent:#0a0a0a;--green:#16a34a;--gt:#15803d;--bd:#e4e4e7;--page:#fafafa;--navy:#18181b;--dis:#a1a1aa;--err:#dc2626;--amber:#d97706;--dark:#0a0a0a;--link:#18181b;--pv:#f4f4f5;
---v:#f4f4f5;--vc:#18181b;--b:#f4f4f5;--bc:#18181b;--i:#f4f4f5;--ic:#18181b;--t:#f4f4f5;--tc:#18181b;--g:#ecfdf3;--gr:#f4f4f5;--logo-blue:#2f2a86;color-scheme:light}
+:root[data-theme="light"]{--ink:#14142b;--mute:#4a4b65;--mute2:#646580;--line:#e4e4ef;--bg:#fff;--soft:#f1f1f8;--accent:#4f46e5;--green:#16a34a;--gt:#15803d;--bd:#e4e4ef;--page:#f7f7fb;--navy:#1d1c3a;--dis:#a3a4ba;--err:#dc2626;--amber:#b45309;--dark:#14142b;--link:#4338ca;--pv:#eeedff;
+--v:#eeedff;--vc:#312e81;--b:#e8f6fe;--bc:#0c4a6e;--i:#f1f1f8;--ic:#1d1c3a;--t:#f1f1f8;--tc:#1d1c3a;--g:#ecfdf3;--gr:#f1f1f8;--logo-blue:#4f46e5;color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
@@ -1012,6 +1037,9 @@ let nid=4,tab='Dashboard',menu=null,q='',runningId=null;
 const botMode=/(?:[?&])bot=1(?:&|$)/.test(location.search)||/(?:^|#|&)bot=1(?:&|$)/.test(location.hash);
 // clinic mini Chief: the same Chief of Staff orchestrator, chat only, sized for a small floating panel
 const miniMode=botMode&&/(?:[?&])mini=1(?:&|$)/.test(location.search);
+// Admin inside the owner dashboard (clinic.html Admin tab): one admin page, no top bar or menu of its own
+const embedMode=!botMode&&/(?:[?&])embed=admin(?:&|$)/.test(location.search);
+if(embedMode)document.documentElement.classList.add('embed-admin');
 let agents=[
  {id:1,name:'Research Agent',kind:'research',status:'active',d:'Finds and summarizes information from the web and trusted sources.',n:0,r:null},
  {id:2,name:'Finance Agent',kind:'finance',status:'active',d:'Analyzes financial data, builds reports and tracks spending.',n:0,r:null},
@@ -1453,9 +1481,9 @@ function applyBrand(b){
 fetch('/api/branding').then(r=>r.ok?r.json():null).then(b=>{if(b&&b.name)applyBrand(b)}).catch(()=>{});
 function sessionUser(u){return {email:u.email,name:u.name,role:u.role||'customer',kind:u.kind||'',agencyRole:u.agencyRole||'',agency:u.agency||'',brand:u.brand||null,imp:!!u.imp}}
 function enter(u,welcome){
-  document.documentElement.classList.remove('bot-boot');user=u;if(botMode){tab='My Workplace';welcome=false;}document.body.classList.toggle('bot-mode',!!botMode);document.body.classList.toggle('bot-mini',!!miniMode);if(u&&u.brand)applyBrand(u.brand);loadData();$('#vaVoice').checked=prefOf('voice')!==false;if(!tabsFor().some(x=>x[0]===tab))tab=tabsFor()[0][0];if(botMode)tab='My Workplace';document.body.classList.remove('locked');$('#auth').classList.add('hide');
+  document.documentElement.classList.remove('bot-boot');user=u;if(botMode){tab='My Workplace';welcome=false;}if(embedMode){const w=new URLSearchParams(location.search).get('tab');if(w&&tabsFor().some(t=>t[0]===w))tab=w;welcome=false;}document.body.classList.toggle('bot-mode',!!botMode);document.body.classList.toggle('bot-mini',!!miniMode);if(u&&u.brand)applyBrand(u.brand);loadData();$('#vaVoice').checked=prefOf('voice')!==false;if(!tabsFor().some(x=>x[0]===tab))tab=tabsFor()[0][0];if(botMode)tab='My Workplace';document.body.classList.remove('locked');$('#auth').classList.add('hide');
   playIn();renderUser();renderStatic();refresh();window.scrollTo(0,0);
-  if(botMode){/* clinic Bot Mode: the workplace chat, not the product tour */}
+  if(botMode||embedMode){/* clinic Bot Mode / Admin tab: no product tour */}
   else if(needsOnboard())showOnboard();
   else if(welcome)showIntro(u.name);
   setTimeout(wpInboxStart,1500);setTimeout(ffStart,2000);
@@ -1465,7 +1493,7 @@ function signOut(){
   const tok=SYNC.token;
   if(tok)fetch('/api/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
   LS.del('as_tok');SYNC.signout();ST.del('as_session');user=null;$('#userPop').classList.add('hide');tab='Dashboard';
-  $('#aPass').value='';if(!botMode&&location.protocol!=='file:'){location.replace('/Aesthetic');return}renderStatic();showAuth();say('Signed out');
+  $('#aPass').value='';if(embedMode){try{window.top.location.replace('/Aesthetic')}catch(x){}return}if(!botMode&&location.protocol!=='file:'){location.replace('/Aesthetic');return}renderStatic();showAuth();say('Signed out');
 }
 function setMode(m){
   mode=m;const up=m==='up';
@@ -1608,6 +1636,8 @@ $('#authForm').onsubmit=async e=>{
   if(await SYNC.mode()==='broken'){showAuth();$('#aBtn').disabled=true;err('The server isn’t set up yet: '+SYNC_ERR);return}
   if(await SYNC.mode()==='server'){
     const hp=new URLSearchParams(location.hash.slice(1));
+    // one dashboard: /app on its own opens the owner dashboard (admins get the Admin section there). Only Bot Mode (?bot=1) and the Admin tab (?embed=admin) use this page.
+    if(!botMode&&!embedMode){location.replace('/Aesthetic'+location.hash);return}
     // one sign-in page for the whole app: "/" (sign in, create account, forgot/reset password). Bot Mode frames sign in by token.
     if(!botMode&&!hp.get('as_auth')&&(/^#(signup|forgot)$/.test(location.hash)||hp.get('as_reset')||hp.get('as_autherr')||!LS.get('as_tok'))){location.replace('/Aesthetic'+location.hash);return}
     if(/^#(signup|forgot)$/.test(location.hash)&&!LS.get('as_tok')){const m=location.hash==='#signup'?'up':'fp';history.replaceState(null,'',location.pathname+location.search);showAuth();setMode(m);return}
@@ -2182,7 +2212,7 @@ function downloadModal(id){
 function cancelReq(id){loadReqs();const r=reqs.find(x=>x.id===id);if(!r||!['pending','approved'].includes(r.status))return;okd('Cancel this request?',()=>{loadReqs();const q=reqs.find(x=>x.id===id);if(!q)return;q.status='cancelled';saveReqs();say('Request cancelled');renderStatic();refresh()},'Cancel request')}
 
 /* ---------- settings ---------- */
-const theme=()=>miniMode?'light':(ST.get('as_theme')||'dark');
+const theme=()=>miniMode?'light':embedMode?(localStorage.getItem('as_theme')==='dark'?'dark':'light'):(ST.get('as_theme')||'light'); // one global theme: light by default, dark is its dark variant
 function applyTheme(){const t=theme(),h=document.documentElement;if(t==='light'||t==='dark')h.dataset.theme=t;else delete h.dataset.theme}
 function setTheme(v){ST.set('as_theme',v);applyTheme();renderTab()}
 // ---- Bring your own AI key (customers, server mode): GET/POST /api/ai/key, POST /api/ai/key/delete ----

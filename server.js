@@ -132,6 +132,15 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/logos/aidentify.png') {
       return send(res, 200, await fs.readFile(path.join(dir, 'logos', 'aidentify.png')), 'image/png');
     }
+    if (req.method === 'GET' && (url.pathname === '/pricing' || url.pathname === '/pricing.html')) { // public pricing page (edit the PRICING block in pricing.js)
+      return send(res, 200, await fs.readFile(path.join(dir, 'pricing.html'), 'utf8'), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'GET' && url.pathname === '/theme.css') { // the one global theme: tokens, fonts, light + dark (docs/DESIGN.md)
+      return send(res, 200, await fs.readFile(path.join(dir, 'theme.css')), 'text/css; charset=utf-8');
+    }
+    if (req.method === 'GET' && url.pathname === '/pricing.js') {
+      return send(res, 200, await fs.readFile(path.join(dir, 'pricing.js')), 'text/javascript; charset=utf-8');
+    }
     if (req.method === 'GET' && url.pathname === '/clinic-theme.css') {
       return send(res, 200, await fs.readFile(path.join(dir, 'clinic-theme.css')), 'text/css; charset=utf-8');
     }

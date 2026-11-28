@@ -78,6 +78,10 @@
     {
       "source": "/white-label",
       "destination": "/white-label.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
     }
   ],
   "headers": [

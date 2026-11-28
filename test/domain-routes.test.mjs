@@ -35,7 +35,7 @@ test('each pack path serves the app and the account reports its own path', async
     assert.equal((await fetch(s.base + '/Nope')).status, 404);
     // "/" is the public home page whose Sign in opens /clinic; the workplace app is at /app and still answers /?bot=1 (Bot Mode frame)
     const homePage = await (await fetch(s.base + '/')).text();
-    assert.match(homePage, /Run Your Business Smarter\. Let AI Handle the Repetitive Work\./); assert.match(homePage, /Describe your business or idea/); assert.match(homePage, /href="\/Aesthetic">Sign in/); assert.match(homePage, /Powered by Intelligence IT/);
+    assert.match(homePage, /Get more bookings\./); assert.match(homePage, /Describe your business or idea/); assert.match(homePage, /href="\/Aesthetic">Sign in/); assert.match(homePage, /Powered by Intelligence IT/);
     for (const route of ['/why-aidentify', '/benefits', '/how-it-works', '/who-its-for', '/features', '/faq']) {
       for (const path of [route, `${route}/`]) {
         const response = await fetch(s.base + path);

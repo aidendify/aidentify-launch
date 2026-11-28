@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-ai-scheme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pricing — AIdentify</title>
+<meta name="description" content="Start free with 50 AI credits a month. Standard ₹499, Premium ₹1,499, Agency ₹4,999 a month, plus GST. AI costs included.">
+<meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b14" media="(prefers-color-scheme: dark)">
+<script>try { var t = localStorage.getItem('as_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/home.css">
+<style>
+.p-hero{padding:56px 0 8px;text-align:center}
+.p-hero h1{font-size:clamp(34px,7vw,56px);line-height:1.05}
+.p-hero .lede{margin-top:14px}
+.plans{display:grid;gap:14px;margin:36px auto 0}
+.plans.one{max-width:440px}
+.plan{position:relative;display:flex;flex-direction:column;background:var(--ai-surface);border:1px solid var(--ai-line);border-radius:var(--ai-r-lg);padding:24px;box-shadow:var(--ai-shadow-sm)}
+.plan.popular{border-color:color-mix(in srgb,var(--ai-primary) 55%,transparent);box-shadow:var(--ai-glow)}
+.plan .tag{position:absolute;top:-12px;left:24px;background:var(--ai-grad);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.plan h3{font-size:20px}
+.plan-blurb{color:var(--ai-ink-2);font-size:14.5px;margin-top:4px;min-height:22px}
+.amt{margin-top:18px;display:flex;align-items:baseline;gap:4px}
+.amt b{font-family:var(--ai-display);font-size:40px;letter-spacing:-.03em;font-weight:600}
+.per{color:var(--ai-ink-3)}
+.gst{font-size:13px;color:var(--ai-ink-3);margin-top:2px}
+.credits{margin:14px 0 18px;padding:10px 12px;border-radius:12px;background:var(--ai-primary-soft);color:var(--ai-ink);font-size:14px}
+.btn.block{width:100%;min-height:46px}
+.feat{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:9px;font-size:14.5px;color:var(--ai-ink-2)}
+.feat li{position:relative;padding-left:24px}
+.feat li::before{content:"";position:absolute;left:2px;top:6px;width:12px;height:7px;border-left:2px solid var(--ai-success);border-bottom:2px solid var(--ai-success);transform:rotate(-45deg)}
+.topwrap{display:grid;gap:18px;margin-top:40px}
+.topups{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.topups li{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:1px solid var(--ai-line);border-radius:14px;background:var(--ai-surface)}
+.topups small{color:var(--ai-ink-3)}
+.note{font-size:13.5px;color:var(--ai-ink-3);text-align:center;margin-top:22px}
+.p-box h2{text-align:left;font-size:22px}
+.p-box p{color:var(--ai-ink-2);margin-top:8px;font-size:15px}
+@media (min-width:640px){.plans.four{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.plans.four{grid-template-columns:repeat(4,1fr)}.topwrap{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#plans">Skip to plans</a>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="32" height="32"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#templates">Templates</a>
+      <a href="/pricing" aria-current="page">Pricing</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="acts">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme"></button>
+      <a class="btn ghost hide-sm" href="/Aesthetic">Sign in</a>
+      <a class="btn primary" href="/Aesthetic#signup">Get started</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="p-hero">
+    <div class="wrap narrow">
+      <h1>Simple pricing.<br><span class="grad">AI included.</span></h1>
+      <p class="lede" id="lead">Start free with 50 AI credits every month. Upgrade when your page starts bringing in customers. No API keys, no lock-in.</p>
+    </div>
+  </section>
+  <section class="wrap">
+    <div id="plans" class="plans four" aria-label="Plans"></div>
+    <p class="note" id="pricingNote"></p>
+    <div class="topwrap">
+      <div class="card p-box">
+        <h2>Need more credits?</h2>
+        <p>Recharge any time on any plan. Recharge credits last 12 months.</p>
+        <ul class="topups" id="topups"></ul>
+      </div>
+      <div class="card p-box">
+        <h2>What’s a credit?</h2>
+        <p id="creditNote"></p>
+        <p>Prices are in Indian rupees, before 18% GST. Payments open soon; for now every plan starts with a free account.</p>
+      </div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="wrap narrow">
+      <h2>Pricing questions</h2>
+      <div class="faq" id="pfaq"></div>
+    </div>
+  </section>
+  <section class="sec last">
+    <div class="wrap narrow center">
+      <h2>Try it on your business today.</h2>
+      <a class="btn primary lg" href="/">Describe your business</a>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div class="foot-brand"><a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="24" height="24"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a><span class="small">© 2026 AIdentify · Powered by Intelligence IT</span></div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/white-label">White label</a>
+      <a href="/waitlist">Waitlist</a>
+      <a href="/Aesthetic">Sign in</a>
+      <a href="https://wa.me/916302381884">WhatsApp us</a>
+    </nav>
+  </div>
+</footer>
+<script src="/pricing.js"></script>
+</body>
+</html>

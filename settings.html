@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Settings · AIdentify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/theme.css">
+<script>/* one global theme: light unless the owner picked dark */ try { document.documentElement.dataset.theme = localStorage.getItem('as_theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
 <style>
 input[type=password]::-ms-reveal, input[type=password]::-ms-clear { display:none; width:0; height:0; }
 
-:root{--ink:#f5f5f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--bg:#0a0a0a;--soft:#141414;--card:#111;--acc:#6d5efc;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24}
-:root[data-theme=light]{--ink:#0a0a0a;--mute:#52525b;--line:#e5e5e5;--bg:#fafafa;--soft:#f1f1f3;--card:#fff;--ok:#16a34a;--bad:#dc2626;--warn:#b45309}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--ink:#0a0a0a;--mute:#52525b;--line:#e5e5e5;--bg:#fafafa;--soft:#f1f1f3;--card:#fff;--ok:#16a34a;--bad:#dc2626;--warn:#b45309}}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+:root{--ink:#f4f4fa;--mute:#b4b5c8;--line:rgba(255,255,255,.10);--bg:#0b0b14;--soft:#1b1b2a;--card:#13131f;--acc:#8b84ff;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24}
+:root[data-theme=light]{--ink:#14142b;--mute:#4a4b65;--line:#e4e4ef;--bg:#f7f7fb;--soft:#f1f1f8;--card:#fff;--acc:#4f46e5;--ok:#16a34a;--bad:#dc2626;--warn:#b45309}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--ink:#14142b;--mute:#4a4b65;--line:#e4e4ef;--bg:#f7f7fb;--soft:#f1f1f8;--card:#fff;--acc:#4f46e5;--ok:#16a34a;--bad:#dc2626;--warn:#b45309}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
 header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 header h1{font-size:17px;margin:0;font-weight:600}header .sp{flex:1}
@@ -47,6 +51,7 @@ pre{background:var(--soft);border-radius:8px;padding:10px;overflow:auto;max-heig
 #gate{max-width:460px;margin:12vh auto;text-align:center}
 #menu{display:none}
 @media (max-width:760px){.wrap{grid-template-columns:1fr}nav{display:none;position:fixed;top:57px;left:0;right:0;bottom:0;background:var(--bg);z-index:8;height:auto}nav.open{display:block}#menu{display:inline-block}.f{grid-template-columns:1fr}main{padding:16px 14px 80px}#q{width:38vw}header h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+body{font-family:var(--ai-font)}h1,h2,h3{font-family:var(--ai-display)}
 </style>
 </head>
 <body>
