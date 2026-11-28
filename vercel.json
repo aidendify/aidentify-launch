@@ -16,6 +16,14 @@
       "destination": "/app.html"
     },
     {
+      "source": "/website",
+      "destination": "/website.html"
+    },
+    {
+      "source": "/website/(.*)",
+      "destination": "/website.html"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index.js"
     },

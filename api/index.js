@@ -35,7 +35,7 @@ async function inner(req, res) {
     if (out && out.__cookie) { res.setHeader('Set-Cookie', out.__cookie); delete out.__cookie; }
     if (out && out.__redirect) { res.setHeader('Location', out.__redirect); return res.status(302).end(); }
     if (out && out.__bytes) { if (out.__name) res.setHeader('Content-Disposition', 'attachment; filename="' + out.__name + '"'); res.setHeader('Content-Type', out.__type || 'application/octet-stream'); return res.status(200).send(out.__bytes); }
-    if (out && out.__html) { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.status(200).send(out.__html); }
+    if (out && out.__html) { res.setHeader('Content-Type', 'text/html; charset=utf-8'); if (out.__cache) res.setHeader('Cache-Control', out.__cache); return res.status(out.__status || 200).send(out.__html); }
     if (out && typeof out.__text === 'string') { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); return res.status(200).send(out.__text); }
     if (url.pathname === '/api/health') { out.ai = Boolean(process.env.ANTHROPIC_API_KEY || process.env.OPENROUTER_API_KEY || process.env.XAI_API_KEY); out.byok = true; out.aiCap = Number(process.env.PLATFORM_AI_BUDGET_USD) > 0; out.aiMock = mockOn() || undefined; }
     return res.status(200).json(out);
