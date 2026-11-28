@@ -33,8 +33,8 @@ sends, posts, publishes, pays or signs in **waits for your approval**.
 2. Sign up, preview the site, and change it in chat ("change the headline", "add a gallery").
 3. Publish. The site is served at `<slug>.<PLATFORM_DOMAIN>` after you approve it. `/s/<slug>` is the same page.
 4. A contact form on the live site creates a lead in the CRM (`/crm`).
-5. **Projects** (`/projects`) is home after sign-in. The builder is a chat on the left and a live preview on the right. **Settings** (`/account`) covers profile, workspace, domains, plan and usage, integrations, and team.
-6. The AI Team is open for every account (`AI_TEAM_UNLOCKED` defaults to true). Industry screens and Bot Mode stay available. Set the flag to `false` to bring the lock back. Upgrade remains a Razorpay test stub and does not charge a card.
+5. After sign-in you are in the existing AIdentify dashboard. **Website** is a menu item: chat on the left, preview on the right. **CRM** adds Pipeline, Inbox and Forms next to the original people list. Domains sit under **Settings**.
+6. The AI Team is open for every account (`AI_TEAM_UNLOCKED` defaults to true). Bot Mode and every industry screen stay in this same app. Set the flag to `false` to bring the lock back. Upgrade remains a Razorpay test stub and does not charge a card.
 
 The short click-path is `docs/LAUNCH-DEMO.md`. What is done and what is next is `docs/LAUNCH-PLAN.md`.
 

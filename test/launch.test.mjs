@@ -174,13 +174,13 @@ test('a published form stores the lead and creates a CRM business', async () => 
     assert.equal(up.d.payment.mode, 'test');
     assert.equal(up.d.payment.charged, false);
     assert.equal(up.d.team.every((t) => t.locked), false);
-    const pages = await Promise.all(['/projects', '/account', '/team', '/studio'].map((p) => fetch(s.base + p)));
-    for (const r of pages) assert.equal(r.status, 200);
-    const teamHtml = await (await fetch(s.base + '/team')).text();
-    assert.match(teamHtml, /AI Team/);
-    assert.match(teamHtml, /Bot Mode/);
-    assert.match(await (await fetch(s.base + '/account')).text(), /Plan and usage/);
-    assert.match(await (await fetch(s.base + '/projects')).text(), /Projects/);
+    const studio = await fetch(s.base + '/studio', { redirect: 'manual' });
+    assert.equal(studio.status, 302);
+    assert.match(studio.headers.get('location'), /\/clinic\?screen=website/);
+    const clinic = await (await fetch(s.base + '/clinic')).text();
+    assert.match(clinic, /'website', 'Website'/);
+    assert.match(clinic, /Bot Mode/);
+    assert.match(clinic, /Domains/);
   } finally { await s.stop(); }
 });
 

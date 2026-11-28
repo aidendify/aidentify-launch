@@ -1,69 +1,334 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIdentify Launch</title>
-<meta name="description" content="Describe your business and AIdentify Launch builds a website you can publish, then hands the work to your AI team.">
-<link rel="icon" href="/brand/aidentify-logo.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AIdentify: AI Agents for Growing Businesses</title>
+<meta name="description" content="AIdentify helps small businesses manage enquiries, follow-ups and invoices with AI agents. Review and approve every outgoing draft.">
+<meta name="theme-color" content="#f5f6fb">
+<meta property="og:title" content="AIdentify: AI Agents for Growing Businesses">
+<meta property="og:description" content="Manage enquiries, follow-ups and invoices with AI agents. Review and approve every outgoing draft.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<script>
+// Sign-in links that used to land on "/" (sign-up, forgot / reset password, Google sign-in) now open the sign-in page at /Aesthetic.
+(function () {
+  var h = location.hash || '', q = location.search || '';
+  if (/[?&]bot=1(&|$)/.test(q)) { location.replace('/app' + q + h); return; }
+  if (/^#(signup|forgot)$/.test(h) || /(^#|&)(as_reset|as_auth|as_autherr)=/.test(h)) location.replace('/Aesthetic' + h);
+})();
+try{const t=localStorage.getItem('as_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/home.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AIdentify","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"AI agents help small businesses manage enquiries, follow-ups and invoices. Review and approve every outgoing draft."}</script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="32" height="32"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a>
-  <nav class="nav" aria-label="Primary">
-    <a href="#templates">Templates</a>
-    <a href="#how">How it works</a>
-    <a href="/start?mode=signin">Sign in</a>
-    <a class="btn" href="/start">Build a website</a>
-  </nav>
-  <details class="mob">
-    <summary>Menu</summary>
-    <a href="#templates">Templates</a>
-    <a href="#how">How it works</a>
-    <a href="/start?mode=signin">Sign in</a>
-    <a href="/start">Build a website</a>
-  </details>
-</header>
-<main>
-  <section class="hero">
-    <p class="eyebrow">AIdentify Launch</p>
-    <h1>Describe your business. Get a website.</h1>
-    <p class="lede">Say what you do in plain words. We draft the page, you tweak it in chat, and you publish it on your own link.</p>
-    <form class="prompt" id="prompt" action="/start" method="get">
-      <label class="sr" for="idea">Describe your business or idea</label>
-      <textarea id="idea" name="prompt" rows="4" placeholder="Describe your business or idea"></textarea>
-      <div class="prompt-row">
-        <button class="ghost" id="mic" type="button">Speak</button>
-        <button class="btn big" id="go" type="submit">Build my website</button>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a>
+    <nav class="nav" aria-label="Page">
+      <a href="/why-aidentify">Why AIdentify</a>
+      <a href="/benefits">Benefits</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/who-its-for">Who it’s for</a>
+      <a href="/features">Features</a>
+      <a href="/faq">FAQ</a>
+    </nav>
+    <details class="mob">
+      <summary>Menu</summary>
+      <div class="sheet">
+        <a href="/why-aidentify">Why AIdentify</a>
+        <a href="/benefits">Benefits</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/who-its-for">Who it’s for</a>
+        <a href="/features">Features</a>
+        <a href="/faq">FAQ</a>
+        <a href="/Aesthetic">Sign in</a>
+        <a href="/Aesthetic#signup">Get started</a>
       </div>
-    </form>
-    <p class="hint" id="mic-hint" hidden>Speech is not available in this browser. You can type instead.</p>
-  </section>
-  <section class="templates" id="templates">
-    <h2>Start from a template</h2>
-    <p class="sub">Pick a direction. Every word stays yours to change.</p>
-    <div class="gallery">
-      <button type="button" data-template="cafe" data-prompt="A neighbourhood cafe in Pune called Bright Bean that serves filter coffee and cardamom buns"><span class="swatch cafe"></span><b>Cafe</b><span>Warm and menu first</span></button>
-      <button type="button" data-template="clinic" data-prompt="A dental clinic in Hyderabad called Smile Room for check-ups and gentle cleaning"><span class="swatch clinic"></span><b>Clinic</b><span>Calm and easy to book</span></button>
-      <button type="button" data-template="coach" data-prompt="A business coach in Bengaluru called North Star who helps shop owners plan the next quarter"><span class="swatch coach"></span><b>Coach</b><span>One clear offer</span></button>
-      <button type="button" data-template="property" data-prompt="A property advisor in Chennai called Harbour Homes for family apartments near the coast"><span class="swatch property"></span><b>Property</b><span>Listings and visits</span></button>
-      <button type="button" data-template="studio" data-prompt="A design studio in Mumbai called Paper Kite for brand work and small websites"><span class="swatch studio"></span><b>Studio</b><span>Big type and a gallery</span></button>
-      <button type="button" data-template="local" data-prompt="A home electrician in Jaipur called Bright Wire for repairs and new fittings"><span class="swatch local"></span><b>Local service</b><span>Simple and direct</span></button>
+    </details>
+    <div class="topacts">
+      <button class="ib" id="themeBtn" type="button" aria-label="Switch to dark theme"></button>
+      <a class="btn line" href="/Aesthetic">Sign in</a>
+      <a class="btn solid" href="/Aesthetic#signup">Get started</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">AI Agents for Growing Businesses</p>
+        <h1>Run Your Business Smarter. Let AI Handle the Repetitive Work.</h1>
+        <p class="lead">AIdentify brings enquiries, follow-ups, payments and everyday tasks into one platform. AI agents help prepare the work, while you stay in control of what happens next.</p>
+        <div class="heroacts">
+          <a class="btn solid" href="/Aesthetic#signup">Get started</a>
+          <a class="btn line" href="/features">Explore the Platform</a>
+        </div>
+        <p class="fine">Review and approve every outgoing message. AI is included, with a monthly cap.</p>
+      </div>
+      <figure class="shot">
+        <figcaption><span>Workspace · Chief</span><span>Sample clinic</span></figcaption>
+        <img src="/assets/landing/dashboard-reference.png" width="1484" height="768" alt="AIdentify clinic dashboard showing the daily overview, business activity, schedule and Chief assistant.">
+      </figure>
+    </section>
+    <section class="promptbox" id="build">
+      <p class="eyebrow">Your website</p>
+      <h2>Describe your business. Get a website.</h2>
+      <p class="dek">Tell us what you do. We draft a page you can preview, change in chat, and publish on your own link.</p>
+      <form id="prompt" action="/clinic" method="get">
+        <label class="sr" for="idea">Describe your business or idea</label>
+        <textarea id="idea" name="prompt" rows="4" placeholder="Describe your business or idea"></textarea>
+        <div class="prompt-row">
+          <button class="btn line" id="mic" type="button">Speak</button>
+          <button class="btn solid" id="go" type="submit">Build my website</button>
+        </div>
+      </form>
+      <p class="fine" id="mic-hint" hidden>Speech is not available in this browser. You can type instead.</p>
+    </section>
+  </div>
+
+  <section class="sec" id="problem">
+    <div class="wrap">
+      <p class="eyebrow">The problem</p>
+      <h2>Growing a Business Is Hard When Everything Depends on You.</h2>
+      <p class="dek">Small business owners spend too much time managing repetitive tasks instead of focusing on customers and growth.</p>
+      <div class="grid g3">
+        <article class="card"><h3>Missed Enquiries</h3><p>Potential customers contact your business, but responses get delayed when you are busy.</p></article>
+        <article class="card"><h3>Forgotten Follow-ups</h3><p>Interested customers lose interest when nobody follows up at the right time.</p></article>
+        <article class="card"><h3>Unpaid Invoices</h3><p>Payment reminders get delayed because there are other important tasks to manage.</p></article>
+        <article class="card"><h3>Scattered Business Information</h3><p>Customer details, conversations, enquiries and payments are difficult to track when information is spread across different places.</p></article>
+        <article class="card"><h3>Limited Time to Grow</h3><p>You spend more time managing daily operations and less time building your business.</p></article>
+      </div>
     </div>
   </section>
-  <section class="how" id="how">
-    <h2>How it works</h2>
-    <ol>
-      <li><b>1. Describe it</b><span>Type or speak what the business does, who it is for, and the city.</span></li>
-      <li><b>2. Tweak it</b><span>Preview the page and say things like "change the headline" or "add a gallery".</span></li>
-      <li><b>3. Publish it</b><span>You approve it, then it lives on your link. New enquiries land in your CRM.</span></li>
-    </ol>
+
+  <section class="sec" id="benefits">
+    <div class="wrap">
+      <p class="eyebrow">The solution</p>
+      <h2>Meet Your AI Business Team.</h2>
+      <p class="dek">AIdentify brings AI agents into one platform to help organise everyday business work and prepare tasks faster. The draft is ready; the send is still yours.</p>
+      <div class="grid g3">
+        <article class="card"><h3>One Team, Six Jobs</h3><p>Lead capture, follow-up, onboarding, content, client reporting and invoicing.</p></article>
+        <article class="card"><h3>Records in One Place</h3><p>Keep contacts, companies, enquiries and invoices together in your AIdentify workspace.</p></article>
+        <article class="card"><h3>Chief Answers from Your Records</h3><p>Connect your AI key and ask Chief about enquiries, drafts and unpaid invoices.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="advantage">
+    <div class="wrap">
+      <p class="eyebrow">The advantage</p>
+      <h2>More Time for Customers. Less Time on Repetitive Work.</h2>
+      <div class="grid g3">
+        <article class="card"><h3>Respond to Enquiries Faster</h3><p>Keep customer enquiries organised and prepare replies without starting from scratch every time.</p></article>
+        <article class="card"><h3>Stay Connected with Customers</h3><p>Identify customers who need attention and prepare timely follow-up messages.</p></article>
+        <article class="card"><h3>Keep Payments on Track</h3><p>Manage invoices, monitor pending payments and prepare payment reminders.</p></article>
+        <article class="card"><h3>Maintain Complete Control</h3><p>Review, edit, approve or reject every outgoing draft before it is sent.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>Get Started in Five Simple Steps.</h2>
+      <div class="grid g2 steps" style="margin-top:28px">
+        <article class="card step"><em>1</em><div><h3>Create Your Account</h3><p>Set up your business workspace in a few steps. No credit card required.</p></div></article>
+        <article class="card step"><em>2</em><div><h3>Select Your Industry</h3><p>Choose your business type. AIdentify adjusts its agents and terminology to your industry.</p></div></article>
+        <article class="card step"><em>3</em><div><h3>Connect Your AI Provider</h3><p>Connect a supported AI provider with your own API key. Provider charges may apply.</p></div></article>
+        <article class="card step"><em>4</em><div><h3>Start Working with Your AI Team</h3><p>Ask Chief about your business and use agents to prepare replies, follow-ups and reports.</p></div></article>
+        <article class="card step"><em>5</em><div><h3>Review and Approve</h3><p>Edit, approve or reject drafts before they are sent through a connected channel.</p></div></article>
+      </div>
+      <section class="setup-flow" aria-labelledby="setup-flow-title">
+        <div class="setup-flow-head">
+          <div><p class="eyebrow">A quick look</p><h3 id="setup-flow-title">See How Setup Works</h3></div>
+          <p>Seven steps to your AI team.</p>
+        </div>
+        <div class="setup-gallery" role="group" aria-roledescription="carousel" aria-label="Onboarding screenshots">
+          <figure class="setup-shot">
+            <img class="setup-slide-image" src="/assets/landing/onboarding-carousel-step-1.png" width="1471" height="768" alt="Step 1 of 7: choose the business type, with skin, hair and aesthetic clinic selected.">
+            <figcaption class="setup-slide-caption" aria-live="polite" aria-atomic="true"><span>Step 1 of 7</span><b>Choose your industry</b></figcaption>
+          </figure>
+          <div class="setup-controls">
+            <button class="setup-arrow" type="button" data-setup-prev aria-label="Previous onboarding step"><span aria-hidden="true">‹</span></button>
+            <div class="setup-steps" aria-label="Choose an onboarding step">
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-step-1.png" data-width="1471" data-height="768" data-alt="Step 1 of 7: choose the business type, with skin, hair and aesthetic clinic selected." data-caption="Step 1 of 7" data-title="Choose your industry" aria-label="Show step 1: Choose your industry" aria-current="step">1</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-step-2.png" data-width="1477" data-height="768" data-alt="Step 2 of 7: enter the clinic name and see a live team preview." data-caption="Step 2 of 7" data-title="Business details" aria-label="Show step 2: Business details">2</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-step-3.png" data-width="1497" data-height="768" data-alt="Step 3 of 7: select the clinic's service locations." data-caption="Step 3 of 7" data-title="Business location" aria-label="Show step 3: Business location">3</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-step-4.png" data-width="1474" data-height="768" data-alt="Step 4 of 7: add clinic services and introductory offers." data-caption="Step 4 of 7" data-title="Services" aria-label="Show step 4: Services">4</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-step-5.png" data-width="1502" data-height="768" data-alt="Step 5 of 7: choose the customer groups the clinic wants to reach." data-caption="Step 5 of 7" data-title="Customers to reach" aria-label="Show step 5: Customers to reach">5</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-step-6.png" data-width="1505" data-height="768" data-alt="Step 6 of 7: connect an AI provider and enter an API key, or skip for now." data-caption="Step 6 of 7" data-title="Connect your AI" aria-label="Show step 6: Connect your AI">6</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-step-7.png" data-width="1480" data-height="768" data-alt="Step 7 of 7: review the clinic details and team before creating it." data-caption="Step 7 of 7" data-title="Review and create" aria-label="Show step 7: Review and create">7</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-user-ready.webp" data-width="1200" data-height="545" data-alt="Team creation progress screen showing the AI teammates being set up." data-caption="Step 8" data-title="Setting up your team" aria-label="Show step 8: Setting up your team">8</button>
+              <button type="button" data-setup-step data-src="/assets/landing/onboarding-carousel-ready.png" data-width="1486" data-height="768" data-alt="Your team is ready, with the AI teammates set up and ready for work." data-caption="Complete" data-title="Your team is ready" aria-label="Show completed setup: Your team is ready">✓</button>
+            </div>
+            <button class="setup-arrow" type="button" data-setup-next aria-label="Next onboarding step"><span aria-hidden="true">›</span></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="sec" id="who">
+    <div class="wrap">
+      <p class="eyebrow">Who it’s for</p>
+      <h2>Built for Small Businesses Across Different Industries.</h2>
+      <p class="dek">One product. The words match the work. Each industry pack changes the labels and sample rows while the workspace and approval process stay familiar.</p>
+      <div class="tabs" role="tablist" aria-label="Industries">
+        <button role="tab" id="tab-clinic" aria-controls="ind-clinic" aria-selected="true" type="button">Clinics</button>
+        <button role="tab" id="tab-coach" aria-controls="ind-coach" aria-selected="false" type="button">Coaches and consultants</button>
+        <button role="tab" id="tab-realty" aria-controls="ind-realty" aria-selected="false" type="button">Real estate brokers</button>
+        <button role="tab" id="tab-salon" aria-controls="ind-salon" aria-selected="false" type="button">Salons, gyms and studios</button>
+        <button role="tab" id="tab-home" aria-controls="ind-home" aria-selected="false" type="button">Interior and home services</button>
+        <button role="tab" id="tab-class" aria-controls="ind-class" aria-selected="false" type="button">Coaching institutes</button>
+        <button role="tab" id="tab-other" aria-controls="ind-other" aria-selected="false" type="button">Other businesses</button>
+      </div>
+      <div role="tabpanel" id="ind-clinic" aria-labelledby="tab-clinic" class="panel card">
+        <h3>Clinics</h3>
+        <p>Manage bookings, enquiries and invoices. AIdentify is for admin, not medical records or advice. <a href="/clinic">Dental clinic</a> · <a href="/Aesthetic">Skin, hair and aesthetic clinic</a></p>
+      </div>
+      <div role="tabpanel" id="ind-coach" aria-labelledby="tab-coach" class="panel card" hidden>
+        <h3>Coaches and consultants</h3>
+        <p>Keep enquiries, client follow-ups and invoices together. You approve every message. <a href="/Coach">Explore this workspace</a></p>
+      </div>
+      <div role="tabpanel" id="ind-realty" aria-labelledby="tab-realty" class="panel card" hidden>
+        <h3>Real estate</h3>
+        <p>Organise leads and prepare personal follow-ups. You stay in charge of every conversation. <a href="/Realestate">Explore this workspace</a></p>
+      </div>
+      <div role="tabpanel" id="ind-salon" aria-labelledby="tab-salon" class="panel card" hidden>
+        <h3>Salons, gyms and studios</h3>
+        <p>Keep bookings and customer follow-ups organised. Review reminders before they’re sent. <a href="/Studio">Explore this workspace</a></p>
+      </div>
+      <div role="tabpanel" id="ind-home" aria-labelledby="tab-home" class="panel card" hidden>
+        <h3>Home services</h3>
+        <p>Track enquiries, visits and invoices in one place. Approve messages before they go out. <a href="/Home">Explore this workspace</a></p>
+      </div>
+      <div role="tabpanel" id="ind-class" aria-labelledby="tab-class" class="panel card" hidden>
+        <h3>Coaching institutes</h3>
+        <p>Organise student enquiries and fee reminders. You choose what gets sent. <a href="/Institute">Explore this workspace</a></p>
+      </div>
+      <div role="tabpanel" id="ind-other" aria-labelledby="tab-other" class="panel card" hidden>
+        <h3>Other businesses</h3>
+        <p>Get a simple workspace for customers, follow-ups and invoices. <a href="/Other">Explore this workspace</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="uses">
+    <div class="wrap">
+      <p class="eyebrow">Use cases</p>
+      <h2>Everyday Business Tasks, Made Easier.</h2>
+      <div class="grid g3">
+        <article class="card"><h3>Respond to New Enquiries Faster</h3><p>Keep new customer enquiries organised and prepare replies quickly.</p></article>
+        <article class="card"><h3>Follow Up with Customers</h3><p>Identify customers who need attention and prepare individual follow-up messages.</p></article>
+        <article class="card"><h3>Manage Pending Payments</h3><p>Track invoices, update payment status and prepare payment reminders.</p></article>
+        <article class="card"><h3>Get Business Reports</h3><p>Prepare reports using your business records, follow-ups and payment information.</p></article>
+        <article class="card"><h3>Create Marketing Content</h3><p>Prepare social media content for review and approval before publishing.</p></article>
+        <article class="card"><h3>Simplify Customer Onboarding</h3><p>Prepare onboarding messages and checklists for new customers.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="wrap">
+      <p class="eyebrow">Features</p>
+      <h2>Everything Your Business Needs to Stay Organised.</h2>
+      <div class="feature">
+        <div class="copy">
+          <h3>Chief: Your AI Business Assistant</h3>
+          <p class="dek">Ask about your business records, enquiries, pending tasks and payments. Chief can answer based on the information in your workspace.</p>
+        </div>
+        <figure class="shot">
+          <figcaption><span>Dashboard</span><span>Aesthetic clinic</span></figcaption>
+          <img src="/assets/landing/dashboard.png" width="1481" height="768" alt="Aesthetic clinic dashboard showing monthly revenue, payments due, today's appointments, open enquiries, lead pipeline and schedule." loading="lazy">
+        </figure>
+      </div>
+      <div class="feature reverse">
+        <div class="copy">
+          <h3>Business CRM</h3>
+          <p class="dek">Keep contacts, enquiries, visits, tags and activity timelines together. Import or export CSV files.</p>
+        </div>
+        <figure class="shot">
+          <figcaption><span>CRM</span><span>Aesthetic clinic</span></figcaption>
+          <img src="/assets/landing/crm.png" width="1486" height="768" alt="Aesthetic clinic CRM showing client and lead records with contact details, source and recent activity." loading="lazy">
+        </figure>
+      </div>
+      <div class="feature">
+        <div class="copy">
+          <h3>Approvals Centre</h3>
+          <p class="dek">Review, edit, approve or reject outgoing drafts in one place. Nothing is sent until you approve it and connect a channel.</p>
+        </div>
+        <figure class="shot">
+          <figcaption><span>Approvals</span><span>Aesthetic clinic</span></figcaption>
+          <img src="/assets/landing/approvals.png" width="1464" height="768" alt="Aesthetic clinic approvals screen showing a review request with a message draft, WhatsApp link, and Save edit, Approve, and Reject controls." loading="lazy">
+        </figure>
+      </div>
+      <div class="grid g3">
+        <article class="card"><h3>Invoice Management</h3><p>Create invoices, update payment status and prepare reminders.</p></article>
+        <article class="card"><h3>Follow-up Management</h3><p>Find customers who need attention and prepare follow-up messages.</p></article>
+        <article class="card"><h3>Social Media Content</h3><p>Prepare posts for your review before publishing through a connected channel.</p></article>
+        <article class="card"><h3>Business Reports</h3><p>Get summaries of enquiries, follow-ups, pipeline information and payments.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="trust">
+    <div class="wrap">
+      <p class="eyebrow">Trust and privacy</p>
+      <h2>Your Business. Your Data. Your Control.</h2>
+      <div class="grid g3">
+        <article class="card"><h3>Bring Your Own AI Key</h3><p>Connect a supported AI provider with your own API key. Provider usage may incur charges.</p></article>
+        <article class="card"><h3>Your Own Business Workspace</h3><p>Your customer records stay in your AIdentify workspace and are not automatically synced to an external CRM. CSV export is available.</p></article>
+        <article class="card"><h3>Privacy and Transparency</h3><p>Review the privacy, terms and data deletion information to understand how workspace data is handled.</p></article>
+        <article class="card"><h3>Approval Before Sending</h3><p>AI prepares the draft. You decide what gets sent.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <p class="eyebrow">Questions</p>
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq">
+        <details><summary>What is AIdentify?</summary><p>AIdentify brings AI agents, customer records, follow-ups, invoices and approvals together in one workspace.</p></details>
+        <details><summary>Do I need technical knowledge?</summary><p>No. Create an account and choose your industry. To use AI agents, connect a supported provider with your own API key.</p></details>
+        <details><summary>Do I need my own AI API key?</summary><p>Yes. Connect a supported provider using your own key. Your AI provider may charge for usage.</p></details>
+        <details><summary>Will AI send messages automatically?</summary><p>No. Outgoing drafts wait for your review and approval. Sending also requires a connected channel.</p></details>
+        <details><summary>Can I use AIdentify for my industry?</summary><p>Industry packs are available for clinics, coaches and consultants, real estate, salons and studios, home services, coaching institutes and other businesses. Clinic tools are for administration, not medical records or advice.</p></details>
+        <details><summary>Can I manage all my customers in one place?</summary><p>Yes. Organise customer records, enquiries, follow-ups and invoices in your AIdentify workspace. CSV export is available.</p></details>
+        <details><summary>Does AIdentify connect with Salesforce or HubSpot?</summary><p>Customer records stay in AIdentify and are not automatically synced with Salesforce, HubSpot or another external CRM.</p></details>
+        <details><summary>How do I start?</summary><p>Create an account, describe the business, and review every draft before it goes out. AI usage is included, with a monthly cap.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="start">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Ready to spend less time on repetitive work?</h2>
+        <p>Bring your everyday business tasks together and let your AI team help prepare the next step. You stay in control.</p>
+        <div class="heroacts">
+          <a class="btn solid" href="/Aesthetic#signup">Get started</a>
+          <a class="btn line" href="/features">Explore the Platform</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 <footer>
-  <span>AIdentify Launch</span>
-  <span>Powered by Intelligence IT</span>
+  <div class="wrap">
+    <span>© 2026 AIdentify · AI Agents for Growing Businesses</span>
+    <span>Powered by Intelligence IT</span>
+    <span>
+      <a href="https://wa.me/916302381884">WhatsApp +91 63023 81884</a>
+      · <a href="/Aesthetic">Sign in</a>
+    </span>
+  </div>
 </footer>
 <script src="/home.js"></script>
 </body>

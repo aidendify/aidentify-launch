@@ -1,6 +1,6 @@
 # AIdentify Launch demo
 
-No Vercel token, platform domain, or AI key is required for this path. The server uses a local draft when AI is mocked, and PGlite for the CRM when `CRM_DATABASE_URL` is unset.
+The website builder and the CRM sit inside the existing AIdentify dashboard. There is one sign-in and one menu.
 
 ```bash
 npm install
@@ -9,15 +9,13 @@ AI_PROVIDER=mock AI_MOCK=on npm start
 
 Open http://localhost:3000
 
-1. **Landing.** The prompt says "Describe your business or idea". Pick the Cafe template or type: `A neighbourhood cafe in Pune called Bright Bean that serves filter coffee and cardamom buns`. Choose **Build my website**.
-2. **Account.** Enter your name, email, and a password of at least 8 characters. Continue.
-3. **Preview.** The right side shows the Bright Bean page. In the chat box type `change the headline to Morning light` and press Update. Open **Version history** to see the earlier copy.
-4. **Publish.** Press **Publish**. The note says it is waiting. Press **Approve**. The site is then on `bright-bean.localhost` (or whatever slug you were given) and at `/s/<slug>`.
-5. **Projects.** Open **Projects** in the sidebar. The site is a card. The box under it sends you back to the builder.
-6. **Lead.** Open `/s/<slug>`, send the contact form with a name and email. Open **Dashboard**. The lead is listed. **Open the CRM** shows the same person as a business.
-7. **AI Team.** Open **AI Team**. Every industry is open (dental, real estate, and the rest). **Bot Mode** opens the full workplace. **Classic home** opens the original owner app. Set `AI_TEAM_UNLOCKED=false` if you need the lock back.
-8. **Settings.** Open **Settings** for profile, workspace, domains, plan and usage, integrations, and team. No prices are shown.
+1. **Landing.** The page is the original AIdentify home. The new section says "Describe your business. Get a website." Type: `A neighbourhood cafe in Pune called Bright Bean that serves filter coffee and cardamom buns`. Choose **Build my website**.
+2. **Account.** Create an account on the usual sign-in screen (name, email, password of at least 8 characters). Finish the short business setup and pick an industry. You land on the existing dashboard. The prompt is drafted into the Website screen.
+3. **Website.** In the left menu, open **Website**. The left side is the chat. The right side is the live preview. Type `change the headline to Morning light` and press Update. Version history is the menu under the chat. Press **Publish**, then **Approve publish**. The site is then on `<slug>.localhost` and at `/s/<slug>`.
+4. **Lead.** Open the live page and send the contact form. Open **CRM**, then **Pipeline**, and the person is a business in the shared CRM. **People** is the original contact list.
+5. **Domains and usage.** Open **Settings**, then **Domains**, for the DNS records. **Usage** is the existing usage screen. Nothing on the landing page shows a price.
+6. **AI Team.** **Bot Mode** (top right) is the full workplace. The Website agent is in that agent list. The industry menu (Dental clinic, Real estate, and the rest) is the same dashboard with that industry's words. `AI_TEAM_UNLOCKED` defaults to true.
 
-Custom domain, in **Settings → Domains**: type a domain you own, **Show DNS records**, **Connect domain**, then **Approve domain**. Add the CNAME and A/ALIAS records at your DNS host, then **Check DNS**. Until `VERCEL_TOKEN` and `VERCEL_PROJECT_ID` are set, nothing is created in Vercel. The app still serves the host after the records match and you approved the change.
+`/studio`, `/projects`, `/dashboard`, `/account`, and `/team` redirect into this dashboard.
 
-To exercise a real model, set `OPENROUTER_API_KEY` and do not set `AI_PROVIDER=mock`. The first description spends one completion. The same description again is served from the cache.
+Custom domain: **Settings → Domains**, show the records, **Connect domain**, **Approve domain**, then **Check DNS**. Vercel attach needs `VERCEL_TOKEN` and `VERCEL_PROJECT_ID`. Without them the app still serves the host after DNS matches.

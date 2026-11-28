@@ -525,7 +525,7 @@ const dayKey = (iso) => { const t = Date.parse(iso); if (!t) return ''; return n
 const hello = () => { const h = Number(new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Kolkata', hour:'numeric', hourCycle:'h23' }).format(new Date())); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const PILL = { new:'New', booked:'Booked', closed:'Closed', completed:'Completed', noshow:'No-show', cancelled:'Cancelled', pending:'Waiting', approved:'Approved', rejected:'Skipped', scheduled:'On calendar', draft:'Draft', queued:'Queued', paid:'Paid', unpaid:'Unpaid', overdue:'Overdue' };
 const pill = (s) => `<span class="pill ${esc(s)}">${esc(PILL[s] || s || '')}</span>`;
-const SCREENS = ['crm','skills','guide','dash','front','recall','reviews','social','insights','billing','approvals','connections','pricing','usage','privacy','visit','settings','setup'];
+const SCREENS = ['website','crm','skills','guide','dash','front','recall','reviews','social','insights','billing','approvals','connections','pricing','usage','privacy','visit','settings','setup'];
 
 let token = localStorage.getItem('aaas_clinic_token') || '';
 let meta = { demoLogin:false };
@@ -1053,10 +1053,10 @@ function setupView() {
 // ---------- Owner app: one layout for every industry ----------
 // The sidebar, tabs and buttons are the same everywhere. Only words (state.labels), suggestions and sample rows
 // come from the industry pack, so a dental clinic and a marketing agency see the same product in their own terms.
-let tabs = { front: 'enquiries', settings: 'business' };
+let tabs = { front: 'enquiries', settings: 'business', crm: 'people' };
 let modal = null; // { kind: 'enquiry' | 'appointment' | 'invoice', ...prefill }
 let enqFilter = 'open';
-const NAV = [['dash', 'Dashboard'], ['front', 'Front Desk'], ['crm', 'CRM'], ['social', 'Social Media'], ['billing', 'Billing & Invoicing'], ['approvals', 'Approvals'], ['skills', 'Skills'], ['guide', 'Guide'], ['settings', 'Settings']];
+const NAV = [['dash', 'Dashboard'], ['website', 'Website'], ['front', 'Front Desk'], ['crm', 'CRM'], ['social', 'Social Media'], ['billing', 'Billing & Invoicing'], ['approvals', 'Approvals'], ['skills', 'Skills'], ['guide', 'Guide'], ['settings', 'Settings']];
 // older screens and links land on their new home
 const MOVED = { recall: ['front', 'followups'], reviews: ['front', 'reviews'], insights: ['dash'], connections: ['settings', 'integrations'], pricing: ['settings', 'usage'], usage: ['settings', 'usage'], privacy: ['settings', 'privacy'], visit: ['dash'] };
 function route(s) { const m = MOVED[s]; if (m) { if (m[1]) tabs[m[0]] = m[1]; return m[0]; } return s; }
@@ -1531,8 +1531,8 @@ function modalHtml() {
 // ---- Settings: one page, six tabs ----
 function settings() {
   if (tabs.settings === 'plan' || tabs.settings === 'reminders') tabs.settings = tabs.settings === 'plan' ? 'usage' : 'business';
-  const body = { business: setBusiness, ai: setAi, integrations: setIntegrations, usage: setUsage, privacy: setPrivacy }[tabs.settings] || setBusiness;
-  return `<h1>Settings</h1>${tabBar('settings', [['business', 'Business profile'], ['ai', 'AI & API key'], ['integrations', 'Integrations'], ['usage', 'Usage'], ['privacy', 'Privacy & data']])}${body()}`;
+  const body = { business: setBusiness, ai: setAi, integrations: setIntegrations, domains: setDomains, usage: setUsage, privacy: setPrivacy }[tabs.settings] || setBusiness;
+  return `<h1>Settings</h1>${tabBar('settings', [['business', 'Business profile'], ['ai', 'AI & API key'], ['integrations', 'Integrations'], ['domains', 'Domains'], ['usage', 'Usage'], ['privacy', 'Privacy & data']])}${body()}`;
 }
 function setCatalogue() {
   const rows = state.flow.catalogue || [], W = FW();
@@ -1771,7 +1771,44 @@ function crmRows() {
   const leads = (state.enquiries || []).filter((e) => !have.has(String(e.phone).slice(-10))).map((e) => ({ key: 'e' + e.id, id: e.id, name: e.name, phone: e.phone, email: e.email || '', type: 'Lead', source: e.channel || '', last: e.at || '', demo: e.demo, status: e.status, message: e.message }));
   return [...people, ...leads];
 }
+let web = null, webBusy = false;
+async function loadWeb() {
+  if (webBusy) return;
+  webBusy = true;
+  try { web = await api('/api/launch'); } catch (e) { web = { error: e.message }; }
+  webBusy = false;
+  if (screen === 'website' || (screen === 'settings' && tabs.settings === 'domains')) render();
+}
+function website() {
+  if (!web) { loadWeb(); return '<h1>Website</h1><p class="small">Loading your website…</p>'; }
+  if (web.error) return `<h1>Website</h1><p class="err">${esc(web.error)}</p><button class="btn-ghost" type="button" data-act="web-reload">Try again</button>`;
+  const site = web.site;
+  if (!site) return `<h1>Website</h1><p class="sub">Describe the business. The Website agent drafts a page you can change in chat. Publishing waits for your approval.</p>
+    <form class="card stack" data-act="web-generate" style="padding:16px"><label>Describe your business or idea<textarea name="prompt" rows="4" required placeholder="A neighbourhood cafe in Pune called Bright Bean that serves filter coffee and cardamom buns"></textarea></label>
+    <div class="row-actions"><button class="btn" type="submit">Build my website</button></div></form>`;
+  const msgs = (site.messages || []).map((m) => `<p class="small"><b>${m.role === 'user' ? 'You' : 'Website'}</b> ${esc(m.text)}</p>`).join('');
+  const versions = (site.versions || []).slice().reverse().map((v) => `<option value="${esc(v.id)}">${esc(v.note || 'Saved')}</option>`).join('');
+  return `<h1>Website</h1><p class="sub">${esc(site.content.businessName)} · ${esc(site.status)}${site.host ? ' · ' + esc(site.host) : ''}. The Website agent is on your team.</p>
+    <div class="split">
+      <section>
+        <div class="card" style="padding:14px;max-height:280px;overflow:auto">${msgs || '<p class="small">Tell the Website agent what to change.</p>'}</div>
+        <form class="stack" data-act="web-edit" style="margin-top:10px"><label>Change<textarea name="text" rows="3" placeholder="Change the headline, add a gallery..."></textarea></label>
+          <div class="row-actions"><button class="btn" type="submit">Update</button><button class="btn-ghost" type="button" data-act="web-publish">${site.pendingPublish ? 'Approve publish' : 'Publish'}</button>${site.status === 'live' && site.slug ? `<a class="btn-ghost" href="/s/${esc(site.slug)}" target="_blank" rel="noopener">Open live</a>` : ''}</div></form>
+        <label class="small">Version history<select data-change="web-restore"><option value="">Version history</option>${versions}</select></label>
+      </section>
+      <section><iframe id="webframe" title="Website preview" style="width:100%;min-height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe></section>
+    </div>`;
+}
+function crmFrame(hash) {
+  try { localStorage.setItem('aidentify_crm_token', token); } catch (e) {}
+  return `<iframe class="crm-embed" title="CRM" src="/crm?embed=1#${hash}" style="width:100%;min-height:72vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>`;
+}
 function crm() {
+  const tab = tabs.crm || 'people';
+  const bar = `<h1>CRM</h1>${tabBar('crm', [['people', 'People'], ['pipeline', 'Pipeline'], ['inbox', 'Inbox'], ['forms', 'Forms']])}`;
+  if (tab === 'pipeline') return bar + crmFrame('board');
+  if (tab === 'inbox') return bar + crmFrame('inbox');
+  if (tab === 'forms') return bar + crmFrame('bookings');
   const q = crmQ.trim().toLowerCase();
   const all = crmRows(), rows = all.filter((r) => !q || (r.name + ' ' + r.phone + ' ' + r.email + ' ' + r.type).toLowerCase().includes(q));
   const hist = (r) => {
@@ -1783,7 +1820,7 @@ function crm() {
       ${inv.slice(0, 5).map((i) => `<p class="small">${esc(i.number)} · ${inr(i.total)} · ${esc(i.state)}</p>`).join('')}
       <div class="row-actions"><button class="btn" type="button" data-act="modal" data-kind="appointment" data-patient="${r.id}">${esc(bookAct())}</button><button class="btn-ghost" type="button" data-act="recall" data-id="${r.id}">Draft follow-up</button><button class="btn-ghost" type="button" data-act="review" data-id="${r.id}">Ask for review</button></div>`;
   };
-  return `<h1>CRM</h1><p class="sub">Every ${esc(Lb().whoSingular || 'customer')} and lead of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices and what they owe. Front Desk, Billing and WhatsApp all write here.</p>
+  return `${bar}<p class="sub">Every ${esc(Lb().whoSingular || 'customer')} and lead of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices and what they owe. Pipeline, inbox and forms are the shared CRM.</p>
     <div class="primary-row"><button class="btn big" type="button" data-act="modal" data-kind="enquiry">+ New enquiry</button><button class="btn big" type="button" data-act="modal" data-kind="appointment" data-new="1">+ New ${esc(Lb().whoSingular || 'customer')}</button></div>
     <label class="crm-search">Search<input data-crm-q value="${esc(crmQ)}" placeholder="Name, phone or email" autocomplete="off"></label>
     <p class="small">${rows.length} of ${all.length} contacts</p>
@@ -1938,6 +1975,17 @@ async function loadUsage() {
   if (usageBusy) return; usageBusy = true;
   try { usageLive = await api('/api/clinic/usage'); } catch (e) { usageLive = { error: e.message }; }
   usageBusy = false; if (screen === 'settings' && tabs.settings === 'usage') render();
+}
+let dnsText = '', domApproval = '';
+function setDomains() {
+  if (!web) { loadWeb(); return '<p class="small">Loading domains…</p>'; }
+  const d = web.site && web.site.domain;
+  const capLine = web.usage ? `${web.usage.calls} of ${web.usage.cap} website drafts this month.` : '';
+  return `<h2>Domains</h2><p class="sub">Connect a domain you already own. We show the DNS records. Connecting it waits for your approval. ${esc(capLine)}</p>
+    ${d ? `<p class="small">${esc(d.name)} · ${esc(d.status)}</p>` : '<p class="small">No custom domain yet. The published site still has its own link.</p>'}
+    <form class="stack" data-act="dom-preview"><label>Domain<input name="domain" placeholder="yourbusiness.com" value="${esc((d && d.name) || '')}"></label>
+      <div class="row-actions"><button class="btn" type="submit">Show DNS records</button><button class="btn" type="button" data-act="dom-connect">${domApproval ? 'Approve domain' : 'Connect domain'}</button><button class="btn-ghost" type="button" data-act="dom-verify">Check DNS</button></div></form>
+    <pre class="small" style="white-space:pre-wrap">${esc(dnsText)}</pre>`;
 }
 function setUsage() {
   if (!usageLive) { loadUsage(); return '<p class="small">Loading usage…</p>'; }
@@ -2193,7 +2241,7 @@ function render() {
   else if (!state.role) body = screen === 'setup' && wiz === 'call' ? setupView() : profileView();
   else {
     screen = route(screen);
-    const page = { dash, front, crm, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;
+    const page = { dash, website, front, crm, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;
     body = `<div class="app">${side()}<main class="main" data-screen="${esc(screen)}">${page()}</main></div>${botSwitch()}${drawerHtml()}${modalHtml()}${tourHtml()}${tourAt < 0 ? chiefTip() : ''}<button class="chat-fab bot${miniOpen ? ' open' : ''}${chiefTipShown() ? ' pulse' : ''}" type="button" data-act="chief-mini" aria-expanded="${miniOpen ? 'true' : 'false'}" aria-controls="chiefMini">${ROBOT}<span>Chief</span></button>`;
   }
   if (toast) body += `<div class="toast" role="status">${esc(toast)}</div>`;
@@ -2208,8 +2256,18 @@ function render() {
   syncMini(); syncBot();
   if (tourAt >= 0) { const b = root.querySelector(`.nav [data-tour="${TOUR[tourAt][0]}"]`); if (b) b.classList.add('tour-on'); }
   const mf = root.querySelector('.modal input:not([type=hidden]), .modal select'); if (mf && !root.contains(document.activeElement)) mf.focus();
+  const frame = document.getElementById('webframe');
+  if (frame && token) fetch('/api/launch/preview', { headers: { authorization: 'Bearer ' + token } }).then((r) => r.ok ? r.text() : '').then((t) => { if (t && frame.isConnected) frame.srcdoc = t; }).catch(() => {});
   const input = document.getElementById('chatIn');
   if (input && chatOpen) input.focus();
+}
+async function consumeLaunchPrompt() {
+  let p = '';
+  try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {}
+  if (!p || !state || !state.role) return;
+  try { sessionStorage.removeItem('launch_prompt'); } catch (e) {}
+  advanced = true; botMode = false; screen = 'website'; setView('website');
+  try { await api('/api/launch/generate', { prompt: p }); web = null; } catch (e) { toast = e.message; }
 }
 async function reload() {
   state = await api('/api/clinic');
@@ -2407,6 +2465,52 @@ async function act(name, el) {
       await api('/api/clinic/profile', body); flash('Business profile saved.'); await reload(); return;
     }
     if (name === 'go') { if (el.dataset.screen === 'setup') wiz = el.dataset.wiz || 1; botMode = false; advanced = true; writeAdvanced(true); go(el.dataset.screen, el.dataset.tab); return; }
+    if (name === 'web-reload') { web = null; render(); return; }
+    if (name === 'web-generate') {
+      const f = Object.fromEntries(new FormData(el).entries());
+      if (String(f.prompt || '').trim().length < 8) throw new Error('Describe the business in a sentence or two.');
+      await api('/api/launch/generate', { prompt: f.prompt });
+      web = null; flash('Draft ready.'); render(); return;
+    }
+    if (name === 'web-edit') {
+      const f = Object.fromEntries(new FormData(el).entries());
+      if (!String(f.text || '').trim()) throw new Error('Say what you want changed.');
+      await api('/api/launch/edit', { text: f.text });
+      web = null; render(); return;
+    }
+    if (name === 'web-publish') {
+      const pending = web && web.site && web.site.pendingPublish;
+      if (pending) { await api('/api/agents/approval', { id: pending, decision: 'approve' }); flash('Published.'); }
+      else { const out = await api('/api/launch/publish', {}); flash(out.message || 'Waiting for your approval.'); }
+      web = null; render(); return;
+    }
+    if (name === 'web-restore') {
+      if (!el.value) return;
+      await api('/api/launch/restore', { id: el.value });
+      web = null; render(); return;
+    }
+    if (name === 'dom-preview') {
+      const f = Object.fromEntries(new FormData(el).entries());
+      const out = await api('/api/launch/domain/preview', { domain: f.domain });
+      dnsText = (out.records || []).map((r) => r.type + '  ' + r.host + '  ->  ' + r.value + '   ' + (r.purpose || '')).join('\n');
+      render(); return;
+    }
+    if (name === 'dom-connect') {
+      if (domApproval) { await api('/api/agents/approval', { id: domApproval, decision: 'approve' }); domApproval = ''; flash('Domain change approved. Add the DNS records, then check them.'); }
+      else {
+        const input = root.querySelector('form[data-act="dom-preview"] input[name="domain"]');
+        const out = await api('/api/launch/domain', { domain: input ? input.value : '' });
+        domApproval = out.approvalId || '';
+        dnsText = (out.records || []).map((r) => r.type + '  ' + r.host + '  ->  ' + r.value).join('\n');
+        flash(out.message || 'Waiting for your approval.');
+      }
+      web = null; render(); return;
+    }
+    if (name === 'dom-verify') {
+      const out = await api('/api/launch/domain/verify', {});
+      flash(out.verified ? 'DNS matches. The domain now opens your site.' : 'DNS does not match yet.');
+      web = null; render(); return;
+    }
     if (name === 'chat-toggle') { chatOpen = !chatOpen; render(); return; }
     if (name === 'logout') { ob = null; obDraftClear(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/clinic'); } catch (e) {} history.replaceState(null, '', (state && state.rolePath) || '/clinic'); document.title = 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
     if (name === 'auth') {
@@ -2502,6 +2606,7 @@ async function act(name, el) {
           state = await api('/api/clinic/role', { role: pickRole }); syncPath(); ob = null; obDraftClear();
           advanced = true; botMode = false; screen = 'dash'; setView('advanced'); chiefTipNow = true; tourAt = 0;
           flash((state.roleTitle || 'Team') + ' team is ready.');
+          await consumeLaunchPrompt();
         } else { ob = null; obDraftClear(); }
       } catch (e) { if (building) building.fail(); throw e; }
       if (building) await building.done();
@@ -2860,7 +2965,10 @@ root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches &
     if (e.origin !== location.origin || !e.data || e.data.type !== 'aaas-bot' || e.data.on !== false) return;
     botMode = false; writeBot(false); advanced = true; writeAdvanced(true); screen = 'dash'; setView('advanced'); render();
   });
-  if (token) { try { await reload(); if (state && state.role) { applyBot(); if (tourDue() && !botMode) tourAt = 0; render(); } } catch { token = ''; screen = 'login'; toRoot(); render(); } }
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('prompt')) { try { sessionStorage.setItem('launch_prompt', qs.get('prompt')); } catch (e) {} }
+  if (qs.get('screen') && SCREENS.includes(qs.get('screen'))) { try { sessionStorage.setItem('aaas_view', qs.get('screen')); } catch (e) {} }
+  if (token) { try { await reload(); if (state && state.role) { applyBot(); await consumeLaunchPrompt(); if (tourDue() && !botMode) tourAt = 0; render(); } } catch { token = ''; screen = 'login'; toRoot(); render(); } }
   else render();
 })();
 </script>
