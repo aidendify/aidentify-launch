@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,600&family=Geist:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/landing-v2.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AaaS","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":[{"@type":"Offer","price":"{{SELF_AMOUNT}}","priceCurrency":"INR","description":"Self-hosted, monthly, invoiced"},{"@type":"Offer","price":"{{HOSTED_AMOUNT}}","priceCurrency":"INR","description":"Hosted, monthly, invoiced"}],"description":"Agents as a Service for small businesses. Approvals first. AI is included, with a monthly cap."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AaaS","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":[{"@type":"Offer","price":"0","priceCurrency":"INR","description":"Free, {{FREE_CREDITS}} AI credits"},{"@type":"Offer","price":"{{STANDARD_AMOUNT}}","priceCurrency":"INR","description":"Standard, monthly, plus GST"},{"@type":"Offer","price":"{{PREMIUM_AMOUNT}}","priceCurrency":"INR","description":"Premium, monthly, plus GST"},{"@type":"Offer","price":"{{AGENCY_AMOUNT}}","priceCurrency":"INR","description":"Agency, 5 workspaces, monthly, plus GST"}],"description":"Agents as a Service for small businesses. Approvals first. AI is included, with a monthly cap."}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -265,7 +265,7 @@
       <div class="compare">
         <article class="card"><h3>Hiring a front-desk person</h3><ul><li>Covers one shift, then leave and training.</li><li>A salary every month, plus your time to manage.</li><li>Judgement you still want on complaints and clinical questions.</li><li>Does not also keep the timeline, the quote opens and the weekly suggestions.</li></ul></article>
         <article class="card"><h3>A single-purpose WhatsApp tool</h3><ul><li>Strong at campaigns, templates and a shared chat inbox.</li><li>AI is often a separate add-on on top of the platform fee and Meta’s message charges.</li><li>You draw the flows. There is no Chief of Staff taking a goal in plain words.</li><li>Email, quote tracking and a learning weekly review are usually another product.</li></ul></article>
-        <article class="card us"><h3>AaaS</h3><ul><li>Front desk, follow-up, quotes, timeline, workflows and a Chief of Staff on one account.</li><li>Telegram and Slack are included, with no per-message fee. Meta fees are still yours. WhatsApp QR is a beta for the owner only.</li><li>Ask, within limits, or auto — and auto starts off. The front desk cannot be set to full auto.</li><li>Self-hosted {{SELF_INR}} a month, or Hosted {{HOSTED_INR}} a month. Same agents. Your AI key.</li></ul></article>
+        <article class="card us"><h3>AaaS</h3><ul><li>Front desk, follow-up, quotes, timeline, workflows and a Chief of Staff on one account.</li><li>Telegram and Slack are included, with no per-message fee. Meta fees are still yours. WhatsApp QR is a beta for the owner only.</li><li>Ask, within limits, or auto — and auto starts off. The front desk cannot be set to full auto.</li><li>Free to start, then Standard {{STANDARD_INR}}, Premium {{PREMIUM_INR}} or Agency {{AGENCY_INR}} a month, plus GST. AI credits included.</li></ul></article>
       </div>
     </div>
   </section>
@@ -274,14 +274,16 @@
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow">Pricing</p>
-        <h2>Two plans. Same agents. Your AI key.</h2>
-        <p>Self-hosted or hosted with us. Both include the same agents. You approve anything that would go out. AI usage is paid by you directly to your provider. The app does not take a card payment.</p>
+        <h2>Start free. Pay as you grow.</h2>
+        <p>Every plan has websites, the chat widget, the CRM and your AI team. AI is included as credits (₹1 = 1 credit). You approve anything that would go out.</p>
       </div>
       <div class="prices">
-        <article class="card price"><p class="kicker">Self-hosted</p><b>{{SELF_INR}} <small>/ month</small></b><ul><li>Updates and support</li><li>Runs on your own server</li><li>One-time setup and install {{SETUP_INR}}, waived on an annual plan</li><li>Your AI key (OpenRouter, OpenAI, xAI, Gemini or Anthropic)</li></ul><a class="btn solid" href="#join" data-join>Request Self-hosted</a></article>
-        <article class="card price"><p class="kicker">Hosted</p><b>{{HOSTED_INR}} <small>/ month</small></b><ul><li>We run it: backups, uptime and updates</li><li>No install</li><li>The same agents as Self-hosted</li><li>Your AI key (OpenRouter, OpenAI, xAI, Gemini or Anthropic)</li></ul><a class="btn solid" href="#join" data-join>Request Hosted</a></article>
+        <article class="card price"><p class="kicker">Free</p><b>₹0</b><ul><li>{{FREE_CREDITS}} AI credits to start</li><li>1 website on a free link</li><li>Chat widget and lead CRM</li></ul><a class="btn solid" href="/pricing">See plans</a></article>
+        <article class="card price"><p class="kicker">Standard</p><b>{{STANDARD_INR}} <small>/ month</small></b><ul><li>500 AI credits a month</li><li>Your own domain</li><li>WhatsApp + email follow-ups</li></ul><a class="btn solid" href="/pricing">See plans</a></article>
+        <article class="card price"><p class="kicker">Premium</p><b>{{PREMIUM_INR}} <small>/ month</small></b><ul><li>2,500 AI credits a month</li><li>Social posts and replies</li><li>Priority support</li></ul><a class="btn solid" href="/pricing">See plans</a></article>
+        <article class="card price"><p class="kicker">Agency</p><b>{{AGENCY_INR}} <small>/ month</small></b><ul><li>5 client workspaces</li><li>5,000 AI credits shared</li><li>Your brand on client pages</li></ul><a class="btn solid" href="/pricing">See plans</a></article>
       </div>
-      <p class="note" style="margin-top:14px">The one-time setup and install fee is {{SETUP_INR}} on Self-hosted. It is waived on an annual plan. AI usage is included, with a monthly cap. Prices are in INR. They are not a tax invoice, and submitting the form does not start a plan.</p>
+      <p class="note" style="margin-top:14px">Prices are in INR per month, before 18% GST. They are not a tax invoice, and submitting the form does not start a plan.</p>
     </div>
   </section>
 
@@ -295,8 +297,8 @@
         <details><summary>Does it work in WhatsApp, and who sets that up?</summary><p>Yes, through the WhatsApp Cloud API, with credentials you paste. We do that with you in early access. It is not Meta Embedded Signup. You also need your own templates for messages outside the 24-hour window. WhatsApp QR is a separate beta: unofficial, owner-only, off by default, and it needs a server that stays running. It does not message customers.</p></details>
         <details><summary>Can I talk to the Chief on Telegram or Slack?</summary><p>Yes. Paste a Telegram bot token from BotFather, or a Slack bot token and signing secret, on the Inbox page. Your own messages go to the Chief of Staff. You can optionally let customers reach the front desk. Those replies wait for approval, and the front desk cannot be set to full auto. There is no per-message fee from AaaS.</p></details>
         <details><summary>I run a clinic. What will it say to patients?</summary><p>Enquiries and appointments: timings, fees, location, and a choice of slots from the hours you set. It will not give medical advice. Symptoms, reports, prescriptions and complaints are handed to your staff and are not answered by the desk. This page is not legal advice about the DPDP Act.</p></details>
-        <details><summary>Hosted or on my own server?</summary><p>Hosted is {{HOSTED_INR}} a month. We run it, including backups, uptime and updates, and there is no install. Self-hosted is {{SELF_INR}} a month for updates and support, and it runs on your server. The one-time setup and install is {{SETUP_INR}}, waived on an annual plan. Either way, customer email sends from the Gmail that account connected.</p></details>
-        <details><summary>How do I pay?</summary><p>Self-hosted is {{SELF_INR}} a month. Hosted is {{HOSTED_INR}} a month. We invoice you. The product does not take a card payment. AI usage is paid by you directly to your provider. Joining the waitlist does not start a subscription.</p></details>
+        <details><summary>Which plan do I need?</summary><p>Start on Free with {{FREE_CREDITS}} AI credits. Standard is {{STANDARD_INR}} a month with 500 credits and your own domain. Premium is {{PREMIUM_INR}} with 2,500 credits. Agency is {{AGENCY_INR}} for 5 client workspaces. Customer email sends from the Gmail that account connected.</p></details>
+        <details><summary>How do I pay?</summary><p>By UPI from inside the app: scan the QR, pay, and enter the UPI transaction ID. We check it and add your plan or credits. No card is needed. Joining the waitlist does not start a subscription.</p></details>
         <details><summary>I already joined. Can I change my details?</summary><p>Yes. Submit the form again with the same email or the same WhatsApp number and we update your row instead of adding another.</p></details>
       </div>
     </div>

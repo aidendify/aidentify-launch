@@ -4,16 +4,16 @@
    - mode: 'tiers'  -> Free / Standard / Premium / Agency cards (current recommendation, Nov 2026).
      mode: 'single' -> one full-access plan + credit recharge packs (the option Phani is also considering).
      Both use the same `topups` list, so switching is one word.
-   - No live payments here: every button goes to sign-up (/Aesthetic#signup?plan=<id> is kept as a hint only). */
+   - Every button goes to sign-up. Paid plans are paid by UPI inside the app (Settings › Plan & billing) and start once the payment is confirmed. */
 const PRICING = {
   mode: 'tiers',
   gst: 0.18,
   note: 'Recommended pricing, Nov 2026. Easy to change: edit the PRICING block in pricing.js.',
   tiers: [
     { id: 'free', name: 'Free', price: 0, credits: 50, blurb: 'Try it on your own business.', cta: 'Start free',
-      features: ['1 website on a free subdomain', 'AI chat widget', 'Lead CRM', 'Chief, your AI manager', 'Approve every follow-up'] },
+      features: ['1 website on a free link', 'AI chat widget', 'Lead CRM', 'Chief, your AI manager', 'Approve every follow-up'] },
     { id: 'standard', name: 'Standard', price: 499, credits: 500, blurb: 'For one business that wants steady leads.', cta: 'Choose Standard', popular: true,
-      features: ['Everything in Free', 'Connect your own domain', 'WhatsApp + email follow-ups', 'Invoices with UPI QR', 'Remove the AIdentify badge (soon)'] },
+      features: ['Everything in Free', 'Connect your own domain', 'WhatsApp + email follow-ups', 'Invoices with UPI QR', 'Pay by UPI, no card needed'] },
     { id: 'premium', name: 'Premium', price: 1499, credits: 2500, blurb: '5x the credits for growing teams.', cta: 'Choose Premium',
       features: ['Everything in Standard', '5x the AI credits', 'Best AI model for page builds', 'Social posts and replies', 'Priority WhatsApp support'] },
     { id: 'agency', name: 'Agency', price: 4999, credits: 5000, workspaces: 5, blurb: 'Run it for your clients.', cta: 'Choose Agency',

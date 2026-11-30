@@ -65,7 +65,7 @@ test('a clinic agent call uses that business key only', async () => {
     assert.equal(clinic.d.usage.billedTo, 'Usage on your OpenRouter key, paid to your provider');
     assert.match(clinic.d.usage.note, /Usage on your OpenRouter key, paid to your provider/);
     assert.equal(JSON.stringify(clinic.d).includes(MINE), false);
-    assert.deepEqual(clinic.d.plans.map((p) => p.id), ['self', 'hosted']);
+    assert.deepEqual(clinic.d.plans.map((p) => p.id), ['free', 'standard', 'premium', 'agency']);
 
     const mark = llm.calls.length;
     const second = await s.api('/api/clinic/social/draft', { topic: 'Own key session' }, token);
