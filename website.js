@@ -310,7 +310,7 @@ function domainPanel(el) {
     stopPoll();
     el.innerHTML = `<div class="box soft"><h3>Connect your own domain</h3><span class="small muted">Use a domain you already own (from GoDaddy, Hostinger, BigRock, Namecheap…). SSL (https) is set up for you.</span></div>
     <form class="box" id="domForm"><label class="f">Your domain<input class="in" id="domIn" placeholder="mybusiness.in or www.mybusiness.com" autocomplete="off" inputmode="url"></label><button class="btn pri">Connect domain</button>
-    ${meta.hosting.vercelDomains ? '' : '<span class="small muted">Note: automatic SSL needs the platform\'s Vercel token. Until it is set we still show your DNS records and check them.</span>'}</form>
+    ${meta.hosting.customDomains ? '' : '<span class="small muted">Custom domains open soon, when AIdentify moves to its own servers. You can save your domain now: we show the records to add and switch it on automatically once they point to us.</span>'}</form>
     <div class="box"><h3>Don’t have a domain?</h3><span class="small muted">Your site is already live for free at ${esc((site.urls && (site.urls.pathUrl || site.urls.path)) || 'your free link after publishing')}. A .in domain costs about ₹500–₹900 a year.</span></div>`;
     $('#domForm').onsubmit = async (e) => {
       e.preventDefault(); const v = $('#domIn').value.trim(); if (!v) return;
@@ -324,7 +324,7 @@ function domainPanel(el) {
   ${live ? `<span class="small muted">Visitors to ${esc(d.name)} now see this website.</span>` : `<span class="small muted">Add ${d.records.length > 1 ? 'these records' : 'this record'} at your domain provider (DNS settings). It usually takes 5–30 minutes, sometimes up to 24 hours. We check automatically.</span>`}</div>
   ${live ? '' : `<div class="box" style="overflow:auto"><table class="recs"><thead><tr><th>Type</th><th>Name / Host</th><th>Value / Points to</th></tr></thead><tbody>${d.records.map((r) => `<tr><td>${esc(r.type)}</td><td>${esc(r.name)}<button class="copy" data-copy="${esc(r.name)}">Copy</button></td><td>${esc(r.value)}<button class="copy" data-copy="${esc(r.value)}">Copy</button></td></tr>`).join('')}</tbody></table><span class="small muted">${d.records.map((r) => esc(r.why)).filter((x, i, a) => a.indexOf(x) === i).join(' ')}</span></div>`}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="domCheck">${live ? 'Re-check' : 'Check now'}</button><a class="btn sm" href="https://${esc(d.name)}" target="_blank" rel="noopener">Open ${esc(d.name)}</a><button class="btn ghost sm danger" id="domRm">Remove</button></div>
-  <span class="small muted" id="domWhen">Last checked ${d.checkedAt ? ago(d.checkedAt) : '—'}${d.provider === 'manual' ? ' · manual mode (no Vercel token)' : ''}</span>
+  <span class="small muted" id="domWhen">Last checked ${d.checkedAt ? ago(d.checkedAt) : '—'}${meta.hosting.customDomains ? '' : ' · custom domains open soon'}</span>
   ${site.status === 'live' ? '' : '<div class="box soft"><span class="small">Publish the website too, so the domain has something to show.</span></div>'}`;
   el.querySelectorAll('[data-copy]').forEach((c) => c.onclick = () => { navigator.clipboard.writeText(c.dataset.copy); toast('Copied'); });
   const check = async (quiet) => {

@@ -1,4 +1,4 @@
-// Website builder (lib/sites): page model safety, rendering, host routing, Vercel domains, and the full
+// Website builder (lib/sites): page model safety, rendering, host routing, self-hosted domains, and the full
 // prompt → edit → landing page → publish → public page → lead flow against a stub OpenRouter.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -63,39 +63,23 @@ test('host routing: app hosts pass, customer domains go to the site', () => {
   assert.equal(siteHostRewrite('app.aidentify.in', '/', env), null);
 });
 
-test('Vercel domains: add, read records, verify, map errors, remove', async () => {
+test('self-hosted domains: records point at our server, DNS check, not live until it points at us', async () => {
   assert.equal(cleanDomain(' https://WWW.DrSmile.in/path '), 'www.drsmile.in');
   assert.throws(() => cleanDomain('not a domain'), /Enter a domain/);
   assert.equal(apexOf('www.drsmile.co.in'), 'drsmile.co.in');
-  assert.deepEqual(dnsRecords('drsmile.in').map((r) => [r.type, r.name]), [['A', '@'], ['CNAME', 'www']]);
-  const calls = [];
-  let state = { verified: false, misconfigured: true };
-  const fetchImpl = async (url, o) => {
-    calls.push(o.method + ' ' + url.replace('https://api.vercel.com', ''));
-    const body = (d, status = 200) => ({ ok: status < 400, status, json: async () => d });
-    if (o.method === 'POST' && url.includes('/v10/projects/')) return body({ name: JSON.parse(o.body).name, verified: state.verified, verification: [{ type: 'TXT', domain: '_vercel.drsmile.in', value: 'vc-domain-verify=drsmile.in,abc', reason: 'pending_domain_verification' }] });
-    if (o.method === 'GET' && url.includes('/v9/projects/')) return body({ name: 'drsmile.in', verified: state.verified, verification: [{ type: 'TXT', domain: '_vercel.drsmile.in', value: 'vc-domain-verify=drsmile.in,abc' }] });
-    if (url.includes('/verify')) return body({ verified: state.verified });
-    if (url.includes('/v6/domains/')) return body({ misconfigured: state.misconfigured, recommendedIPv4: [{ rank: 1, value: ['216.198.79.1'] }], recommendedCNAME: [{ rank: 1, value: 'abc.vercel-dns-017.com.' }] });
-    if (o.method === 'DELETE') return body({});
-    return body({}, 404);
-  };
-  const env = { VERCEL_TOKEN: 't', VERCEL_PROJECT_ID: 'prj_1', VERCEL_TEAM_ID: 'team_1' };
-  const a = await addDomain('drsmile.in', { env, fetchImpl });
-  assert.equal(a.provider, 'vercel');
-  assert.equal(a.live, false);
-  assert.deepEqual(a.records.map((r) => [r.type, r.name, r.value]), [['A', '@', '216.198.79.1'], ['CNAME', 'www', 'abc.vercel-dns-017.com'], ['TXT', '_vercel', 'vc-domain-verify=drsmile.in,abc']]);
-  assert.ok(calls.some((c) => c.startsWith('POST /v10/projects/prj_1/domains?teamId=team_1')));
-  assert.ok(calls.some((c) => c.includes('www.drsmile.in') === false || true));
-  state = { verified: true, misconfigured: false };
-  const b = await domainStatus('drsmile.in', { env, fetchImpl });
-  assert.equal(b.live, true);
-  assert.equal(b.records.some((r) => r.type === 'TXT'), false);
-  const full = async () => ({ ok: false, status: 400, json: async () => ({ error: { code: 'too_many_domains', message: 'x' } }) });
-  await assert.rejects(addDomain('drsmile.in', { env, fetchImpl: full }), /Pro for unlimited/);
-  assert.equal((await removeDomain('drsmile.in', { env, fetchImpl })).ok, true);
-  const manual = await addDomain('drsmile.in', { env: {} });
-  assert.equal(manual.configured, false);
+  const env = { SITES_SERVER_IP: '203.0.113.10', SITES_CNAME_TARGET: 'sites.example.com' };
+  assert.deepEqual(dnsRecords('drsmile.in', env).map((r) => [r.type, r.name, r.value]), [['A', '@', '203.0.113.10'], ['CNAME', 'www', 'sites.example.com']]);
+  assert.deepEqual(dnsRecords('book.drsmile.in', env).map((r) => [r.type, r.name, r.value]), [['CNAME', 'book', 'sites.example.com']]);
+  assert.deepEqual(dnsRecords('drsmile.in', { SITES_SERVER_IP: '203.0.113.10' }).map((r) => [r.type, r.name]), [['A', '@'], ['A', 'www']]);
+  const zone = { 'drsmile.in': { a: ['203.0.113.10'] }, 'www.drsmile.in': { cname: ['sites.example.com.'] }, 'sites.example.com': { a: ['203.0.113.10'] }, 'other.in': { a: ['198.51.100.1'] } };
+  const resolver = { resolve4: async (h) => { if (zone[h] && zone[h].a) return zone[h].a; throw new Error('ENODATA'); }, resolveCname: async (h) => { if (zone[h] && zone[h].cname) return zone[h].cname; throw new Error('ENODATA'); } };
+  assert.equal((await domainStatus('drsmile.in', { env, resolver })).live, true);
+  assert.equal((await domainStatus('www.drsmile.in', { env, resolver })).live, true);
+  assert.equal((await domainStatus('other.in', { env, resolver })).live, false);
+  const off = await addDomain('drsmile.in', { env: {}, resolver });
+  assert.equal(off.ready, false); assert.equal(off.live, false);
+  assert.match(off.records[0].value, /shown once custom domains open/);
+  assert.equal((await removeDomain('drsmile.in')).ok, true);
 });
 
 // A tiny OpenRouter stand-in: it answers the three kinds of builder prompts with fixed JSON.
@@ -211,11 +195,14 @@ test('prompt → AI site → section edit → landing page → publish → publi
     assert.equal(leads[0].name, 'Asha');
     assert.match(leads[0].message, /Diwali whitening/);
 
-    // a custom domain without a Vercel token: manual records, not live yet
+    // a custom domain before the platform has its own server: records shown, not live yet
     const dom = await s.api(`/api/sites/${site.id}/domain`, { domain: 'www.drsmile-test.in' }, t);
     assert.equal(dom.status, 200, JSON.stringify(dom.d));
     assert.equal(dom.d.domain.status, 'pending');
     assert.equal(dom.d.domain.records[0].type, 'CNAME');
+    // Caddy on-demand TLS asks first: only a connected, live host gets a certificate
+    assert.equal((await fetch(s.base + '/api/sites/tls-ask?domain=www.drsmile-test.in')).status, 404);
+    assert.equal((await fetch(s.base + '/api/sites/tls-ask?domain=dr-smile-dental-care.sites.test')).status, 200);
     const del = await fetch(`${s.base}/api/sites/${site.id}/domain`, { method: 'DELETE', headers: auth(t) });
     assert.equal(del.status, 200);
 
