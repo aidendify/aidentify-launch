@@ -1,0 +1,31 @@
+# AIdentify on one VPS / EC2 / Lightsail box, with Caddy in front.
+# - The app domain gets a normal certificate.
+# - Customer domains (their websites) get a certificate "on demand" the first time someone visits, but only after the
+#   app says yes at /api/sites/tls-ask?domain=… (the domain must be connected to a published site). This stops
+#   strangers from making Caddy request certificates for random names.
+# Env: APP_DOMAIN (e.g. app.yourbrand.in), EMAIL (Let's Encrypt notices).
+{
+	email {$EMAIL}
+	on_demand_tls {
+		ask http://127.0.0.1:3000/api/sites/tls-ask
+	}
+}
+
+{$APP_DOMAIN} {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Forwarded-Proto https
+		flush_interval -1
+	}
+}
+
+# Every other host name = a customer website. server.js routes it to that site by the Host header.
+https:// {
+	tls {
+		on_demand
+	}
+	encode gzip
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Forwarded-Proto https
+	}
+}

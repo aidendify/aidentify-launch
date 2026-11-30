@@ -178,7 +178,11 @@ async function serve(req, res) {
     if (req.method === 'GET' && (url.pathname === '/website' || url.pathname.startsWith('/website/') || url.pathname === '/website.html')) {
       return send(res, 200, await fs.readFile(path.join(dir, 'website.html')), 'text/html; charset=utf-8');
     }
-    if (req.method === 'GET' && ['/website.css', '/website.js', '/theme.css'].includes(url.pathname)) {
+    { // Plan & billing (UPI checkout) and the legal pages
+      const PAGE = { '/checkout': 'checkout.html', '/privacy': 'privacy.html', '/terms': 'terms.html', '/data-deletion': 'data-deletion.html' }[url.pathname.replace(/\.html$/, '').replace(/\/$/, '')];
+      if (req.method === 'GET' && PAGE) return send(res, 200, await fs.readFile(path.join(dir, PAGE)), 'text/html; charset=utf-8');
+    }
+    if (req.method === 'GET' && ['/website.css', '/website.js', '/theme.css', '/legal.css', '/checkout.js'].includes(url.pathname)) {
       return send(res, 200, await fs.readFile(path.join(dir, url.pathname.slice(1))), url.pathname.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8');
     }
     if (req.method === 'GET' && (url.pathname === '/crm' || url.pathname === '/crm/' || url.pathname === '/crm.html')) {

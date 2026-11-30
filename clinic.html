@@ -132,6 +132,8 @@ select[aria-busy="true"] { cursor:progress; }
 .wb-slot { height:calc(100vh - 170px); height:calc(100dvh - 170px); min-height:560px; border:1px solid var(--line); border-radius:14px; background:var(--ai-bg, #fff); }
 .wb-frame { position:absolute; z-index:4; border:0; border-radius:14px; background:transparent; }
 .wb-head .sub { margin-bottom:12px; }
+.cred-plan { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px; margin:12px 0 4px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+a.cred-pack { text-decoration:none; color:inherit; }
 .domains > b { font-size:14px; }
 .dom-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; }
 .dom { display:flex; flex-direction:column; gap:2px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); text-decoration:none; }
@@ -473,7 +475,7 @@ table { min-width:520px; }
 .conn .actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .rules-line { margin-top:18px; }
 .tile[data-act] { text-align:left; cursor:pointer; }
-.tour { position:fixed; left:268px; top:84px; z-index:45; width:min(340px, calc(100vw - 32px)); background:var(--ink); color:#fff; border-radius:14px; padding:16px; box-shadow:0 20px 50px rgba(16,24,40,.35); display:grid; gap:6px; }
+.tour { position:fixed; left:268px; top:84px; z-index:45; width:min(340px, calc(100vw - 32px)); background:#17182b; color:#fff; border-radius:14px; padding:16px; box-shadow:0 20px 50px rgba(16,24,40,.35); display:grid; gap:6px; }
 .tour .btn-ghost { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.55); } .tour .btn-ghost:hover { background:rgba(255,255,255,.12); } .tour .row-actions { align-items:center; }
 .tour p { margin:0 0 6px; font-size:14px; opacity:.92; } .tour small { opacity:.7; } .tour .linkbtn { color:#c9d6ff; }
 .nav button.tour-on { outline:2px solid var(--blue); outline-offset:1px; }
@@ -618,7 +620,12 @@ async function api(path, body) {
   return d;
 }
 function flash(m) { toast = m; setTimeout(() => { if (toast === m) { toast = ''; const t = root.querySelector('.toast'); if (t) t.remove(); } }, 4000); }
-function go(s, tab) { s = route(s); if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; screen = s; showAdd = ''; modal = null; drawer = null; err = ''; setView(s); if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', homePath()); } catch (e) {} } render(); }
+// New website leads and chats arrive server-side: refresh quietly when opening the screens that list them.
+function freshen(s) {
+  if (!state || staffMe || !['dash', 'crm', 'front'].includes(s)) return;
+  api('/api/clinic').then((d) => { if (d && screen === s && !modal && !drawer && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { state = d; render(); } }).catch(() => {});
+}
+function go(s, tab) { s = route(s); if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; if (moved) setTimeout(() => freshen(s), 0); screen = s; showAdd = ''; modal = null; drawer = null; err = ''; setView(s); if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', homePath()); } catch (e) {} } render(); }
 function pname(id) { const p = (state.patients || []).find((x) => x.id === id); return p ? p.name : 'Unknown'; }
 function wanted() { const h = viewHint(); return SCREENS.includes(h) && !(h === 'visit' && state && !state.visitKit) ? h : 'dash'; }
 
@@ -678,9 +685,10 @@ function loginView() {
     <div class="err">${esc(err)}</div>
     ${notice?`<p class="small" role="status">${esc(notice)}</p>`:''}
     <button class="btn" type="submit">${mode==='create'?'Create account':'Sign in'}</button>
+    ${mode==='create'?'<p class="small legal-note">By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>':''}
     ${meta.google ? '<div class="auth-divider" aria-hidden="true">or</div><a class="btn-ghost google-signin" href="/api/auth/google/start?next=clinic"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</a>' : ''}
     ${meta.demoLogin?'<button class="btn-ghost" type="button" data-act="demo">Explore the sample business</button><p class="small">Local or staging only. Opens a sample owner account. No password is shown.</p>':''}
-  </form></div>`}`;
+  </form><p class="small auth-legal" style="text-align:center;margin-top:12px"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/data-deletion">Delete data</a></p></div>`}`;
 }
 const AI_PROVIDERS_FALLBACK = [
   { id: 'openrouter', name: 'OpenRouter', models: ['anthropic/claude-haiku-5.5', 'google/gemini-2.5-flash-lite', 'anthropic/claude-sonnet-5.5'], defaultModel: 'anthropic/claude-haiku-5.5' },
@@ -768,7 +776,7 @@ function obSteps() {
   return [
     ...(locked ? [] : [{ id: 'role', label: 'Business' }]),
     { id: 'biz', label: 'Name' }, { id: 'city', label: 'Locations' }, { id: 'services', label: 'Services & offers' },
-    { id: 'audience', label: 'Customers' }, { id: 'ai', label: 'AI key' }, { id: 'review', label: 'Review' },
+    { id: 'audience', label: 'Customers' }, ...(meta && meta.credits ? [] : [{ id: 'ai', label: 'AI key' }]), { id: 'review', label: 'Review' }, // with AI credits the platform provides the AI: no key step
   ];
 }
 function obPacks() { return (state && state.packs) || meta.packs || []; }
@@ -1133,9 +1141,9 @@ function side() {
 }
 function banner() { return ''; }
 // Admin: the platform owner's pages (the old /app staff menu) as tabs inside this one dashboard. Each tab shows that page from /app in embed mode.
-const ADMIN_TABS = ['Overview', 'Customers', 'AI credits', 'Quote requests', 'Plans & pricing', 'Agents & usage', 'Support', 'Team & roles', 'Settings'];
+const ADMIN_TABS = ['Overview', 'Customers', 'Payments', 'AI credits', 'Quote requests', 'Plans & pricing', 'Agents & usage', 'Support', 'Team & roles', 'Settings'];
 const ADMIN_PAGES = { pricing: ['Overview', 'Quote requests', 'Plans & pricing', 'Settings'] }; // same split as /app (index.html PAGES)
-const ADMIN_HELP = { Overview: 'How the platform is doing today.', Customers: 'Every customer account, its plan and its status.', 'AI credits': 'Credit balances, the routing table and the price per credit.', 'Quote requests': 'Custom work customers asked for. Accept, price and track it.', 'Plans & pricing': 'The plans and prices customers see.', 'Agents & usage': 'Which agents run and how much AI they use.', Support: 'Customer questions and replies.', 'Team & roles': 'Who on your team can sign in and what they can do.', Settings: 'Platform settings, keys and email.' };
+const ADMIN_HELP = { Overview: 'How the platform is doing today.', Customers: 'Every customer account, its plan and its status.', Payments: 'UPI payments customers sent. Check each UTR in the bank statement, then approve (credits or plan are added) or reject.', 'AI credits': 'Credit balances, the routing table and the price per credit.', 'Quote requests': 'Custom work customers asked for. Accept, price and track it.', 'Plans & pricing': 'The plans and prices customers see.', 'Agents & usage': 'Which agents run and how much AI they use.', Support: 'Customer questions and replies.', 'Team & roles': 'Who on your team can sign in and what they can do.', Settings: 'Platform settings, keys and email.' };
 function adminTabs() { const pg = staffMe && ADMIN_PAGES[staffMe.role]; return pg ? ADMIN_TABS.filter((t) => pg.includes(t)) : ADMIN_TABS; }
 function adminView() {
   const list = adminTabs();
@@ -1152,8 +1160,27 @@ function adminView() {
   </aside><main class="main" data-screen="admin">
     <h1>Admin</h1><p class="sub">${esc(ADMIN_HELP[t] || '')}</p>
     ${tabBar('admin', list.map((x) => [x, x]))}
-    <iframe class="admin-frame" title="Admin: ${esc(t)}" src="${esc(src)}"></iframe>
+    ${t === 'Payments' ? adminPayments() : `<iframe class="admin-frame" title="Admin: ${esc(t)}" src="${esc(src)}"></iframe>`}
   </main></div>`;
+}
+// Admin › Payments: pending UPI payments to check against the bank statement. Approve adds the credits or plan once.
+let payAdm = null, payAdmBusy = false, payFilter = 'pending';
+async function loadPayAdm() {
+  if (payAdmBusy) return; payAdmBusy = true;
+  try { payAdm = await api('/api/admin/payments'); } catch (e) { payAdm = { error: e.message }; }
+  payAdmBusy = false; if (screen === 'admin') render();
+}
+function adminPayments() {
+  if (!payAdm) { loadPayAdm(); return '<p class="small">Loading payments…</p>'; }
+  if (payAdm.error) return `<p class="err">${esc(payAdm.error)}</p><button class="btn-ghost" type="button" data-act="pay-adm-refresh">Try again</button>`;
+  const c = payAdm.counts || {}, u = payAdm.upi || {};
+  const list = (payAdm.payments || []).filter((p) => payFilter === 'all' ? p.status !== 'created' : p.status === payFilter);
+  const label = { created: 'Not paid', pending: 'Waiting', approved: 'Approved', rejected: 'Rejected' };
+  const rows = list.map((p) => `<tr><td><b>${esc(p.email)}</b><div class="small">${esc(p.name)}</div></td><td><b>${inr(p.inr)}</b></td><td><code>${esc(p.utr || '—')}</code><div class="small">ref ${esc(p.ref)}</div></td><td class="small">${esc(when(new Date(p.submittedAt || p.at).toISOString()))}</td><td>${pill(p.status === 'approved' ? 'paid' : p.status === 'rejected' ? 'cancelled' : 'pending').replace(/>[^<>]*</, '>' + esc(label[p.status] || p.status) + '<')}${p.reason ? `<div class="small">${esc(p.reason)}</div>` : ''}${p.decidedBy ? `<div class="small">by ${esc(p.decidedBy)}</div>` : ''}</td><td class="row-actions">${p.status === 'pending' ? `<button class="btn" type="button" data-act="pay-approve" data-id="${esc(p.id)}">Approve</button><button class="btn-ghost" type="button" data-act="pay-reject" data-id="${esc(p.id)}">Reject</button>` : ''}</td></tr>`).join('');
+  return `<div class="kpis"><div class="tile"><div class="k">Waiting for you</div><div class="v">${esc(c.pending || 0)}</div></div><div class="tile"><div class="k">Approved</div><div class="v">${esc(c.approved || 0)}</div></div><div class="tile"><div class="k">Rejected</div><div class="v">${esc(c.rejected || 0)}</div></div><div class="tile"><div class="k">UPI ID</div><div class="v" style="font-size:16px">${u.ready ? esc(u.vpa) : 'Not set'}</div><div class="hint">${u.ready ? esc(u.name) : 'Set UPI_VPA and UPI_PAYEE_NAME on the server'}</div></div></div>
+    <p class="small">Open your bank or UPI app, find a credit of the same amount with this UTR (the note shows the reference), then approve. Approving adds the plan (30 days + its credits) or the credit pack straight away. Reject if it is not there; the customer can correct the UTR.</p>
+    <div class="row-actions">${[['pending', 'Waiting'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['all', 'All']].map(([k, l]) => `<button class="${payFilter === k ? 'btn' : 'btn-ghost'}" type="button" data-act="pay-filter" data-f="${k}">${l}</button>`).join('')}<button class="btn-ghost" type="button" data-act="pay-adm-refresh">Refresh</button></div>
+    <div class="scroll"><table><thead><tr><th>Customer</th><th>Amount</th><th>UTR</th><th>Sent</th><th>Status</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="6">${payFilter === 'pending' ? 'Nothing waiting. New UPI payments show up here.' : 'No payments here yet.'}</td></tr>`}</tbody></table></div>`;
 }
 function checklistCard() {
   const steps = state.checklist || [];
@@ -1804,7 +1831,7 @@ const tourKey = () => 'aaas_tour:' + ((state && state.account) || '');
 function tourDue() { try { return !!(state && state.role) && localStorage.getItem(tourKey()) !== 'done'; } catch (e) { return false; } }
 function tourEnd() { tourAt = -1; try { localStorage.setItem(tourKey(), 'done'); } catch (e) {} }
 function tourHtml() {
-  if (tourAt < 0 || !TOUR[tourAt]) return '';
+  if (tourAt < 0 || !TOUR[tourAt] || screen === 'website') return ''; // never on top of the website builder
   const [, title, text] = TOUR[tourAt];
   return `<div class="tour" role="dialog" aria-label="Product tour" aria-live="polite"><small>Step ${tourAt + 1} of ${TOUR.length}</small><b>${esc(title)}</b><p>${esc(text)}</p>
     <div class="row-actions">${tourAt > 0 ? '<button class="btn-ghost" type="button" data-act="tour" data-step="-1">Back</button>' : ''}<button class="btn" type="button" data-act="tour" data-step="1">${tourAt === TOUR.length - 1 ? 'Done' : 'Next'}</button><button class="linkbtn" type="button" data-act="tour" data-step="0">Skip tour</button></div></div>`;
@@ -1849,7 +1876,7 @@ async function loadWeb() {
 // re-renders (moving an iframe reloads it), placed over the #wbslot box after every render.
 let wbFrame = null, wbIdea = '';
 function website() {
-  return `<div class="wb-head"><h1>Website</h1><p class="sub">Describe your business and get a real website with a lead form (into your CRM) and your AI chat assistant. Publish it free at your own link, or on your domain.</p></div><div id="wbslot" class="wb-slot" aria-label="Website builder"></div>`;
+  return `<div class="wb-head"><h1>Website</h1><p class="sub">Describe your business and get a real website with a lead form and your AI chat assistant. Publish free, or on your own domain.</p></div><div id="wbslot" class="wb-slot" aria-label="Website builder"></div>`;
 }
 function placeWb() {
   const slot = document.getElementById('wbslot');
@@ -1865,6 +1892,8 @@ function placeWb() {
   Object.assign(wbFrame.style, { display: 'block', top: (r.top + window.scrollY) + 'px', left: (r.left + window.scrollX) + 'px', width: r.width + 'px', height: r.height + 'px' });
 }
 window.addEventListener('resize', () => placeWb());
+if (window.ResizeObserver) new ResizeObserver(() => placeWb()).observe(document.documentElement);
+setInterval(() => { if (wbFrame && wbFrame.style.display !== 'none') placeWb(); }, 700);
 function crmFrame(hash) {
   try { localStorage.setItem('aidentify_crm_token', token); } catch (e) {}
   return `<iframe class="crm-embed" title="CRM" src="/crm?embed=1#${hash}" style="width:100%;min-height:72vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>`;
@@ -2043,7 +2072,7 @@ async function loadCredits() {
   credBusy = false; if (screen === 'settings' && tabs.settings === 'credits') render();
 }
 const credN = (x) => Number(x || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-const CRED_WHAT = { grant: 'Credits added', usage: 'AI use', recharge: 'Recharge', adjust: 'Adjustment' };
+const CRED_WHAT = { grant: 'Credits added', usage: 'AI use', recharge: 'Recharge', adjust: 'Adjustment', plan: 'Plan credits' };
 const CRED_CLS = { simple: 'chat', vision: 'image', build: 'website / agent work', hard: 'hard reasoning' };
 function setCredits() {
   if (!credLive) { loadCredits(); return '<p class="small">Loading AI credits…</p>'; }
@@ -2052,16 +2081,23 @@ function setCredits() {
   if (!c.enabled) return `<h2>AI credits</h2><p class="sub">This workspace runs AI on your own key (Settings › AI & API key), so there are no credits to manage here.</p>`;
   const tone = c.paused ? 'AI is paused on this account. Contact support.' : c.balance <= 0 ? 'You’re out of credits. Recharge to keep using AI. Nothing you’ve built is lost.' : c.low ? 'Running low. Recharge soon so your team keeps working.' : 'Your AI team is ready to work.';
   const test = c.payments === 'test';
-  const packs = (c.packs || []).map((p) => `<button class="cred-pack" type="button" data-act="credits-recharge" data-pack="${esc(p.id)}" data-inr="${esc(p.inr)}" data-credits="${esc(p.credits)}" ${test ? '' : 'disabled'}><b>₹${credN(p.inr)}</b><span>${credN(p.credits)} credits</span></button>`).join('');
+  const upi = c.payments === 'upi';
+  const packs = (c.packs || []).map((p) => test
+    ? `<button class="cred-pack" type="button" data-act="credits-recharge" data-pack="${esc(p.id)}" data-inr="${esc(p.inr)}" data-credits="${esc(p.credits)}"><b>₹${credN(p.inr)}</b><span>${credN(p.credits)} credits</span></button>`
+    : upi ? `<a class="cred-pack" href="/checkout?pack=${encodeURIComponent(p.id)}"><b>₹${credN(p.inr)}</b><span>${credN(p.credits)} credits</span></a>`
+    : `<button class="cred-pack" type="button" disabled><b>₹${credN(p.inr)}</b><span>${credN(p.credits)} credits</span></button>`).join('');
+  const pl = c.plan || { plan: 'free', name: 'Free' };
+  const planLine = `<div class="cred-plan"><div><div class="k">Your plan</div><b>${esc(pl.name || 'Free')}</b>${pl.until ? `<span class="small"> · until ${esc(new Date(pl.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>` : ''}</div>${upi ? `<a class="btn" href="/checkout">${pl.plan === 'free' ? 'Upgrade' : 'Renew or change'}</a>` : '<span class="pill pending">UPI coming soon</span>'}</div>`;
   const rows = (c.history || []).slice(0, 12).map((h) => `<li><div><b>${esc(h.type === 'usage' && h.cls ? cap(CRED_CLS[h.cls] || h.cls) : (CRED_WHAT[h.type] || h.type))}</b><span class="small">${esc(when(new Date(h.t).toISOString()))}${h.note ? ' · ' + esc(h.note) : ''}</span></div><span class="cred-amt ${h.credits > 0 ? 'cred-plus' : ''}">${h.credits > 0 ? '+' : ''}${credN(h.credits)}</span></li>`).join('');
   return `<h2>AI credits</h2>
     <section class="cred-hero${c.balance <= 0 ? ' empty' : c.low ? ' low' : ''}" aria-label="Your AI credits">
       <div class="cred-top"><div><div class="k">Credits left</div><div class="cred-big">${credN(c.balance)}</div><p class="cred-tone">${esc(tone)}</p></div>
         <button class="btn-ghost" type="button" data-act="credits-refresh">Refresh</button></div>
       <p class="small">Used this month: <b>${credN(c.usedMonth)}</b> credits on ${esc(c.callsMonth || 0)} AI jobs${c.capMonth == null ? '' : ` · monthly limit ${credN(c.capMonth)}`}. ₹${credN(c.inrPerCredit)} = 1 credit.</p>
+      ${planLine}
       <h3 class="cred-h">Recharge ${test ? '<span class="pill pending">Test mode: no money is charged</span>' : ''}</h3>
       <div class="cred-packs">${packs}</div>
-      ${test ? '' : '<p class="small">Online payment is not switched on yet. Contact support to add credits.</p>'}
+      ${test ? '' : upi ? '<p class="small">Pay by UPI. We confirm the payment and add the credits, usually within a few hours. <a class="link" href="/checkout">Plan &amp; billing</a></p>' : '<p class="small">UPI payments are coming soon. Your free credits keep working. Need more now? Email contact.aidentify@gmail.com.</p>'}
     </section>
     <h3 class="cred-h">Recent use</h3>
     <ul class="cred-list">${rows || '<li><div><b>Nothing yet</b><span class="small">Your free credits and every AI job show up here.</span></div></li>'}</ul>
@@ -2338,7 +2374,7 @@ function render() {
   else {
     screen = route(screen);
     const page = { dash, website, front, crm, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;
-    body = `<div class="app">${side()}<main class="main" data-screen="${esc(screen)}">${page()}</main></div>${botSwitch()}${drawerHtml()}${modalHtml()}${tourHtml()}${tourAt < 0 ? chiefTip() : ''}<button class="chat-fab bot${miniOpen ? ' open' : ''}${chiefTipShown() ? ' pulse' : ''}" type="button" data-act="chief-mini" aria-expanded="${miniOpen ? 'true' : 'false'}" aria-controls="chiefMini">${ROBOT}<span>Chief</span></button>`;
+    body = `<div class="app">${side()}<main class="main" data-screen="${esc(screen)}">${page()}</main></div>${botSwitch()}${drawerHtml()}${modalHtml()}${tourHtml()}${tourAt < 0 && screen !== 'website' ? chiefTip() : ''}<button class="chat-fab bot${miniOpen ? ' open' : ''}${chiefTipShown() ? ' pulse' : ''}" type="button" data-act="chief-mini" aria-expanded="${miniOpen ? 'true' : 'false'}" aria-controls="chiefMini">${ROBOT}<span>Chief</span></button>`;
   }
   if (toast) body += `<div class="toast" role="status">${esc(toast)}</div>`;
   const navTop = (root.querySelector('.side') || {}).scrollTop || 0;
@@ -2361,13 +2397,15 @@ async function consumeLaunchPrompt() {
   let p = '';
   try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {}
   if (!p) p = peekPendingPrompt();
-  if (!p || !state || !state.role || botMode) return;
+  if (!p || !state || !state.role || botMode) return false;
   try { sessionStorage.removeItem('launch_prompt'); } catch (e) {}
   takePendingPrompt();
+  tourAt = -1; chiefTipNow = false; // the website is being built: no tour on top of it (it can be started from Guide)
   advanced = true; wbIdea = p; screen = 'website'; setView('website'); render();
   const message = 'Here is my business idea from the home page. My website draft is being built from it. Tell me the first steps to get more leads, appointments or bookings: ' + p;
   chatLog.push({ r: 'u', t: message });
   api('/api/clinic/chat', { message, history: [] }).then((d) => { chatLog.push({ r: 'a', t: d.answer }); if (screen === 'chat') render(); }).catch(() => {});
+  return true;
 }
 async function reload() {
   if (!state && !staffMe) { // staff accounts have no workspace: ask who this is first, so /api/clinic is never asked for one
@@ -2520,6 +2558,10 @@ async function act(name, el) {
     if (name === 'wa-triage') { state = await api('/api/clinic/wa/triage', { id: el.dataset.id, decision: el.dataset.decision }); flash(el.dataset.decision === 'accept' ? 'Added as a lead.' : 'Declined. Messages from this number are ignored from now on.'); render(); return; }
     if (name === 'usage-refresh') { usageLive = null; render(); return; }
     if (name === 'credits-refresh') { credLive = null; render(); return; }
+    if (name === 'pay-adm-refresh') { payAdm = null; render(); return; }
+    if (name === 'pay-filter') { payFilter = el.dataset.f; render(); return; }
+    if (name === 'pay-approve') { const p = (payAdm.payments || []).find((x) => x.id === el.dataset.id); if (!p || !confirm(`Approve ${inr(p.inr)} from ${p.email} (UTR ${p.utr})? This adds ${p.name}.`)) return; const r = await api(`/api/admin/payments/${p.id}/approve`, {}); flash(`Approved. ${p.email} now has ${Number(r.balance || 0).toLocaleString('en-IN')} credits.`); payAdm = null; render(); return; }
+    if (name === 'pay-reject') { const p = (payAdm.payments || []).find((x) => x.id === el.dataset.id); if (!p) return; const reason = prompt('Why? The customer sees this.', 'We could not find this payment in our bank account. Check the UTR and send it again.'); if (reason === null) return; await api(`/api/admin/payments/${p.id}/reject`, { reason }); flash('Rejected. The customer can send a corrected UTR.'); payAdm = null; render(); return; }
     if (name === 'credits-model') { const r = await api('/api/credits/model', { model: el.value }); flash(r.model === 'auto' ? 'Auto mode on: the cheapest capable model is picked for each job.' : 'Model saved. It is used for every AI job.'); credLive = null; render(); return; }
     if (name === 'credits-recharge') {
       if (!confirm(`Add ${el.dataset.credits} credits for ₹${el.dataset.inr}? Test mode: no money is charged.`)) return;
@@ -3103,7 +3145,7 @@ root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches &
   const qs = new URLSearchParams(location.search);
   if (qs.get('prompt')) { try { sessionStorage.setItem('launch_prompt', qs.get('prompt')); } catch (e) {} }
   if (qs.get('screen') && SCREENS.includes(qs.get('screen'))) { try { sessionStorage.setItem('aaas_view', qs.get('screen')); } catch (e) {} }
-  if (token) { try { await reload(); if (state && state.role) { applyBot(); await consumeLaunchPrompt(); if (tourDue() && !botMode) tourAt = 0; render(); } } catch { token = ''; screen = 'login'; toRoot(); render(); } }
+  if (token) { try { await reload(); if (state && state.role) { applyBot(); const built = await consumeLaunchPrompt(); if (!built && tourDue() && !botMode) tourAt = 0; render(); } } catch { token = ''; screen = 'login'; toRoot(); render(); } }
   else render();
 })();
 </script>

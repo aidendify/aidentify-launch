@@ -7,7 +7,7 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 # Only what the server runs (no recursive "COPY . .": nothing from data/, .env, .git or clients/ can slip in)
-COPY server.js *.html *.css home.js landing-v2.js ./
+COPY *.html *.css *.js ./
 COPY lib ./lib
 COPY api ./api
 COPY scripts ./scripts

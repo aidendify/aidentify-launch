@@ -13,7 +13,7 @@ test('the owner dashboard has the Website tab, AI credits in Settings and an Adm
   const c = read('clinic.html');
   assert.match(c, /const NAV = \[\['dash', 'Dashboard'\], \['website', 'Website'\], \['front', 'Front Desk'\], \['crm', 'CRM'\], \['social', 'Social Media'\]/);
   assert.match(c, /\['credits', 'AI credits'\]/);
-  assert.match(c, /const ADMIN_TABS = \['Overview', 'Customers', 'AI credits', 'Quote requests', 'Plans & pricing', 'Agents & usage', 'Support', 'Team & roles', 'Settings'\]/);
+  assert.match(c, /const ADMIN_TABS = \['Overview', 'Customers', 'Payments', 'AI credits', 'Quote requests', 'Plans & pricing', 'Agents & usage', 'Support', 'Team & roles', 'Settings'\]/);
   assert.match(c, /'\/app\?embed=admin&tab='/);
   assert.match(c, /e\.code !== 'customers_only'/, 'a staff account falls back to the Admin section instead of an error');
   assert.match(c, /sessionStorage\.getItem\('launch_prompt'\)/);
