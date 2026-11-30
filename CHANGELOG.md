@@ -5,6 +5,32 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.18.0] - 2026-12-01 — Website builder in the dashboard, UPI payments, legal pages, self-hosting
+
+### Added
+- **The real website builder lives in the dashboard's Website tab.** The idea typed on the home page opens it and
+  builds the site straight away. Publish free at `/s/<your-site>`, add landing pages, edit any section with AI.
+- **Website leads and chats reach the dashboard.** A form sent on a published site shows in CRM › People and Front
+  Desk; a new chat on the site shows in Front Desk as "Website chat".
+- **UPI payments (no Razorpay yet).** `/checkout` shows a UPI QR code and an "Open UPI app" link with the amount and a
+  unique reference. The customer types the UTR; the payment waits as pending. **Admin › Payments** approves or rejects
+  it; only approval adds the plan or the credits. If `UPI_VPA` is not set, the page says "UPI payments are coming soon".
+- **Privacy policy, Terms and Data deletion pages** (`/privacy`, `/terms`, `/data-deletion`), linked in the footer
+  and at sign-up.
+- **Self-hosting:** `server.js` runs the whole app as a plain Node server with the same host routing, plus a
+  `Dockerfile`, `deploy/vps/` (Docker Compose with Postgres and Caddy for automatic HTTPS) and `DEPLOY-AWS.md`.
+
+### Changed
+- **Pricing is tiered everywhere:** Free ₹0 (50 credits), Standard ₹499 (500), Premium ₹1,499 (2,500), Agency ₹4,999
+  (5 workspaces, 5,000), all + GST. The single plan stays in `pricing.js` but is hidden. Paid plans now need an
+  approved payment; nobody can pick one for free.
+- **Custom domains are self-hosted:** the Domain tab shows DNS records that point at our server. No Vercel API.
+- Published sites show one chat bubble; the WhatsApp link moved inside the chat.
+- New visitors are no longer asked for an AI key during setup when AI credits are on, and the product tour and Chief
+  tip no longer cover the builder.
+- The test "recharge" button only works in local development, never on the live site.
+
+
 ## [2.17.0] - 2026-11-29 — One dashboard, one theme, a new home page and pricing page
 
 ### Added

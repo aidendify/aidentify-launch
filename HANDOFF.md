@@ -1,5 +1,38 @@
 # AaaS handoff
 
+## v2.18.0: builder in the dashboard, UPI payments, legal pages, self-hosting, LIVE (1 Dec 2026, IST), on `main`
+
+Live at **https://aidentify.vercel.app** (project `aidentify-launch`, deployment `aidentify-launch-ak5gmoxjq-aidentify.vercel.app`).
+**Rollback:** the old site was `aaas-v28-staging-88dfyh89u-aidentify.vercel.app` (project `aaas-v28-staging`). To roll
+back: `vercel alias set aaas-v28-staging-88dfyh89u-aidentify.vercel.app aidentify.vercel.app --scope aidentify`.
+The `aidentify.vercel.app` name is still registered to the old project, so a new production deploy of
+`aaas-v28-staging` would take it back; don't deploy that project. Old users' data stays in the old project's database.
+
+What changed, in plain words:
+- **Website tab = the real builder** (`/website` shown inside the dashboard). The home-page idea opens it and builds.
+  Publish free at `/s/<slug>`. Form leads go to CRM › People and Front Desk; new site chats go to Front Desk.
+- **Pricing:** tiered only (Free/Standard/Premium/Agency, + GST) from `lib/pricing.js` and `pricing.js`; the single plan
+  is kept in config, hidden. Paid plans need an approved payment.
+- **UPI payments:** `/checkout` (QR + upi:// link, unique reference) → customer enters UTR → pending →
+  **Admin › Payments** approve/reject. Only approval credits. Code: `lib/payments.js`. Razorpay stays behind
+  `RAZORPAY_ENABLED`. `UPI_VPA` is **not set on production yet**, so checkout shows "UPI payments are coming soon".
+- **Legal:** `/privacy`, `/terms`, `/data-deletion` (generated text, India/DPDP, contact contact.aidentify@gmail.com).
+  Needs a lawyer's read before real launch.
+- **Self-hosting:** `server.js`, `Dockerfile`, `deploy/vps/` (Postgres + app + Caddy on-demand TLS), `DEPLOY-AWS.md`.
+  Custom domains are self-hosted (no Vercel API); they open when `SITES_SERVER_IP` is set.
+
+Production env set this time (values not secret): `AI_PROVIDER=openrouter`, `AI_MOCK=off`,
+`APP_URL=https://aidentify.vercel.app`. Already there: `DATABASE_URL`, `DATABASE_SCHEMA`, `CRM_DATABASE_URL`,
+`CRM_DB_SCHEMA`, `SESSION_SECRET`, `CRON_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `OPENROUTER_API_KEY`,
+`OPENROUTER_PROVISIONING_KEY`. DB tables are created on first start.
+
+Env still to add when ready: `UPI_VPA`, `UPI_PAYEE_NAME` (payments), `SITES_SERVER_IP`, `SITES_CNAME_TARGET`
+(custom domains, on our server), optional `SITES_DOMAIN`, `APP_HOSTS`. Dev only: `PAYMENTS_TEST=on`.
+
+E2E: `/workspace/website-builder/e2e/full.mjs <base> <outDir> <label>` (set `E2E_ADMIN_EMAIL`/`E2E_ADMIN_PW` for the
+admin steps).
+
+
 ## v2.17.0: one dashboard, one theme, new home and pricing (29 Nov 2026, IST), on `main`
 
 What changed, in plain words:

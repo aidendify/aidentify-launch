@@ -16,9 +16,9 @@ GrapesJS / Puck / Webstudio is in the PR description and `/workspace/website-bui
 | AI | `lib/sites/ai.js` | One build-tier call writes the whole site as JSON; small calls edit one section, a whole page, or create a landing page. Runs inside the user's AI context, so hosted accounts pay in credits through the ledger. |
 | Rendering | `lib/sites/render.js` | Static HTML with inline CSS (~30 KB), Google Font per theme, lead form, themed chat launcher, WhatsApp button. Edit mode adds click-to-edit hooks. |
 | Storage | `lib/sites/store.js` | Key-value rows in the app DB: `as_wb_idx:`, `as_wb_site:`, `as_wb_ver:` (25 versions), `as_wb_pub:` (published HTML), `as_wb_slug:`, `as_wb_host:`. |
-| Domains | `lib/sites/domains.js` | Vercel Domains API: add (and `www` → apex redirect), read verification + recommended records, verify, remove. Manual DNS check without a token. |
+| Domains | `lib/sites/domains.js` | Self-hosted mode (no Vercel API): shows the DNS records that point at our server (`SITES_SERVER_IP`, `SITES_CNAME_TARGET`), checks DNS ourselves, binds the host when it points at us. |
 | Routes | `lib/sites/routes.js` | `/api/sites…` (signed in), `/s/<slug>[/<page>]`, `/api/site-host/<page>`, `/api/sites/public/lead`. |
-| Host routing | `middleware.js` | Vercel Routing Middleware: any host that is not the app (APP_URL, APP_HOSTS, this project's `*.vercel.app`) is served the site bound to it. `server.js` uses the same rule. |
+| Host routing | `middleware.js`, `server.js` | On Vercel the routing middleware, on our own server `server.js`: any host that is not the app (APP_URL, APP_HOSTS, this project's `*.vercel.app`) is served the site bound to it. `server.js` uses the same rule. |
 | UI | `website.html`, `website.js`, `website.css` | Prompt screen, editor (AI / Sections / Pages / Style / SEO / Domain / History), publish dialog. Uses the shared `theme.css` tokens. |
 
 ## API (signed in)
@@ -35,13 +35,13 @@ A full site is one build-tier call: ~1,000 tokens in, ~3,400 out. On Claude Haik
 **~0.5 credits (₹0.50)** at ₹1/credit with the 3× markup. A section edit is ~0.1 credits, a landing page ~0.3.
 If the router falls back to Haiku 4.5 a site costs ~3.2 credits.
 
-## Turning on custom domains and free subdomains (one-time, Phani)
+## Turning on custom domains (self-hosted, one-time, Phani)
 
-1. Vercel → Account settings → Tokens → create a token scoped to the **aidentify** team. Add env vars to the
-   aidentify-launch project: `VERCEL_TOKEN`, `VERCEL_PROJECT_ID=prj_qvvw9bs7IqWPvFT0ikDNFjkMX8Lu`,
-   `VERCEL_TEAM_ID=team_vXaaidtRPAqQjel5mioiPeBh`.
-2. Hobby allows 50 domains per project and is non-commercial. For paying customers move the team to **Pro**
-   (unlimited domains, soft limit 100,000).
-3. Free subdomains: buy a short domain (e.g. `aidentify.site`), move its nameservers to Vercel, add `*.aidentify.site`
-   and `aidentify.site` to the project, set `SITES_DOMAIN=aidentify.site`.
-4. If the app itself gets a custom domain (e.g. `app.aidentify.in`), set `APP_URL` to it or list it in `APP_HOSTS`.
+No Vercel token and no Vercel Domains API. See `DEPLOY-AWS.md`.
+1. Run the app on our own server (EC2/Lightsail/VPS) with `deploy/vps/` (Docker Compose: Postgres + app + Caddy).
+2. Set `SITES_SERVER_IP` (the server's public IP) and, optionally, `SITES_CNAME_TARGET` (e.g. `sites.<brand>.in`).
+   Until they are set, the Domain tab says "Custom domains open soon".
+3. Customers add the shown records (A `@` → IP, CNAME `www` → target). Caddy issues HTTPS on demand; it asks
+   `GET /api/sites/tls-ask?domain=` first, so only hosts bound to a live site get certificates.
+4. Free sites are always at `/s/<slug>`. `SITES_DOMAIN` (wildcard subdomains) is optional, for later.
+5. If the app gets its own domain, set `APP_URL` to it or list it in `APP_HOSTS`.
