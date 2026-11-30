@@ -2,7 +2,7 @@
 
 ## v2.18.0: builder in the dashboard, UPI payments, legal pages, self-hosting, LIVE (1 Dec 2026, IST), on `main`
 
-Live at **https://aidentify.vercel.app** (project `aidentify-launch`, deployment `aidentify-launch-ak5gmoxjq-aidentify.vercel.app`).
+Live at **https://aidentify.vercel.app** (project `aidentify-launch`, deployment `aidentify-launch-e1l3v5wwm-aidentify.vercel.app`).
 **Rollback:** the old site was `aaas-v28-staging-88dfyh89u-aidentify.vercel.app` (project `aaas-v28-staging`). To roll
 back: `vercel alias set aaas-v28-staging-88dfyh89u-aidentify.vercel.app aidentify.vercel.app --scope aidentify`.
 The `aidentify.vercel.app` name is still registered to the old project, so a new production deploy of
