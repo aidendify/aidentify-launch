@@ -11,7 +11,7 @@ const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 
 test('chat is the default and Bot Mode opens the main workplace', () => {
   const clinic = read('clinic.html');
-  assert.match(clinic, />Bot Mode</);
+  assert.match(clinic, /<i><\/i>Bot Mode/); assert.match(clinic, /Dashboard/);
   assert.doesNotMatch(clinic, />Advanced</);
   assert.match(clinic, /setView\('bot'\)/);
   assert.match(clinic, /f\.id = 'botFrame'/); // v2.8: one persistent frame outside #root, so a re-render never reloads Bot Mode

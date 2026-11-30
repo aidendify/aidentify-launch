@@ -31,11 +31,11 @@ try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved &
 
 // rotating placeholder examples (stops once the visitor types)
 const EX = [
-  'Describe your business or idea',
-  'A skin clinic in Hyderabad. I want a page that gets more consultation bookings on WhatsApp…',
-  'A salon in Bengaluru. I want more weekend appointments and festive-offer enquiries…',
-  'A business coach. I want a page that books discovery calls…',
-  'A broker in Pune with 2 and 3 BHK flats. I want more site visits…',
+  'Describe your business and what you want help with',
+  'A skin clinic in Hyderabad. I want quick replies to WhatsApp enquiries, more bookings and follow-ups with no-shows…',
+  'A salon in Bengaluru. I want weekend appointments filled, reminders for regulars and festive posts on Instagram…',
+  'A business coach. I want discovery calls booked, leads followed up and weekly LinkedIn posts…',
+  'A broker in Pune with 2 and 3 BHK flats. I want every enquiry in a CRM, fast replies and site visits booked…',
 ];
 let ei = 0;
 const rot = setInterval(() => { if (ta.value || document.activeElement === ta) return; ei = (ei + 1) % EX.length; ta.placeholder = EX[ei]; }, 3500);
@@ -66,7 +66,7 @@ form.addEventListener('submit', (e) => {
   try { localStorage.setItem(KEY, JSON.stringify({ text: text.slice(0, 2000), at: Date.now(), from: 'home' })); } catch (e) { /* private mode: the ?prompt= below still carries it */ }
   status.textContent = 'Saved. Taking you to sign up…';
   const signedIn = (() => { try { return !!localStorage.getItem('aaas_clinic_token'); } catch (e) { return false; } })();
-  setTimeout(() => { location.href = signedIn ? '/Aesthetic?screen=website' : '/Aesthetic#signup'; }, 250);
+  setTimeout(() => { location.href = signedIn ? '/Aesthetic' : '/Aesthetic#signup'; }, 250);
 });
 
 // voice input (Chrome / Android): "Speak" fills the idea box

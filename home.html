@@ -52,28 +52,28 @@ try { var t = localStorage.getItem('as_theme'); if (t === 'light' || t === 'dark
   <section class="hero">
     <div class="wrap narrow">
       <a class="eyebrow" href="/pricing"><span class="dot" aria-hidden="true"></span>50 AI credits when you sign up</a>
-      <h1>Describe your business.<br><span class="grad">Get more bookings.</span></h1>
-      <p class="lede">Tell us what you do. AIdentify builds your website with an AI chat widget, keeps every lead in one CRM and drafts the follow-ups. You approve before anything goes out.</p>
+      <h1>Describe your business.<br><span class="grad">Get your AI team.</span></h1>
+      <p class="lede">Tell us what you do and where you need help. AIdentify sets up your AI team: a front desk that answers enquiries, CRM follow-ups, social media posts and your website. You approve before anything goes out.</p>
 
       <form class="prompt" id="idea" action="/Aesthetic" method="get" novalidate>
-        <label class="sr-only" for="ideaText">Describe your business or idea</label>
-        <textarea id="ideaText" name="prompt" rows="3" maxlength="2000" placeholder="Describe your business or idea" autocomplete="off" required></textarea>
+        <label class="sr-only" for="ideaText">Describe your business and what you want help with</label>
+        <textarea id="ideaText" name="prompt" rows="3" maxlength="2000" placeholder="Describe your business and what you want help with" autocomplete="off" required></textarea>
         <div class="prompt-foot">
           <ul class="gets" aria-label="What you get">
-            <li>Website</li><li>AI chat widget</li><li>Lead CRM</li><li>WhatsApp follow-ups</li>
+            <li>Front desk</li><li>CRM follow-ups</li><li>Social media</li><li>Website</li>
           </ul>
-          <button class="mic" id="mic" type="button" aria-label="Speak your idea" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-          <button class="send" type="submit" aria-label="Build my website"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="mic" id="mic" type="button" aria-label="Speak about your business" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-12 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button class="send" type="submit" aria-label="Build my AI team"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </form>
       <p class="status" id="ideaStatus" role="status" aria-live="polite"></p>
 
       <div class="chips" role="group" aria-label="Start from an example">
-        <button type="button" class="chip" data-idea="A dental and skin clinic in Hyderabad. I want a website that gets more appointment bookings, answers price questions in chat and sends WhatsApp reminders.">Clinic bookings</button>
-        <button type="button" class="chip" data-idea="A unisex salon in Bengaluru. I want a page with my services and prices that gets more appointments for weekends and festive offers.">Salon appointments</button>
-        <button type="button" class="chip" data-idea="I am a business coach. I want a website that books 20-minute discovery calls and follows up with people who did not book.">Coach discovery calls</button>
-        <button type="button" class="chip" data-idea="A real estate broker in Pune selling 2 and 3 BHK flats. I want a page that collects buyer enquiries and books site visits.">Broker site visits</button>
-        <button type="button" class="chip" data-idea="A digital marketing agency. I want a website that gets qualified leads for social media and ads packages and books strategy calls.">Agency leads</button>
+        <button type="button" class="chip" data-idea="A dental and skin clinic in Hyderabad. I want help answering WhatsApp and website enquiries, booking appointments, following up with patients who didn't book, and posting on Instagram.">Clinic: bookings + follow-ups</button>
+        <button type="button" class="chip" data-idea="A unisex salon in Bengaluru. I want a team that replies to enquiries, fills weekend appointments, reminds regulars and posts festive offers on social media.">Salon: appointments + offers</button>
+        <button type="button" class="chip" data-idea="I am a business coach. I want help booking discovery calls, following up with leads who didn't book, and posting useful tips on LinkedIn every week.">Coach: calls + LinkedIn</button>
+        <button type="button" class="chip" data-idea="A real estate broker in Pune selling 2 and 3 BHK flats. I want every buyer enquiry captured in a CRM, quick replies, site-visit bookings and follow-ups.">Broker: leads + site visits</button>
+        <button type="button" class="chip" data-idea="A digital marketing agency. I want help qualifying leads, booking strategy calls, chasing proposals and keeping our social media active.">Agency: leads + social</button>
       </div>
     </div>
 

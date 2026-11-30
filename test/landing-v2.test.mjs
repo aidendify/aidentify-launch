@@ -28,9 +28,9 @@ test('landing v2 reuses the waitlist business types, with no default on the main
   assert.match(homeBrand, /src="\/brand\/aidentify-logo\.svg"/);
   assert.match(homeBrand, /class="brand-ai">AI<\/span>/);
   assert.match(homeBrand, /class="brand-rest">dentify<\/span>/);
-  assert.match(productHome, /Describe your business\.<br><span class="grad">Get more bookings\.<\/span>/);
+  assert.match(productHome, /Describe your business\.<br><span class="grad">Get your AI team\.<\/span>/);
   assert.match(productHome, /href="\/theme\.css"/, 'the home page uses the one global theme');
-  assert.match(productHome, /Describe your business or idea/);
+  assert.match(productHome, /Describe your business and what you want help with/);
   assert.match(productHome, /<form class="prompt" id="idea" action="\/Aesthetic"/);
   assert.match(productHome, /<textarea id="ideaText" name="prompt"/);
   assert.match(productHome, /Powered by Intelligence IT/);

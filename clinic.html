@@ -163,6 +163,49 @@ a.cred-pack { text-decoration:none; color:inherit; }
 .bot-sw i { width:18px; height:18px; border-radius:50%; background:#c5ced8; display:inline-block; }
 .bot-sw.on { background:var(--ink); color:#fff; border-color:var(--ink); }
 .bot-sw.on i { background:var(--card); }
+/* v2.19: one header spot, top right: the Bot Mode / Dashboard switch and the profile menu */
+.top-r { position:fixed; top:10px; right:12px; z-index:60; display:flex; align-items:center; gap:8px; }
+.top-r .bot-sw { position:static; }
+.bot-sw.on { background:var(--primary,#4F46E5); border-color:var(--primary,#4F46E5); color:#fff; }
+.bot-sw .back { font-size:15px; line-height:1; }
+.avatar-btn { width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:linear-gradient(135deg, var(--primary,#4F46E5), #0e8f62); color:#fff; font-weight:700; font-size:16px; box-shadow:var(--shadow); cursor:pointer; }
+.me-menu { position:absolute; top:52px; right:0; min-width:240px; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:14px; box-shadow:0 20px 50px rgba(16,24,40,.22); padding:6px; display:grid; }
+.me-menu .me-id { padding:10px 12px 8px; border-bottom:1px solid var(--line); margin-bottom:4px; display:grid; gap:2px; }
+.me-menu .me-id span { font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
+.me-menu button { text-align:left; background:none; border:0; color:var(--ink); padding:11px 12px; border-radius:10px; font-size:14px; min-height:44px; cursor:pointer; }
+.me-menu button:hover, .me-menu button:focus-visible { background:var(--soft, rgba(79,70,229,.08)); }
+/* quick start: one optional screen after sign-up */
+.qs { min-height:100vh; display:grid; place-items:center; padding:24px 16px; }
+.qs-card { width:min(520px,100%); background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); padding:28px 24px; display:grid; gap:14px; }
+.qs-card h1 { margin:0; font-size:26px; }
+.qs-card .qs-step { margin:0; font-size:13px; color:var(--muted); }
+.qs-card input, .qs-card select, .qs-card textarea { width:100%; font-size:16px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font-family:inherit; }
+.qs-card label { display:grid; gap:6px; font-size:14px; font-weight:600; }
+.qs-line { margin:0; font-size:14px; color:var(--muted); }
+.qs-idea { margin:0; font-size:13px; color:var(--muted); background:var(--bg); border-radius:12px; padding:10px 12px; }
+.qs-acts { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.qs-acts .ob-go { margin-top:0; flex:1; }
+/* the website builds in the background: progress + meet-your-team cards on the Dashboard */
+.wb-build { border:1px solid var(--line); background:var(--card); border-radius:18px; padding:16px; margin:0 0 18px; box-shadow:var(--shadow); display:grid; gap:12px; }
+.wb-build-top { display:flex; gap:12px; align-items:center; }
+.wb-build-top > div { flex:1; display:grid; gap:2px; }
+.wb-build-top b { font-size:16px; }
+.wb-build .x { min-width:44px; min-height:44px; }
+.wb-prog { height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+.wb-prog i { display:block; height:100%; width:6%; border-radius:99px; background:linear-gradient(90deg, var(--primary,#4F46E5), #0e8f62); }
+.wb-build.building .wb-prog i { animation:wbProg 28s cubic-bezier(.1,.6,.3,1) forwards; }
+.wb-build.ready .wb-prog i { width:100%; }
+.wb-build.failed .wb-prog i { width:100%; background:#d14343; }
+@keyframes wbProg { from { width:6%; } to { width:92%; } }
+.team-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:10px; }
+.team-card { text-align:left; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:14px; padding:12px 14px; display:grid; gap:4px; cursor:pointer; min-height:44px; }
+.team-card:hover { border-color:var(--primary,#4F46E5); }
+.team-card b { font-size:15px; }
+.team-card span { font-size:13px; color:var(--muted); }
+.team-card em { font-style:normal; font-size:13px; font-weight:600; color:var(--primary,#4F46E5); }
+@media (max-width:800px) { .top-r { top:8px; right:8px; } .team-cards { grid-template-columns:1fr 1fr; } .main { padding-top:16px; } .wb-build-top b { font-size:15px; } }
+@media (max-width:420px) { .team-cards { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion:reduce) { .wb-build.building .wb-prog i { animation:none; width:60%; } }
 .bot-on { min-height:100vh; }
 .bot-frame { position:fixed; inset:0; width:100%; height:100%; height:100dvh; border:0; background:var(--bg); z-index:8; }
 .chief { display:flex; flex-direction:column; height:calc(100vh - 28px); height:calc(100dvh - 28px); background:var(--card); overflow:hidden; }
@@ -1130,13 +1173,6 @@ function side() {
       ${NAV.map(([id, label]) => `<button type="button" data-act="go" data-screen="${id}" data-tour="${id}" ${screen === id ? 'aria-current="page"' : ''}>${esc(label)}${id === 'approvals' && pending ? `<span class="badge">${pending}</span>` : ''}</button>`).join('')}
     </nav>
     <div class="grow"></div>
-    ${state.industryLocked
-      ? `<div class="small industry-fixed" style="padding:8px">Industry<div class="industry-name" title="Set when this business was onboarded. Create a new account for another business.">${esc(state.roleTitle || '')}</div></div>`
-      : `<label class="small" style="padding:8px">Industry (sample business)
-      <select data-act="pick" aria-label="Industry">${((state.packs) || []).map((p) => `<option value="${esc(p.id)}" ${state.role === p.id ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select>
-    </label>`}
-    <button class="out" type="button" data-act="theme-toggle">${document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'}</button>
-    <button class="out" type="button" data-act="logout">Sign out</button>
   </aside>`;
 }
 function banner() { return ''; }
@@ -1664,7 +1700,7 @@ function setBusiness() {
   const locs = (P.locations && P.locations.length ? P.locations : R.split(state.city).filter((c) => R.location(c).ok));
   const br = (P.branches || []).map((b) => [b.city, b.name, b.area, b.phone].join(', ')).join('\n');
   return `<form class="card stack" data-act="save-business" style="padding:14px" novalidate>
-      <b>Business profile</b><p class="small">Used in every draft, post and invoice. Industry: ${esc(state.roleTitle || '')} (set at onboarding).</p>
+      <b>Business profile</b><p class="small">Used in every draft, post and invoice. Industry: ${esc(state.roleTitle || '')} (set at onboarding).</p>${state.industryLocked ? '' : `<label class="small">Industry (sample business)<select data-act="pick" aria-label="Industry">${((state.packs) || []).map((p) => `<option value="${esc(p.id)}" ${state.role === p.id ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select></label>`}
       <label>Business name<input name="biz" maxlength="${L.biz.max}" value="${esc(state.biz || '')}" required></label>
       <label>Locations <span class="small">(pick from the list; hold Ctrl or ⌘ to select several)</span><select name="locations" multiple size="6">${R.CITIES.map((c) => `<option ${locs.includes(c) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
       <label>Services <span class="small">(comma separated, up to ${L.service.count})</span><input name="services" value="${esc(P.services || '')}" maxlength="900"></label>
@@ -1874,7 +1910,86 @@ async function loadWeb() {
 }
 // Website: the real builder (/website, website.js) lives in this tab. It sits in one iframe that is kept across
 // re-renders (moving an iframe reloads it), placed over the #wbslot box after every render.
-let wbFrame = null, wbIdea = '';
+let wbFrame = null, wbIdea = '', wbOpen = '';
+// ---- the website builds in the background after sign-up ----
+let wbBuild = (() => { try { return JSON.parse(sessionStorage.getItem('aaas_wb_build') || 'null'); } catch (e) { return null; } })();
+function saveBuild() { try { sessionStorage.setItem('aaas_wb_build', JSON.stringify(wbBuild)); } catch (e) {} }
+async function startSiteBuild(prompt) {
+  wbBuild = { status: 'building', at: Date.now(), prompt: String(prompt).slice(0, 2000) }; saveBuild(); render();
+  try {
+    const d = await api('/api/sites', { prompt: wbBuild.prompt }); const site = (d && d.site) || d || {};
+    wbBuild = { ...wbBuild, status: 'ready', id: site.id || '', name: site.name || '' };
+    if (screen !== 'dash' && screen !== 'website') flash('Your website is ready. Open it from the Dashboard or the Website tab.');
+  } catch (e) { wbBuild = { ...wbBuild, status: 'failed', err: e.message || 'The build stopped.' }; }
+  saveBuild(); if (screen === 'website' && wbBuild.id) wbOpen = wbBuild.id; render();
+}
+// a reload while building: look for the finished site instead of building twice
+async function resumeBuild() {
+  if (!wbBuild || wbBuild.status !== 'building' || wbBuild.resuming) return; wbBuild.resuming = true;
+  for (let i = 0; i < 20 && wbBuild && wbBuild.status === 'building'; i++) {
+    try { const d = await api('/api/sites'); const s = (d.sites || []).find((x) => (x.createdAt || 0) >= wbBuild.at - 5000); if (s) { wbBuild = { ...wbBuild, status: 'ready', id: s.id, name: s.name, resuming: false }; saveBuild(); render(); return; } } catch (e) {}
+    await new Promise((z) => setTimeout(z, 4000));
+  }
+  if (wbBuild && wbBuild.status === 'building') { wbBuild = { ...wbBuild, status: 'failed', err: 'The build took too long.', resuming: false }; saveBuild(); render(); }
+}
+function buildCard() {
+  const b = wbBuild; if (!b || b.hidden) return '';
+  const st = b.status, card = (scr, title, text, act) => `<button class="team-card" type="button" data-act="${act || 'go'}" ${act ? '' : `data-screen="${scr}"`}><b>${esc(title)}</b><span>${esc(text)}</span><em>${act === 'bot-mode' ? 'Try it →' : act === 'chief-mini' ? 'Chat →' : 'Open →'}</em></button>`;
+  const head = st === 'building' ? ['Your website is building…', 'About 20 seconds. Meanwhile, meet your AI team.'] : st === 'ready' ? ['Your website is ready', (b.name ? b.name + ' · ' : '') + 'a draft only you can see until you publish it.'] : ['The website build stopped', b.err || 'Try again.'];
+  return `<section class="wb-build ${st}" aria-live="polite">
+    <div class="wb-build-top"><div><b>${esc(head[0])}</b><span class="small">${esc(head[1])}</span></div>
+      ${st === 'ready' ? '<button class="btn" type="button" data-act="wb-view">View website</button>' : st === 'failed' ? '<button class="btn" type="button" data-act="wb-retry">Try again</button>' : ''}
+      <button class="btn-ghost x" type="button" data-act="wb-hide" aria-label="Hide this card">×</button></div>
+    <div class="wb-prog" role="progressbar" aria-label="Website build progress" aria-valuemin="0" aria-valuemax="100" ${st === 'ready' ? 'aria-valuenow="100"' : ''}><i></i></div>
+    <div class="team-cards">
+      ${card('front', 'Front Desk', 'Answers enquiries from your website and WhatsApp, and books appointments.')}
+      ${card('crm', 'CRM', 'Every lead and customer in one list, with follow-ups drafted for you.')}
+      ${card('social', 'Social Media', 'A festival calendar and post drafts for Instagram, Facebook and LinkedIn.')}
+      ${card('', 'Chief', 'Your team lead. Ask “Who needs a follow-up this week?”', 'chief-mini')}
+      ${card('', 'Bot Mode', 'Chat with your agents and watch them work, in one screen.', 'bot-mode')}
+    </div></section>`;
+}
+// ---- quick start: sign-up, then one optional screen ----
+const QS_RULES = [['dental', /dental|dentist|teeth|tooth|orthodont|root canal|aligner/i], ['aesthetic', /skin|derma|aesthetic|cosmetolog|laser|hair (clinic|transplant)|botox/i], ['studio', /salon|spa\b|gym|yoga|fitness|studio|barber|beauty|pilates|dance|parlou?r/i], ['realestate', /real ?estate|broker|property|propert|flats?\b|\bbhk|plots?\b|villa|realtor/i], ['marketing', /agency|marketing|seo\b|performance ads|branding/i], ['institute', /institute|tuition|coaching (centre|center|classes)|academy|neet|jee|school/i], ['coach', /coach|consultant|consulting|mentor|therapist|counsell?or|trainer/i], ['home', /interior|home service|plumb|electrician|carpent|renovat|pest control|cleaning service|modular kitchen/i]];
+function inferRole(p) { const t = String(p || ''); for (const [id, re] of QS_RULES) if (re.test(t)) return id; return 'other'; }
+function inferType(p) { const m = String(p || '').match(/\b(clinic|hospital|restaurant|cafe|bakery|store|shop|boutique|pharmacy|hotel|homestay|travel agency|law firm|ca firm|photography studio|event planner|caterer|garage|school|startup|business)\b/i); const v = m ? m[1] : 'Small business'; return v.charAt(0).toUpperCase() + v.slice(1).toLowerCase(); }
+function guessName(p) {
+  const t = String(p || '');
+  let m = t.match(/\b(?:called|named)\s+["“]?([\p{L}][\p{L}&.'’ -]{1,58}?)["”]?(?=\s*(?:[,.;:!(]|\s(?:in|at|from|offering|with|and|for|located|near|on)\b|$))/iu);
+  if (!m) m = t.match(/^\s*([\p{Lu}][\p{L}&'’]+(?:\s+[\p{Lu}&][\p{L}&'’]*){0,4})\s*(?:[,:–—-]|\sis\s)/u);
+  const v = m ? R.clean(m[1]) : '';
+  return v && R.bizName(v).ok ? v : '';
+}
+function qsPrompt() { let p = ''; try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {} return p || peekPendingPrompt() || ''; }
+function quickStartView() {
+  const p = qsPrompt(), role = inferRole(p), packs = obPacks(), nm = guessName(p) || R.clean((state && state.biz) || '');
+  const opt = packs.map((x) => `<option value="${esc(x.id)}" ${x.id === role ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
+  return `<div class="qs"><form class="qs-card" data-act="quickstart" novalidate>
+    <p class="qs-step">One quick step · you can skip it</p>
+    <h1>What’s your business called?</h1>
+    <label>Business name<input name="biz" value="${esc(nm)}" placeholder="e.g. Smile Bright Dental" maxlength="60" autocomplete="organization"></label>
+    ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your website from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts."></textarea></label>`}
+    <p class="qs-line">We’ll set your team up as a <select name="role" aria-label="Type of business" style="display:inline-block;width:auto;padding:6px 10px">${opt}</select>${p ? ' based on what you wrote.' : '.'} Everything else has sensible defaults you can change in Settings.</p>
+    <div class="qs-acts"><button class="btn ob-go" type="submit">Go to my dashboard <span aria-hidden="true">→</span></button><button class="btn-ghost" type="button" data-act="qs-skip">Skip</button></div>
+    ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+  </form></div>`;
+}
+async function quickStart(form) {
+  const f = form ? Object.fromEntries(new FormData(form).entries()) : {};
+  const about = R.clean(f.about || '');
+  const prompt = qsPrompt() || about;
+  const role = f.role || inferRole(prompt);
+  let biz = R.clean(f.biz || '') || guessName(prompt);
+  if (!biz || !R.bizName(biz).ok) { if (form && R.clean(f.biz || '')) { err = R.MSG.biz; render(); return; } biz = 'My Business'; }
+  const body = { biz, role }; if (role === 'other') body.businessType = inferType(prompt);
+  try { await api('/api/clinic/profile', body); } catch (e) { if (form) { err = e.message; render(); return; } }
+  err = '';
+  state = await api('/api/clinic/role', { role }); syncPath(); ob = null; obDraftClear();
+  if (about && !qsPrompt().trim()) { try { sessionStorage.setItem('launch_prompt', about); } catch (e) {} }
+  advanced = true; writeAdvanced(true); botMode = false; screen = 'dash'; setView('advanced'); tourAt = -1; chiefTipNow = false;
+  flash((state.roleTitle || 'Your') + ' team is ready.');
+  if (!(await consumeLaunchPrompt())) render();
+}
 function website() {
   return `<div class="wb-head"><h1>Website</h1><p class="sub">Describe your business and get a real website with a lead form and your AI chat assistant. Publish free, or on your own domain.</p></div><div id="wbslot" class="wb-slot" aria-label="Website builder"></div>`;
 }
@@ -1882,9 +1997,9 @@ function placeWb() {
   const slot = document.getElementById('wbslot');
   if (!slot || screen !== 'website' || botMode) { if (wbFrame) wbFrame.style.display = 'none'; return; }
   try { localStorage.setItem('aaas_clinic_token', token); } catch (e) {}
-  if (!wbFrame || wbIdea) {
-    const src = '/website?embed=1' + (wbIdea ? '&idea=' + encodeURIComponent(wbIdea) : '');
-    wbIdea = '';
+  if (!wbFrame || wbIdea || wbOpen) {
+    const src = '/website?embed=1' + (wbIdea ? '&idea=' + encodeURIComponent(wbIdea) : '') + (wbOpen ? '#/site/' + wbOpen : '');
+    wbIdea = ''; wbOpen = '';
     if (!wbFrame) { wbFrame = document.createElement('iframe'); wbFrame.className = 'wb-frame'; wbFrame.title = 'Website builder'; wbFrame.setAttribute('allow', 'clipboard-write'); document.body.appendChild(wbFrame); }
     wbFrame.src = src;
   }
@@ -2359,10 +2474,22 @@ function syncBot() {
   if (!token || !state) { dropBot(); return; }
   if (on) botEl().hidden = false; else { const f = document.getElementById('botFrame'); if (f) f.hidden = true; }
 }
+let meOpen = false, meUser = null;
+// One switch in one place (top right): "Bot Mode" on the dashboard, "Dashboard" inside Bot Mode. The avatar beside it
+// holds name/email, Light/Dark mode, Settings and Sign out.
 function botSwitch() {
   if (!state || !state.role) return '';
-  return `<button class="bot-sw${botMode ? ' on' : ''}" type="button" data-act="bot-mode" aria-pressed="${botMode ? 'true' : 'false'}"><i></i>Bot Mode</button>`;
+  const who = meUser || {}, name = R.clean(who.name || '') || state.biz || 'You', email = who.email || state.account || '';
+  const ini = (name.match(/\p{L}/u) || ['A'])[0].toUpperCase(), dark = document.documentElement.dataset.theme === 'dark';
+  return `<div class="top-r"><button class="bot-sw${botMode ? ' on' : ''}" type="button" data-act="bot-mode" aria-pressed="${botMode ? 'true' : 'false'}" aria-label="${botMode ? 'Back to the Dashboard' : 'Open Bot Mode'}">${botMode ? '<span class="back" aria-hidden="true">←</span>Dashboard' : '<i></i>Bot Mode'}</button>
+    <button class="avatar-btn" type="button" data-act="me-menu" aria-haspopup="menu" aria-expanded="${meOpen ? 'true' : 'false'}" aria-label="Your profile and settings">${esc(ini)}</button>
+    ${meOpen ? `<div class="me-menu" role="menu"><div class="me-id"><b>${esc(name)}</b><span>${esc(email)}</span></div>
+      <button role="menuitem" type="button" data-act="theme-toggle">${dark ? 'Light mode' : 'Dark mode'}</button>
+      <button role="menuitem" type="button" data-act="me-settings">Settings</button>
+      <button role="menuitem" type="button" data-act="logout">Sign out</button></div>` : ''}</div>`;
 }
+document.addEventListener('click', (e) => { if (meOpen && !(e.target.closest && e.target.closest('.top-r'))) { meOpen = false; render(); } });
+document.addEventListener('keydown', (e) => { if (meOpen && e.key === 'Escape') { meOpen = false; render(); const b = document.querySelector('.avatar-btn'); if (b) b.focus(); } });
 function render() {
   let body = '';
   if (!token) body = loginView();
@@ -2370,11 +2497,11 @@ function render() {
   else if (!state) body = '<div class="auth"><div class="panel"><p class="sub">Loading…</p></div></div>';
   else if (state.role && botMode) body = `<div class="bot-on">${botSwitch()}</div>`;
   else if (state.role && !advanced) body = `<div class="bot-on">${botSwitch()}${chiefPage()}</div>`;
-  else if (!state.role) body = screen === 'setup' && wiz === 'call' ? setupView() : profileView();
+  else if (!state.role) body = screen === 'setup' && wiz === 'call' ? setupView() : (new URLSearchParams(location.search).get('full') === '1' ? profileView() : quickStartView());
   else {
     screen = route(screen);
-    const page = { dash, website, front, crm, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;
-    body = `<div class="app">${side()}<main class="main" data-screen="${esc(screen)}">${page()}</main></div>${botSwitch()}${drawerHtml()}${modalHtml()}${tourHtml()}${tourAt < 0 && screen !== 'website' ? chiefTip() : ''}<button class="chat-fab bot${miniOpen ? ' open' : ''}${chiefTipShown() ? ' pulse' : ''}" type="button" data-act="chief-mini" aria-expanded="${miniOpen ? 'true' : 'false'}" aria-controls="chiefMini">${ROBOT}<span>Chief</span></button>`;
+    const page = { dash: () => buildCard() + dash(), website, front, crm, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;
+    body = `<div class="app">${side()}<main class="main" data-screen="${esc(screen)}">${page()}</main></div>${botSwitch()}${drawerHtml()}${modalHtml()}${tourHtml()}${tourAt < 0 && screen !== 'website' && !(wbBuild && !wbBuild.hidden) ? chiefTip() : ''}<button class="chat-fab bot${miniOpen ? ' open' : ''}${chiefTipShown() ? ' pulse' : ''}" type="button" data-act="chief-mini" aria-expanded="${miniOpen ? 'true' : 'false'}" aria-controls="chiefMini">${ROBOT}<span>Chief</span></button>`;
   }
   if (toast) body += `<div class="toast" role="status">${esc(toast)}</div>`;
   const navTop = (root.querySelector('.side') || {}).scrollTop || 0;
@@ -2400,8 +2527,8 @@ async function consumeLaunchPrompt() {
   if (!p || !state || !state.role || botMode) return false;
   try { sessionStorage.removeItem('launch_prompt'); } catch (e) {}
   takePendingPrompt();
-  tourAt = -1; chiefTipNow = false; // the website is being built: no tour on top of it (it can be started from Guide)
-  advanced = true; wbIdea = p; screen = 'website'; setView('website'); render();
+  tourAt = -1; chiefTipNow = false; // the Dashboard shows the build progress and meet-your-team cards instead of the tour
+  advanced = true; botMode = false; screen = 'dash'; setView('advanced'); startSiteBuild(p);
   const message = 'Here is my business idea from the home page. My website draft is being built from it. Tell me the first steps to get more leads, appointments or bookings: ' + p;
   chatLog.push({ r: 'u', t: message });
   api('/api/clinic/chat', { message, history: [] }).then((d) => { chatLog.push({ r: 'a', t: d.answer }); if (screen === 'chat') render(); }).catch(() => {});
@@ -2420,6 +2547,8 @@ async function reload() {
   }
   staffMe = null;
   syncPath();
+  if (!meUser) api('/api/auth/me').then((m) => { meUser = (m && (m.user || m)) || null; if (meOpen) render(); }).catch(() => {});
+  if (wbBuild && wbBuild.status === 'building' && !wbBuild.resuming) setTimeout(resumeBuild, 0);
   if (!state.role && skipProfile) { state = await api('/api/clinic/role', { role: 'dental' }); syncPath(); } // the sample business opens as a dental clinic; it can switch in the sidebar
   if (!state.role) screen = 'profile';
   render();
@@ -2440,12 +2569,18 @@ async function act(name, el) {
       render(); return;
     }
     if (name === 'bot-mode' || name === 'advanced') {
-      botMode = !botMode;
+      meOpen = false; botMode = !botMode;
       writeBot(botMode);
       if (botMode) { if (SCREENS.includes(screen)) botReturn = screen; setView('bot'); }
       else { advanced = true; writeAdvanced(true); screen = SCREENS.includes(botReturn) ? botReturn : 'dash'; setView(screen === 'dash' ? 'advanced' : screen); }
       render(); return;
     }
+    if (name === 'me-menu') { meOpen = !meOpen; render(); if (meOpen) { const f = document.querySelector('.me-menu button'); if (f) f.focus(); } return; }
+    if (name === 'me-settings') { meOpen = false; if (botMode) { botMode = false; writeBot(false); } advanced = true; writeAdvanced(true); go('settings'); return; }
+    if (name === 'wb-view') { wbOpen = (wbBuild && wbBuild.id) || ''; if (wbBuild) { wbBuild.seen = true; saveBuild(); } go('website'); return; }
+    if (name === 'wb-hide') { if (wbBuild) { wbBuild.hidden = true; saveBuild(); } render(); return; }
+    if (name === 'wb-retry') { const p = (wbBuild && wbBuild.prompt) || ''; if (p) startSiteBuild(p); return; }
+    if (name === 'quickstart' || name === 'qs-skip') { await quickStart(name === 'quickstart' ? el : null); return; }
     if (name === 'chief-mini') { if (chiefTipShown()) chiefTipDone(); miniOpen = !miniOpen; render(); return; }
     if (name === 'chief-tip-close') { chiefTipDone(); render(); return; }
     if (name === 'chief-tip-open') { chiefTipDone(); miniOpen = true; render(); return; }
@@ -2688,8 +2823,8 @@ async function act(name, el) {
       web = null; render(); return;
     }
     if (name === 'chat-toggle') { chatOpen = !chatOpen; render(); return; }
-    if (name === 'theme-toggle') { const h = document.documentElement, dark = h.dataset.theme !== 'dark'; if (dark) h.dataset.theme = 'dark'; else delete h.dataset.theme; try { localStorage.setItem('as_theme', dark ? 'dark' : 'light'); } catch (e) {} render(); return; }
-    if (name === 'logout') { staffMe = null; ob = null; obDraftClear(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/clinic'); } catch (e) {} history.replaceState(null, '', (state && state.rolePath) || '/clinic'); document.title = 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
+    if (name === 'theme-toggle') { meOpen = false; const h = document.documentElement, dark = h.dataset.theme !== 'dark'; if (dark) h.dataset.theme = 'dark'; else delete h.dataset.theme; try { localStorage.setItem('as_theme', dark ? 'dark' : 'light'); } catch (e) {} const bf = document.getElementById('botFrame'); try { if (bf && bf.contentWindow) bf.contentWindow.postMessage({ type: 'as-theme', dark }, location.origin); } catch (e) {} render(); return; }
+    if (name === 'logout') { meOpen = false; meUser = null; wbBuild = null; try { sessionStorage.removeItem('aaas_wb_build'); } catch (e) {} staffMe = null; ob = null; obDraftClear(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/clinic'); } catch (e) {} history.replaceState(null, '', (state && state.rolePath) || '/clinic'); document.title = 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
     if (name === 'auth') {
       const f = Object.fromEntries(new FormData(el).entries());
       if (mode === 'create') {
@@ -2698,8 +2833,8 @@ async function act(name, el) {
         if (!R.email(f.email).ok) throw new Error(R.MSG.email);
         if (String(f.password || '').length < 8) throw new Error('Use a password of at least 8 characters.');
         const d = await api('/api/auth/signup', { email: f.email, password: f.password, name: nm });
-        // the server opens a session on sign-up; close it so nobody is signed in until they sign in themselves
-        if (d && d.token) { try { await fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + d.token }, body: '{}' }); } catch (e) {} }
+        // Fewer screens: sign-up opens the session straight away (the server already issued it).
+        if (d && d.token) { token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; skipProfile = false; ob = null; await reload(); if (state && state.role) { screen = 'dash'; applyBot(); render(); } return; }
         mode = 'signin'; err = ''; authEmail = String(f.email || '').trim(); notice = 'Account created. Sign in with your email and password to continue.';
         render(); const pw = document.getElementById('auth-password'); if (pw) pw.focus(); return;
       }
