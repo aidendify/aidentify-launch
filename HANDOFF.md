@@ -1,5 +1,23 @@
 # AaaS handoff
 
+## v2.19.0: team-first sign-up, cheaper AI, web search on Vercel (1 Dec 2026, IST), branch `v219`, PREVIEW only
+
+Preview: https://aidentify-launch-wb-preview.vercel.app (not production; production still runs v2.18.0 until Phani
+approves the screenshots in `/workspace/aidentify-launch-shots/v219/`).
+
+- **Credits:** the 22-credit first session came from Bot Mode's first open (5 knowledge-base prompts on Claude Sonnet,
+  ~4 credits each), not from the builder. Fixed in `lib/router.js` (app prompts never "hard"; system prompt not counted
+  as conversation length) and `lib/backend.js` (KB on `KB_MODEL`, default Gemini 2.5 Flash-Lite). Builder:
+  `lib/sites/ai.js` prefers `SITE_MODEL` (default `google/gemini-2.5-flash-lite`), through the new `meta.prefer` in
+  `planFor`. Customer history in `/api/credits` now shows which agent spent.
+- **Web search:** `lib/web.js` DuckDuckGo → OpenRouter `perplexity/sonar` (`WEB_SEARCH_MODEL`, `WEB_SEARCH_FALLBACK`).
+  Browser: on Vercel `/api/computer/*` answers `available:false` and Bot Mode shows that message. AWS notes in
+  `DEPLOY-AWS.md`.
+- **Onboarding:** `clinic.html` `quickStartView()`/`quickStart()` replace the 6-step wizard (still at `?full=1`).
+  Industry is guessed from the idea (`inferRole`), the name too (`guessName`). Sign-up keeps the session.
+- **Dashboard:** `startSiteBuild()` builds the site with `POST /api/sites` in the background; `buildCard()` shows
+  progress and the team cards. Header: `botSwitch()` now draws the switch and the profile menu (`.top-r`).
+
 ## v2.18.0: builder in the dashboard, UPI payments, legal pages, self-hosting, LIVE (1 Dec 2026, IST), on `main`
 
 Live at **https://aidentify.vercel.app** (project `aidentify-launch`, deployment `aidentify-launch-e1l3v5wwm-aidentify.vercel.app`).

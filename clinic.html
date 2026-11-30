@@ -688,7 +688,7 @@ function peekPendingPrompt() {
 function takePendingPrompt() { const t = peekPendingPrompt(); try { localStorage.removeItem(PENDING_PROMPT); } catch (e) {} return t; }
 function ideaSavedNote() {
   const t = peekPendingPrompt();
-  return t ? `<div class="idea-saved" role="note"><div><b>Your idea is saved</b><q>${esc(t)}</q><span class="small">${mode === 'create' ? 'Create your account and we build your website from it.' : 'Sign in and we build your website from it.'}</span></div></div>` : '';
+  return t ? `<div class="idea-saved" role="note"><div><b>Your idea is saved</b><q>${esc(t)}</q><span class="small">${mode === 'create' ? 'Create your account and we set up your AI team and website from it.' : 'Sign in and we build your website from it.'}</span></div></div>` : '';
 }
 function loginView() {
   const hero = meta.hero || "A small team's work, without hiring one";

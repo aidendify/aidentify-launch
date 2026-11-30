@@ -5,6 +5,35 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.19.0] - 2026-12-01 — Team-first sign-up, cheaper AI, web search that works on Vercel
+
+### Changed
+- **The home page asks for the business, not just a website:** "Describe your business. Get your AI team." The
+  placeholder and example chips ask what they want help with (front desk, CRM follow-ups, social media, website).
+- **Onboarding is one optional screen.** Sign-up (email, or Google when it is turned on) logs you straight in. Then one
+  screen: the business name (read from your idea) and the type of business (guessed from your idea, changeable). Skip
+  is fine; everything else has defaults you can change in Settings.
+- **After sign-up you land on the Dashboard, not the Website tab.** The website builds in the background with a
+  progress bar ("Your website is building…") and cards for Front Desk, CRM, Social Media, Chief and Bot Mode. When it is
+  done the card says "Your website is ready" with a **View website** button.
+- **Header:** the Industry dropdown and the loose "Dark mode" and "Sign out" rows are gone. A round profile button
+  beside the switch opens your name and email, Light/Dark mode, Settings and Sign out. The industry is shown in
+  Settings › Business profile.
+- **One switch, one place:** "Bot Mode" on the Dashboard; inside Bot Mode it says "← Dashboard" and takes you back.
+
+### Fixed
+- **AI credits drained fast (about 22 of the 50 free credits in the first session).** The builder was not the cause
+  (a site cost ~0.5 credits). Opening Bot Mode for the first time wrote a knowledge base for each of the 5 agents, and
+  those prompts were sent to the expensive model (Claude Sonnet, ~4 credits each) because they contain words like
+  "step-by-step". App-made prompts now never use the expensive model, the knowledge bases use Gemini 2.5 Flash-Lite,
+  and a long Chief system prompt no longer counts as a "long conversation". A first session now costs ~1.5 credits.
+- **Website builder uses Gemini 2.5 Flash-Lite** (about half of Claude Haiku 5.5): a full site ~0.25 credits, a
+  section edit ~0.03. Claude Haiku stays the fallback. `SITE_MODEL` overrides it.
+- **Chief's web search returned a 403 on Vercel.** DuckDuckGo blocks cloud servers. Search now falls back to
+  Perplexity Sonar through OpenRouter (billed like any AI call, ~1.5 credits a search).
+- **Chief's browser on Vercel** now says plainly that the live browser runs on our own server, instead of a closed
+  browser with an "Open browser" button that fails.
+
 ## [2.18.0] - 2026-12-01 — Website builder in the dashboard, UPI payments, legal pages, self-hosting
 
 ### Added

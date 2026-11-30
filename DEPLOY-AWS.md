@@ -28,6 +28,18 @@ The longer AWS plan (ALB, ECS, RDS) is in `docs/DEPLOY-AWS.md`.
 - Free sites need nothing: they live at `https://app.<yourbrand>/s/<slug>`.
   - Optional later: free subdomains. Set `SITES_DOMAIN=<yourbrand-sites>` with a wildcard `*` A record. Wildcard HTTPS then needs a DNS-challenge Caddy build.
 
+## Chief's browser and web search
+
+- **Web search** works everywhere. It tries DuckDuckGo first (free). DuckDuckGo blocks most cloud servers (Vercel and
+  AWS get a 403 or a challenge page), so it then uses Perplexity Sonar through OpenRouter (`OPENROUTER_API_KEY`,
+  about US$0.005 a search, ~1.5 credits for the customer). Optional: `TAVILY_API_KEY` (free tier, 1,000 searches a
+  month) is tried first when set. `WEB_SEARCH_MODEL` changes the model; `WEB_SEARCH_FALLBACK=off` turns the paid
+  fallback off.
+- **The live browser ("Chief's computer")** needs a real Chromium, so it can't run on Vercel. On our own server it
+  works: the Docker image needs Chromium (`npx playwright install --with-deps chromium` in the Dockerfile, or set
+  `BROWSER_EXECUTABLE=/usr/bin/chromium`), at least 2 GB RAM, and optionally `BROWSER_PROFILE_DIR=/data/browser` on a
+  volume so sign-ins are kept. `BROWSER=off` hides it.
+
 ## Env list
 | Name | What it is |
 |---|---|
