@@ -1983,6 +1983,7 @@ async function quickStart(form) {
   const role = f.role || inferRole(prompt);
   let biz = R.clean(f.biz || '') || guessName(prompt);
   if (!biz || !R.bizName(biz).ok) { if (form && R.clean(f.biz || '')) { err = R.MSG.biz; render(); return; } biz = 'My Business'; }
+  const go = root.querySelector('.qs-card .ob-go'); if (go) { go.disabled = true; go.textContent = 'Setting up your team…'; }
   const body = { biz, role }; if (role === 'other') body.businessType = inferType(prompt);
   try { await api('/api/clinic/profile', body); } catch (e) { if (form) { err = e.message; render(); return; } }
   err = '';
