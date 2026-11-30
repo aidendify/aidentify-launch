@@ -163,6 +163,7 @@ a.cred-pack { text-decoration:none; color:inherit; }
 .bot-sw i { width:18px; height:18px; border-radius:50%; background:#c5ced8; display:inline-block; }
 .bot-sw.on { background:var(--ink); color:#fff; border-color:var(--ink); }
 .bot-sw.on i { background:var(--card); }
+@media (max-width:800px) { .landing.focus > .hero { display:none; } }
 /* v2.19: one header spot, top right: the Bot Mode / Dashboard switch and the profile menu */
 .top-r { position:fixed; top:10px; right:12px; z-index:60; display:flex; align-items:center; gap:8px; }
 .top-r .bot-sw { position:static; }
@@ -691,8 +692,9 @@ function ideaSavedNote() {
 }
 function loginView() {
   const hero = meta.hero || "A small team's work, without hiring one";
-  const cur = entryPack();
-  return `<div class="landing"><section class="hero">
+  const idea = !!peekPendingPrompt() || (() => { try { return !!sessionStorage.getItem('launch_prompt'); } catch (e) { return false; } })();
+  const cur = idea ? null : entryPack(); // with a home-page idea the industry is read from the idea, not from the /Aesthetic path
+  return `<div class="landing${idea || mode === 'create' ? ' focus' : ''}"><section class="hero">
     <a class="back-home" href="/">← Back to home</a>
     <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${cur ? esc(cur.title) : 'For the owner'}</span></div></div>
     <h1>${esc(hero)}</h1>
@@ -718,7 +720,7 @@ function loginView() {
     ${cur ? `<span class="badge dom-badge">${esc(cur.title)}</span>` : ''}
     ${ideaSavedNote()}
     <h1>${mode==='create'?'Create your account':'Sign in'}</h1>
-    <p class="sub">${cur ? `Email and password. Then your business. The team is set up for ${esc(cur.title.toLowerCase())}.` : 'Email and password. Then your business, then an industry. The team is created for you.'}</p>
+    <p class="sub">${mode === 'create' ? 'Google or email. Then one optional question, and you are in.' : cur ? `Email and password. The team is set up for ${esc(cur.title.toLowerCase())}.` : 'Email and password, or Google.'}</p>
     <div class="tabs"><button type="button" class="${mode==='signin'?'on':''}" data-act="mode" data-mode="signin">Sign in</button><button type="button" class="${mode==='create'?'on':''}" data-act="mode" data-mode="create">Create account</button></div>
     ${mode==='create'?'<label>Your name<input name="name" autocomplete="name" required></label>':''}
     <label>Email<input name="email" type="email" autocomplete="username" required value="${esc(authEmail)}"></label>
