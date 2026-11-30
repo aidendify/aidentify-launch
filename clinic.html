@@ -129,6 +129,9 @@ select[aria-busy="true"] { cursor:progress; }
 .rules { margin-top:16px; }
 .auth { min-height:100vh; display:grid; place-items:center; padding:24px; }
 .domains { margin:18px 0; display:grid; gap:8px; }
+.wb-slot { height:calc(100vh - 170px); height:calc(100dvh - 170px); min-height:560px; border:1px solid var(--line); border-radius:14px; background:var(--ai-bg, #fff); }
+.wb-frame { position:absolute; z-index:4; border:0; border-radius:14px; background:transparent; }
+.wb-head .sub { margin-bottom:12px; }
 .domains > b { font-size:14px; }
 .dom-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; }
 .dom { display:flex; flex-direction:column; gap:2px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); text-decoration:none; }
@@ -1842,26 +1845,26 @@ async function loadWeb() {
   webBusy = false;
   if (screen === 'website' || (screen === 'settings' && tabs.settings === 'domains')) render();
 }
+// Website: the real builder (/website, website.js) lives in this tab. It sits in one iframe that is kept across
+// re-renders (moving an iframe reloads it), placed over the #wbslot box after every render.
+let wbFrame = null, wbIdea = '';
 function website() {
-  if (!web) { loadWeb(); return '<h1>Website</h1><p class="small">Loading your website…</p>'; }
-  if (web.error) return `<h1>Website</h1><p class="err">${esc(web.error)}</p><button class="btn-ghost" type="button" data-act="web-reload">Try again</button>`;
-  const site = web.site;
-  if (!site) return `<h1>Website</h1><p class="sub">Describe the business. The Website agent drafts a page you can change in chat. Publishing waits for your approval.</p>
-    <form class="card stack" data-act="web-generate" style="padding:16px"><label>Describe your business or idea<textarea name="prompt" rows="4" required placeholder="A neighbourhood cafe in Pune called Bright Bean that serves filter coffee and cardamom buns"></textarea></label>
-    <div class="row-actions"><button class="btn" type="submit">Build my website</button></div></form>`;
-  const msgs = (site.messages || []).map((m) => `<p class="small"><b>${m.role === 'user' ? 'You' : 'Website'}</b> ${esc(m.text)}</p>`).join('');
-  const versions = (site.versions || []).slice().reverse().map((v) => `<option value="${esc(v.id)}">${esc(v.note || 'Saved')}</option>`).join('');
-  return `<h1>Website</h1><p class="sub">${esc(site.content.businessName)} · ${esc(site.status)}${site.host ? ' · ' + esc(site.host) : ''}. The Website agent is on your team.</p>
-    <div class="split">
-      <section>
-        <div class="card" style="padding:14px;max-height:280px;overflow:auto">${msgs || '<p class="small">Tell the Website agent what to change.</p>'}</div>
-        <form class="stack" data-act="web-edit" style="margin-top:10px"><label>Change<textarea name="text" rows="3" placeholder="Change the headline, add a gallery..."></textarea></label>
-          <div class="row-actions"><button class="btn" type="submit">Update</button><button class="btn-ghost" type="button" data-act="web-publish">${site.pendingPublish ? 'Approve publish' : 'Publish'}</button>${site.status === 'live' && site.slug ? `<a class="btn-ghost" href="/s/${esc(site.slug)}" target="_blank" rel="noopener">Open live</a>` : ''}</div></form>
-        <label class="small">Version history<select data-change="web-restore"><option value="">Version history</option>${versions}</select></label>
-      </section>
-      <section><iframe id="webframe" title="Website preview" style="width:100%;min-height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe></section>
-    </div>`;
+  return `<div class="wb-head"><h1>Website</h1><p class="sub">Describe your business and get a real website with a lead form (into your CRM) and your AI chat assistant. Publish it free at your own link, or on your domain.</p></div><div id="wbslot" class="wb-slot" aria-label="Website builder"></div>`;
 }
+function placeWb() {
+  const slot = document.getElementById('wbslot');
+  if (!slot || screen !== 'website' || botMode) { if (wbFrame) wbFrame.style.display = 'none'; return; }
+  try { localStorage.setItem('aaas_clinic_token', token); } catch (e) {}
+  if (!wbFrame || wbIdea) {
+    const src = '/website?embed=1' + (wbIdea ? '&idea=' + encodeURIComponent(wbIdea) : '');
+    wbIdea = '';
+    if (!wbFrame) { wbFrame = document.createElement('iframe'); wbFrame.className = 'wb-frame'; wbFrame.title = 'Website builder'; wbFrame.setAttribute('allow', 'clipboard-write'); document.body.appendChild(wbFrame); }
+    wbFrame.src = src;
+  }
+  const r = slot.getBoundingClientRect();
+  Object.assign(wbFrame.style, { display: 'block', top: (r.top + window.scrollY) + 'px', left: (r.left + window.scrollX) + 'px', width: r.width + 'px', height: r.height + 'px' });
+}
+window.addEventListener('resize', () => placeWb());
 function crmFrame(hash) {
   try { localStorage.setItem('aidentify_crm_token', token); } catch (e) {}
   return `<iframe class="crm-embed" title="CRM" src="/crm?embed=1#${hash}" style="width:100%;min-height:72vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>`;
@@ -2076,14 +2079,8 @@ async function loadUsage() {
 }
 let dnsText = '', domApproval = '';
 function setDomains() {
-  if (!web) { loadWeb(); return '<p class="small">Loading domains…</p>'; }
-  const d = web.site && web.site.domain;
-  const capLine = web.usage ? `${web.usage.calls} of ${web.usage.cap} website drafts this month.` : '';
-  return `<h2>Domains</h2><p class="sub">Connect a domain you already own. We show the DNS records. Connecting it waits for your approval. ${esc(capLine)}</p>
-    ${d ? `<p class="small">${esc(d.name)} · ${esc(d.status)}</p>` : '<p class="small">No custom domain yet. The published site still has its own link.</p>'}
-    <form class="stack" data-act="dom-preview"><label>Domain<input name="domain" placeholder="yourbusiness.com" value="${esc((d && d.name) || '')}"></label>
-      <div class="row-actions"><button class="btn" type="submit">Show DNS records</button><button class="btn" type="button" data-act="dom-connect">${domApproval ? 'Approve domain' : 'Connect domain'}</button><button class="btn-ghost" type="button" data-act="dom-verify">Check DNS</button></div></form>
-    <pre class="small" style="white-space:pre-wrap">${esc(dnsText)}</pre>`;
+  return `<h2>Domains</h2><p class="sub">Each website connects its own domain. Open <b>Website › Domain</b>: we show the DNS records to add at your domain provider (GoDaddy, Hostinger, BigRock…) and switch the domain on once they point to us. Until then every published site is live for free at its own /s/ link.</p>
+    <div class="row-actions"><button class="btn" type="button" data-act="go" data-screen="website">Open Website</button></div>`;
 }
 function setUsage() {
   if (!usageLive) { loadUsage(); return '<p class="small">Loading usage…</p>'; }
@@ -2355,8 +2352,7 @@ function render() {
   syncMini(); syncBot();
   if (tourAt >= 0) { const b = root.querySelector(`.nav [data-tour="${TOUR[tourAt][0]}"]`); if (b) b.classList.add('tour-on'); }
   const mf = root.querySelector('.modal input:not([type=hidden]), .modal select'); if (mf && !root.contains(document.activeElement)) mf.focus();
-  const frame = document.getElementById('webframe');
-  if (frame && token) fetch('/api/launch/preview', { headers: { authorization: 'Bearer ' + token } }).then((r) => r.ok ? r.text() : '').then((t) => { if (t && frame.isConnected) frame.srcdoc = t; }).catch(() => {});
+  placeWb();
   const input = document.getElementById('chatIn');
   if (input && chatOpen) input.focus();
 }
@@ -2368,8 +2364,7 @@ async function consumeLaunchPrompt() {
   if (!p || !state || !state.role || botMode) return;
   try { sessionStorage.removeItem('launch_prompt'); } catch (e) {}
   takePendingPrompt();
-  advanced = true; screen = 'website'; setView('website'); render();
-  try { await api('/api/launch/generate', { prompt: p }); web = null; flash('Your website draft is ready. Change anything below.'); } catch (e) { toast = e.message; }
+  advanced = true; wbIdea = p; screen = 'website'; setView('website'); render();
   const message = 'Here is my business idea from the home page. My website draft is being built from it. Tell me the first steps to get more leads, appointments or bookings: ' + p;
   chatLog.push({ r: 'u', t: message });
   api('/api/clinic/chat', { message, history: [] }).then((d) => { chatLog.push({ r: 'a', t: d.answer }); if (screen === 'chat') render(); }).catch(() => {});

@@ -343,7 +343,17 @@ async function route() {
   if (m) return openSite(m[1]);
   site = null;
   try { meta = await api('/api/sites'); } catch { /* keep old list */ }
+  // The idea typed on the home page: the dashboard opens /website?embed=1&idea=… once, and we build from it.
+  const q = new URLSearchParams(location.search), idea = (q.get('idea') || '').trim();
+  if (idea) {
+    q.delete('idea'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    if (idea.length >= 8) return generate({ prompt: idea.slice(0, 2000) });
+  }
   home();
 }
+// One global theme: follow the dashboard's Dark mode switch (as_theme), live.
+function applyTheme() { try { const t = localStorage.getItem('as_theme'); document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'; } catch (e) { /* private mode */ } }
+applyTheme();
+window.addEventListener('storage', (e) => { if (e.key === 'as_theme') applyTheme(); });
 window.addEventListener('hashchange', route);
 route();
