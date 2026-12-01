@@ -45,3 +45,13 @@ test('public copy says AIdentify, not AaaS, and uses no em-dashes in the app pag
   }
   for (const f of ['clinic.html', 'index.html', 'settings.html']) assert.doesNotMatch(read(f), /—/, f);
 });
+
+test('the business name is read from ideas like "Glow Unisex Salon in Koramangala"', () => {
+  const line = read('clinic.html').split('\n').find((l) => l.includes('if (!m) m = t.match('));
+  const re = Function('return ' + line.slice(line.indexOf('t.match(') + 8, line.lastIndexOf(');')))();
+  const name = (t) => (t.match(re) || [])[1];
+  assert.equal(name('Glow Unisex Salon in Koramangala, Bengaluru.'), 'Glow Unisex Salon');
+  assert.equal(name('Smile Bright Dental, a dental clinic'), 'Smile Bright Dental');
+  assert.equal(name('Keystone Realty is a broker'), 'Keystone Realty');
+  assert.equal(name('A salon in Pune'), undefined);
+});

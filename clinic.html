@@ -1964,7 +1964,7 @@ function inferType(p) { const m = String(p || '').match(/\b(clinic|hospital|rest
 function guessName(p) {
   const t = String(p || '');
   let m = t.match(/\b(?:called|named)\s+["“]?([\p{L}][\p{L}&.'’ -]{1,58}?)["”]?(?=\s*(?:[,.;:!(]|\s(?:in|at|from|offering|with|and|for|located|near|on)\b|$))/iu);
-  if (!m) m = t.match(/^\s*([\p{Lu}][\p{L}&'’]+(?:\s+[\p{Lu}&][\p{L}&'’]*){0,4})\s*(?:[,:\u2013\u2014-]|\sis\s)/u);
+  if (!m) m = t.match(/^\s*([\p{Lu}][\p{L}&'’]+(?:\s+[\p{Lu}&][\p{L}&'’]*){0,4})\s*(?:[,:\u2013\u2014-]|\sis\s|is\s|(?:in|at|from|near)\s)/u);
   const v = m ? R.clean(m[1]) : '';
   return v && R.bizName(v).ok ? v : '';
 }
