@@ -10,7 +10,7 @@ const STATUS = { created: 'Not paid yet', pending: 'Checking', approved: 'Approv
 async function api(path, body) {
   const r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token() }, body: body === undefined ? undefined : JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { location.href = '/Aesthetic'; throw new Error('Please sign in.'); }
+  if (r.status === 401) { location.href = '/start'; throw new Error('Please sign in.'); }
   if (!r.ok) throw Object.assign(new Error(d.message || 'Something went wrong.'), { code: d.error, status: r.status });
   return d;
 }
@@ -53,7 +53,7 @@ function payView(p, upi) {
       ${done ? '' : `<form id="utrF" novalidate><label for="utr" style="font-weight:600;font-size:14px">UPI transaction ID (UTR)</label><input id="utr" class="co-in" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="e.g. 412345678901" required><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="co-btn pri" type="submit">I have paid</button><a class="co-btn" href="/checkout">Choose something else</a></div><div id="utrMsg"></div></form>`}
       <p class="muted small">Nothing is added until our team confirms the payment in our bank account. Paid by mistake or twice? Email <a href="mailto:contact.aidentify@gmail.com?subject=Payment%20${esc(p.ref)}">contact.aidentify@gmail.com</a> with the reference.</p>
     </div></div>
-  ${done ? '<p style="margin-top:16px"><a class="co-btn" href="/Aesthetic">Back to dashboard</a> <a class="co-btn" href="/checkout">Plan &amp; billing</a></p>' : ''}`;
+  ${done ? '<p style="margin-top:16px"><a class="co-btn" href="/start">Back to dashboard</a> <a class="co-btn" href="/checkout">Plan &amp; billing</a></p>' : ''}`;
   root.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { navigator.clipboard?.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); });
   const f = $('#utrF');
   if (f) f.onsubmit = async (e) => {
@@ -63,7 +63,7 @@ function payView(p, upi) {
   };
 }
 async function boot() {
-  if (!token()) { root.innerHTML = '<h1>Plan &amp; billing</h1><p class="sub">Sign in to upgrade or add credits.</p><a class="co-btn pri" href="/Aesthetic">Sign in</a>'; return; }
+  if (!token()) { root.innerHTML = '<h1>Plan &amp; billing</h1><p class="sub">Sign in to upgrade or add credits.</p><a class="co-btn pri" href="/start">Sign in</a>'; return; }
   try { info = await api('/api/pay'); } catch (e) { root.innerHTML = `<div class="co-msg err">${esc(e.message)}</div>`; return; }
   const kind = q.get('plan') ? 'plan' : q.get('pack') ? 'pack' : '', id = q.get('plan') || q.get('pack');
   const open = (info.payments || []).find((p) => p.id === q.get('id'));

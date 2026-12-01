@@ -1,6 +1,6 @@
 {
   "name": "aidentify",
-  "version": "2.19.0",
+  "version": "2.19.1",
   "private": true,
   "description": "AIdentify Launch: describe a business, publish a website, capture leads in the CRM, then upgrade into the AI team.",
   "type": "module",

@@ -4,26 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AIdentify: describe your business, get more bookings</title>
+<meta property="og:site_name" content="AIdentify">
+<meta property="og:title" content="AIdentify: Describe your business. Get your AI team.">
+<meta property="og:description" content="A front desk that answers enquiries, CRM follow-ups, social media posts and your website, set up from one sentence. You approve before anything goes out.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aidentify.vercel.app/">
+<meta property="og:image" content="https://aidentify.vercel.app/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AIdentify: Describe your business. Get your AI team.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AIdentify: Describe your business. Get your AI team.">
+<meta name="twitter:description" content="A front desk that answers enquiries, CRM follow-ups, social media posts and your website, set up from one sentence. You approve before anything goes out.">
+<meta name="twitter:image" content="https://aidentify.vercel.app/brand/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/brand/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <meta name="description" content="Type your business idea. AIdentify builds a website with an AI chat widget, keeps every lead in a CRM and drafts WhatsApp follow-ups you approve.">
 <meta name="theme-color" content="#f7f7fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b14" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="AIdentify: describe your business, get more bookings">
-<meta property="og:description" content="A website, an AI chat widget, a lead CRM and WhatsApp follow-ups, built from one sentence.">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
 <script>
-// Old sign-in links that used to land on "/" (sign-up, forgot / reset password, Google sign-in) open the sign-in page at /Aesthetic.
+// Old sign-in links that used to land on "/" (sign-up, forgot / reset password, Google sign-in) open the sign-in page at /start.
 (function () {
   var h = location.hash || '', q = location.search || '';
   if (/[?&]bot=1(&|$)/.test(q)) { location.replace('/app' + q + h); return; }
-  if (/^#(signup|forgot)$/.test(h) || /(^#|&)(as_reset|as_auth|as_autherr)=/.test(h)) location.replace('/Aesthetic' + h);
+  if (/^#(signup|forgot)$/.test(h) || /(^#|&)(as_reset|as_auth|as_autherr)=/.test(h)) location.replace('/start' + h);
 })();
 try { var t = localStorage.getItem('as_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/home.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AIdentify","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Describe your business and AIdentify builds a website with an AI chat widget, a lead CRM and WhatsApp follow-ups you approve.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
@@ -42,8 +56,8 @@ try { var t = localStorage.getItem('as_theme'); if (t === 'light' || t === 'dark
     </nav>
     <div class="acts">
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme"></button>
-      <a class="btn ghost hide-sm" href="/Aesthetic">Sign in</a>
-      <a class="btn primary" href="/Aesthetic#signup">Get started</a>
+      <a class="btn ghost hide-sm" href="/start">Sign in</a>
+      <a class="btn primary" href="/start#signup">Get started</a>
     </div>
   </div>
 </header>
@@ -55,7 +69,7 @@ try { var t = localStorage.getItem('as_theme'); if (t === 'light' || t === 'dark
       <h1>Describe your business.<br><span class="grad">Get your AI team.</span></h1>
       <p class="lede">Tell us what you do and where you need help. AIdentify sets up your AI team: a front desk that answers enquiries, CRM follow-ups, social media posts and your website. You approve before anything goes out.</p>
 
-      <form class="prompt" id="idea" action="/Aesthetic" method="get" novalidate>
+      <form class="prompt" id="idea" action="/start" method="get" novalidate>
         <label class="sr-only" for="ideaText">Describe your business and what you want help with</label>
         <textarea id="ideaText" name="prompt" rows="3" maxlength="2000" placeholder="Describe your business and what you want help with" autocomplete="off" required></textarea>
         <div class="prompt-foot">
@@ -170,7 +184,7 @@ try { var t = localStorage.getItem('as_theme'); if (t === 'light' || t === 'dark
     <div class="foot-brand"><a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="24" height="24"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a><span class="small">© 2026 AIdentify · Powered by Intelligence IT</span></div>
     <nav class="foot-links" aria-label="Footer">
       <a href="/pricing">Pricing</a>
-      <a href="/Aesthetic">Sign in</a>
+      <a href="/start">Sign in</a>
       <a href="https://wa.me/916302381884">WhatsApp us</a>
       <a href="/privacy">Privacy</a>
       <a href="/terms">Terms</a>

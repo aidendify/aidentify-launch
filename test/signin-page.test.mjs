@@ -44,7 +44,7 @@ test('Sign in from the landing page (/app links) lands on the AaaS sign-in page,
     assert.equal((await s.api('/api/setup')).d.needed, true);
     // home page Sign in → /clinic sign-in
     await page.goto(s.base + '/'); await page.locator('.topacts a', { hasText: 'Sign in' }).click();
-    await page.waitForSelector('form[data-act="auth"]'); assert.equal(new URL(page.url()).pathname, '/Aesthetic');
+    await page.waitForSelector('form[data-act="auth"]'); assert.equal(new URL(page.url()).pathname, '/start');
     assert.match(await page.locator('.landing').innerText(), /Skin, hair and aesthetic clinic/);
     const password = page.locator('form[data-act="auth"] input[name="password"]');
     await password.fill('typed-password');

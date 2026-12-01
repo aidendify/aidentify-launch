@@ -35,7 +35,7 @@ const EXAMPLES = {
   salon: 'A unisex salon called Glow Studio in Pune for haircuts, colour, facials and bridal makeup',
   coach: 'A career coach called Momentum Coaching helping mid-level managers in India get promoted, with a free discovery call',
   realestate: 'A real estate broker called Keystone Realty selling RERA-approved flats and villas in Gachibowli, Hyderabad',
-  agency: 'A digital marketing agency called Northstar Digital running Google and Meta ads, SEO and email campaigns for D2C brands',
+  agency: 'A digital marketing agency called Sample Agency running Google and Meta ads, SEO and email campaigns for D2C brands',
 };
 function home() {
   stopPoll();
@@ -324,7 +324,7 @@ function domainPanel(el) {
   ${live ? `<span class="small muted">Visitors to ${esc(d.name)} now see this website.</span>` : `<span class="small muted">Add ${d.records.length > 1 ? 'these records' : 'this record'} at your domain provider (DNS settings). It usually takes 5–30 minutes, sometimes up to 24 hours. We check automatically.</span>`}</div>
   ${live ? '' : `<div class="box" style="overflow:auto"><table class="recs"><thead><tr><th>Type</th><th>Name / Host</th><th>Value / Points to</th></tr></thead><tbody>${d.records.map((r) => `<tr><td>${esc(r.type)}</td><td>${esc(r.name)}<button class="copy" data-copy="${esc(r.name)}">Copy</button></td><td>${esc(r.value)}<button class="copy" data-copy="${esc(r.value)}">Copy</button></td></tr>`).join('')}</tbody></table><span class="small muted">${d.records.map((r) => esc(r.why)).filter((x, i, a) => a.indexOf(x) === i).join(' ')}</span></div>`}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="domCheck">${live ? 'Re-check' : 'Check now'}</button><a class="btn sm" href="https://${esc(d.name)}" target="_blank" rel="noopener">Open ${esc(d.name)}</a><button class="btn ghost sm danger" id="domRm">Remove</button></div>
-  <span class="small muted" id="domWhen">Last checked ${d.checkedAt ? ago(d.checkedAt) : '—'}${meta.hosting.customDomains ? '' : ' · custom domains open soon'}</span>
+  <span class="small muted" id="domWhen">Last checked ${d.checkedAt ? ago(d.checkedAt) : 'not yet'}${meta.hosting.customDomains ? '' : ' · custom domains open soon'}</span>
   ${site.status === 'live' ? '' : '<div class="box soft"><span class="small">Publish the website too, so the domain has something to show.</span></div>'}`;
   el.querySelectorAll('[data-copy]').forEach((c) => c.onclick = () => { navigator.clipboard.writeText(c.dataset.copy); toast('Copied'); });
   const check = async (quiet) => {

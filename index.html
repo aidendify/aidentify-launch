@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AIdentify</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/brand/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <script>if(/[?&]bot=1(&|$)/.test(location.search))document.documentElement.classList.add('bot-boot')</script>
 <style>
 input[type=password]::-ms-reveal, input[type=password]::-ms-clear { display:none; width:0; height:0; }
@@ -1072,10 +1078,10 @@ function cards(){
    <span class="tile ${c}">${ic(i,24)}</span><div class="ah"><h3>${esc(a.name)}</h3><span class="st ${a.id===runningId?'running':a.status}"><i></i>${a.id===runningId?'Running…':on?'Active':'Paused'}</span></div>
    <div class="wrap"><button class="ib" data-menu="${a.id}" aria-label="Options for ${esc(a.name)}">${ic('dots')}</button>
    ${menu===a.id?`<div class="pop sm" role="menu"><button data-act="aview" data-id="${a.id}">View description</button><button data-act="aedit" data-id="${a.id}">Edit agent</button><button data-act="adup" data-id="${a.id}">Duplicate</button><button data-act="toggle" data-id="${a.id}">${on?'Pause agent':'Resume agent'}</button><button class="dn" data-act="del" data-id="${a.id}">Delete agent</button></div>`:''}</div></header>
-   <p class="desc">${esc(a.d)}</p><footer><div><b>${a.n}</b><span>tasks today</span></div><div><b>${a.r==null?'—':a.r+'%'}</b><span>success rate</span></div></footer><div class="cacts"><button data-act="runFor" data-id="${a.id}" ${on?'':'disabled'}>Run</button><button data-act="aview" data-id="${a.id}">View</button><button data-act="adl" data-id="${a.id}">Share</button></div></article>`}).join('')}</div>`;
+   <p class="desc">${esc(a.d)}</p><footer><div><b>${a.n}</b><span>tasks today</span></div><div><b>${a.r==null?'-':a.r+'%'}</b><span>success rate</span></div></footer><div class="cacts"><button data-act="runFor" data-id="${a.id}" ${on?'':'disabled'}>Run</button><button data-act="aview" data-id="${a.id}">View</button><button data-act="adl" data-id="${a.id}">Share</button></div></article>`}).join('')}</div>`;
 }
 function statsHtml(){
-  const n=agents.reduce((s,a)=>s+a.n,0),rs=agents.filter(a=>a.r!=null),r=rs.length?Math.round(rs.reduce((s,a)=>s+a.r,0)/rs.length)+'%':'—';
+  const n=agents.reduce((s,a)=>s+a.n,0),rs=agents.filter(a=>a.r!=null),r=rs.length?Math.round(rs.reduce((s,a)=>s+a.r,0)/rs.length)+'%':'-';
   const L=[['users','var(--soft)','var(--ink)',agents.filter(a=>a.status==='active').length,'Active agents'],['check','var(--soft)','var(--ink)',n,'Tasks completed'],['target','var(--soft)','var(--ink)',r,'Success rate']];
   return L.map(x=>`<div class="stat"><span class="round" style="background:${x[1]};color:${x[2]}">${ic(x[0])}</span><b>${x[3]}</b><span class="lbl">${x[4]}</span></div>`).join('');
 }
@@ -1093,7 +1099,7 @@ function playIn(){const b=document.body;b.classList.remove('anim');void b.offset
 function countUp(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   document.querySelectorAll('.kpi b').forEach(b=>{
-    const txt=b.textContent,n=Number.parseFloat(txt.replace(/[^0-9.]/g,''));if(!(n>0)||/[+—]/.test(txt))return;
+    const txt=b.textContent,n=Number.parseFloat(txt.replace(/[^0-9.]/g,''));if(!(n>0)||/[+\u2014]/.test(txt))return;
     const cur=(txt.match(/^[^\d]*/)||[''])[0],loc=cur.includes('$')?'en-US':'en-IN',t0=performance.now();
     (function f(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);b.textContent=cur+Math.round(n*e).toLocaleString(loc);if(k<1)requestAnimationFrame(f);else b.textContent=txt})(t0);
   });
@@ -1457,7 +1463,7 @@ function renderUser(){
    <button data-act="profile">${ic('user',18)} Profile</button>${isStaff()?'':`<button data-act="aikey">${ic('gear',18)} AI key</button>`}<button data-act="goSettings">${ic('gear',18)} Settings</button><button class="dn" data-act="signout">${ic('logout',18)} Sign out</button>`;
 }
 function applyBrand(b){
-  const name=(b&&b.name)||'AaaS';
+  const name=(b&&b.name)||'AIdentify';
   document.querySelectorAll('.brand-name').forEach(el=>{
     if(name==='AIdentify') el.innerHTML='<span class="brand-ai">AI</span><span class="brand-rest">dentify</span>';
     else el.textContent=name;
@@ -1493,7 +1499,7 @@ function signOut(){
   const tok=SYNC.token;
   if(tok)fetch('/api/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
   LS.del('as_tok');SYNC.signout();ST.del('as_session');user=null;$('#userPop').classList.add('hide');tab='Dashboard';
-  $('#aPass').value='';if(embedMode){try{window.top.location.replace('/Aesthetic')}catch(x){}return}if(!botMode&&location.protocol!=='file:'){location.replace('/Aesthetic');return}renderStatic();showAuth();say('Signed out');
+  $('#aPass').value='';if(embedMode){try{window.top.location.replace('/start')}catch(x){}return}if(!botMode&&location.protocol!=='file:'){location.replace('/start');return}renderStatic();showAuth();say('Signed out');
 }
 function setMode(m){
   mode=m;const up=m==='up';
@@ -1637,9 +1643,9 @@ $('#authForm').onsubmit=async e=>{
   if(await SYNC.mode()==='server'){
     const hp=new URLSearchParams(location.hash.slice(1));
     // one dashboard: /app on its own opens the owner dashboard (admins get the Admin section there). Only Bot Mode (?bot=1) and the Admin tab (?embed=admin) use this page.
-    if(!botMode&&!embedMode){location.replace('/Aesthetic'+location.hash);return}
+    if(!botMode&&!embedMode){location.replace('/start'+location.hash);return}
     // one sign-in page for the whole app: "/" (sign in, create account, forgot/reset password). Bot Mode frames sign in by token.
-    if(!botMode&&!hp.get('as_auth')&&(/^#(signup|forgot)$/.test(location.hash)||hp.get('as_reset')||hp.get('as_autherr')||!LS.get('as_tok'))){location.replace('/Aesthetic'+location.hash);return}
+    if(!botMode&&!hp.get('as_auth')&&(/^#(signup|forgot)$/.test(location.hash)||hp.get('as_reset')||hp.get('as_autherr')||!LS.get('as_tok'))){location.replace('/start'+location.hash);return}
     if(/^#(signup|forgot)$/.test(location.hash)&&!LS.get('as_tok')){const m=location.hash==='#signup'?'up':'fp';history.replaceState(null,'',location.pathname+location.search);showAuth();setMode(m);return}
     if(hp.get('as_reset')){resetTok=hp.get('as_reset');history.replaceState(null,'',location.pathname+location.search);LS.del('as_tok');showAuth();setStep(5);return}
     if(hp.get('as_autherr')){history.replaceState(null,'',location.pathname+location.search);LS.del('as_tok');showAuth();err(hp.get('as_autherr'));return}
@@ -1653,7 +1659,7 @@ $('#authForm').onsubmit=async e=>{
       try{const me=await SYNC.api('/api/auth/me'); if(me&&me.user){enter(sessionUser(me.user));return}}catch(x){}
       if(users[em]){enter(sessionUser(Object.assign({email:em}, users[em])));return}
     }
-    LS.del('as_tok');if(!botMode){location.replace('/Aesthetic');return}showAuth();
+    LS.del('as_tok');if(!botMode){location.replace('/start');return}showAuth();
     return;
   }
   // Browser-only mode has no built-in staff accounts and no default passwords. Older ones keep their role name up to date.
@@ -1748,7 +1754,7 @@ function decide(id,act){
   loadReqs();const r=reqs.find(x=>x.id===id);if(!r||isTeam()||r.status!=='quoted')return;
   r.status=act==='accept'?'accepted':'declined';saveReqs();
   if(act==='accept')log('research','Custom request accepted',r.title+' · '+fmt(r.price,r.cur));
-  say(act==='accept'?'Quote accepted. The team will start. Payment is arranged outside AaaS.':'Quote declined');renderStatic();refresh();
+  say(act==='accept'?'Quote accepted. The team will start. Payment is arranged outside AIdentify.':'Quote declined');renderStatic();refresh();
 }
 addEventListener('storage',e=>{if(e.key==='as_requests'&&user){renderStatic();renderTab()}});
 
@@ -1764,8 +1770,8 @@ function crRows(){
    <td><b>${crN(u.balance)}</b>${u.empty?' <span class="pill failed">Empty</span>':u.low?' <span class="pill pending">Low</span>':''}${u.started?'':'<br><small class="mu">not started</small>'}</td>
    <td>${crN(u.usedMonth)}<br><small class="mu">${u.callsMonth} calls${u.capMonth!=null?' · cap '+crN(u.capMonth,0):''}</small></td>
    <td>${crInr(u.costMonthInr)}<br><small class="mu">${crUsd(u.costMonthUsd)}</small></td>
-   <td><small>${u.topModels.length?u.topModels.map(m=>esc(m.id.split('/').pop())+' ('+m.n+')').join('<br>'):'—'}</small></td>
-   <td>${u.lastActive?ago(u.lastActive):'—'}</td>
+   <td><small>${u.topModels.length?u.topModels.map(m=>esc(m.id.split('/').pop())+' ('+m.n+')').join('<br>'):'-'}</small></td>
+   <td>${u.lastActive?ago(u.lastActive):'-'}</td>
    <td><span class="pill ${u.paused?'failed':'active'}">${u.paused?'Paused':'On'}</span>${u.subKey?`<br><small class="mu" title="Own OpenRouter key">key ${esc(u.subKey.hint)} · $${crN(u.subKey.limitUsd)}</small>`:''}</td>
    <td class="cr-acts"><button class="btn gh sm" data-cr="grant" data-e="${esc(u.email)}">Grant / deduct</button><button class="btn gh sm" data-cr="cap" data-e="${esc(u.email)}" data-v="${u.capMonth==null?'':u.capMonth}">Monthly cap</button><button class="btn gh sm${u.paused?'':' dnb'}" data-cr="pause" data-e="${esc(u.email)}" data-v="${u.paused?'0':'1'}">${u.paused?'Resume AI':'Pause AI'}</button><button class="btn gh sm" data-cr="ledger" data-e="${esc(u.email)}">Ledger</button></td></tr>`).join('')}</tbody></table>`;
 }
@@ -1775,7 +1781,7 @@ function crHtml(){
   const d=crData,t=d.totals,k=d.key,c=d.config,pv=d.provisioning;
   const keyUsed=k&&k.limit!=null&&k.remaining!=null?k.limit-k.remaining:null,keyPct=k&&k.limit?Math.min(100,Math.round(keyUsed/k.limit*100)):null;
   const K=[['AI spend today',crInr(t.todayInr),crUsd(t.todayUsd)+' at cost'],['AI spend this month',crInr(t.monthInr),crUsd(t.monthUsd)+' at cost'],
-   ['OpenRouter key',k&&k.limit!=null?crUsd(keyUsed)+' / $'+crN(k.limit):k?'No limit set':'—',k&&k.limit!=null?keyPct+'% of the key limit used · $'+crN(k.remaining)+' left':d.keyError?'Key check failed ('+esc(d.keyError)+')':'Set OPENROUTER_API_KEY'],
+   ['OpenRouter key',k&&k.limit!=null?crUsd(keyUsed)+' / $'+crN(k.limit):k?'No limit set':'-',k&&k.limit!=null?keyPct+'% of the key limit used · $'+crN(k.remaining)+' left':d.keyError?'Key check failed ('+esc(d.keyError)+')':'Set OPENROUTER_API_KEY'],
    ['Credits used this month',crN(t.creditsMonth),crN(t.balances)+' credits still held by users'],['Low balance',t.low,'at or under '+crN(c.lowBalance,0)+' credits'],['AI paused',t.paused,'of '+t.users+' customers']];
   const mode={subkeys:['active','Per-user keys ON'],fallback:['pending','Fallback: one platform key'],off:['pending','One platform key']}[pv.mode]||['pending',pv.mode];
   const routeRow=x=>{const pr=id=>{const m=(d.picker||[]).find(p=>p.id===id);return m&&m.in!=null?`$${m.in} / $${m.out}`:''};return `<label class="cr-route"><span><b>${esc(d.tasks[x])}</b><small class="mu">${(c.routes[x]||[]).map(id=>esc(id.split('/').pop())+(pr(id)?' '+pr(id):'')).join(' → ')}</small></span><textarea name="r_${x}" rows="3" spellcheck="false">${esc((c.routes[x]||[]).join('\n'))}</textarea></label>`};
@@ -1872,7 +1878,7 @@ function ovHtml(){
 }
 function custTable(){
   const q=fl.c.toLowerCase(),L=allCust().filter(c=>(fl.cs==='all'||c.status===fl.cs)&&(!q||(c.name+c.email).toLowerCase().includes(q)));
-  return L.length?`<table class="tbl"><thead><tr><th>Customer</th><th>Plan</th><th>Agents</th><th>Tasks run</th><th>Joined</th><th>Last active</th><th>Status</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.name)}</b><br><small class="mu">${esc(c.email)}</small></td><td>${esc(c.plan)}</td><td>${c.agents==null?'—':c.agents}</td><td>${c.tasks==null?'—':c.tasks}</td><td>${dt(c.joined)}</td><td>${ago(c.last)}</td><td><span class="pill ${c.status}">${c.status==='active'?'Active':'Suspended'}</span></td><td><button class="btn gh sm" data-a="cview" data-id="${esc(c.id)}">View</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No customers found.</div>';
+  return L.length?`<table class="tbl"><thead><tr><th>Customer</th><th>Plan</th><th>Agents</th><th>Tasks run</th><th>Joined</th><th>Last active</th><th>Status</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.name)}</b><br><small class="mu">${esc(c.email)}</small></td><td>${esc(c.plan)}</td><td>${c.agents==null?'-':c.agents}</td><td>${c.tasks==null?'-':c.tasks}</td><td>${dt(c.joined)}</td><td>${ago(c.last)}</td><td><span class="pill ${c.status}">${c.status==='active'?'Active':'Suspended'}</span></td><td><button class="btn gh sm" data-a="cview" data-id="${esc(c.id)}">View</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No customers found.</div>';
 }
 function custHtml(){
   return `<div class="sec first"><h2>Customers</h2></div><div class="tools"><input id="admQ" type="search" placeholder="Search name or email" aria-label="Search customers" value="${esc(fl.c)}">${['all','active','suspended'].map(v=>`<button class="fpill ${fl.cs===v?'on':''}" data-a="cfilter" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div><div class="card tw" id="admTable">${custTable()}</div>`;
@@ -1880,7 +1886,7 @@ function custHtml(){
 function cview(id){
   const c=allCust().find(x=>x.id===id);if(!c)return;
   const rq=reqs.filter(r=>r.by===c.email),py=A.payments.filter(x=>x.cid===c.id);
-  panel(c.name,`<div class="kv"><span>Email</span><b>${esc(c.email)}</b><span>Plan</span><b>${esc(c.plan)}</b><span>Joined</span><b>${dt(c.joined)}</b><span>Last active</span><b>${ago(c.last)}</b><span>Agents</span><b>${c.agents==null?'—':c.agents}</b><span>Tasks run</span><b>${c.tasks==null?'—':c.tasks}</b><span>Requests</span><b>${rq.length}</b><span>Payments</span><b>${py.length} · ${revStr(py.filter(x=>x.status==='paid'))}</b></div>
+  panel(c.name,`<div class="kv"><span>Email</span><b>${esc(c.email)}</b><span>Plan</span><b>${esc(c.plan)}</b><span>Joined</span><b>${dt(c.joined)}</b><span>Last active</span><b>${ago(c.last)}</b><span>Agents</span><b>${c.agents==null?'-':c.agents}</b><span>Tasks run</span><b>${c.tasks==null?'-':c.tasks}</b><span>Requests</span><b>${rq.length}</b><span>Payments</span><b>${py.length} · ${revStr(py.filter(x=>x.status==='paid'))}</b></div>
    <div class="acts l"><button class="btn gh sm" data-a="csusp" data-id="${esc(c.id)}">${c.status==='active'?'Suspend':'Reactivate'}</button><button class="btn gh sm" data-a="creset" data-id="${esc(c.id)}">Reset password</button><button class="btn gh sm" data-a="clogin" data-id="${esc(c.id)}">Log in as customer</button><button class="btn gh sm dnb" data-a="cdel" data-id="${esc(c.id)}">Delete</button></div>`);
 }
 function qrHtml(){
@@ -1917,10 +1923,10 @@ function planForm(id){
 function payHtml(){
   const L=A.payments.filter(x=>fl.p==='all'||x.status===fl.p),by=st=>A.payments.filter(x=>x.status===st),P=A.pay;
   const kp=(l,v,sm)=>`<div class="card kpi"><span>${l}</span><b>${v}</b><small>${sm||'&nbsp;'}</small></div>`;
-  return `<div class="sec first"><h2>Payments</h2><p class="note">Payments are off. Customers are not asked to pay inside AaaS. Turn this on only after a server confirms Stripe or Razorpay.</p></div>
+  return `<div class="sec first"><h2>Payments</h2><p class="note">Payments are off. Customers are not asked to pay inside AIdentify. Turn this on only after a server confirms Stripe or Razorpay.</p></div>
   <div class="kpis">${kp('Total revenue',revStr(by('paid')),by('paid').length+' paid invoice'+(by('paid').length===1?'':'s'))}${kp('Awaiting verification',by('pending').length,revStr(by('pending')))}${kp('Failed',by('failed').length,revStr(by('failed')))}${kp('Refunded',revStr(by('refunded')),by('refunded').length+' refund'+(by('refunded').length===1?'':'s'))}</div>
   <div class="tools">${['all','paid','pending','failed','refunded'].map(v=>`<button class="fpill ${fl.p===v?'on':''}" data-a="payfilter" data-v="${v}">${v[0].toUpperCase()+v.slice(1)} ${v==='all'?A.payments.length:by(v).length}</button>`).join('')}</div>
-  <div class="card tw">${L.length?`<table class="tbl"><thead><tr><th>Invoice</th><th>Customer</th><th>For</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.id}</td><td><b>${esc(x.cust)}</b><br><small class="mu">${esc(x.email||'')}</small></td><td>${esc(x.title||'—')}</td><td>${fmt(x.amount,x.cur||'INR')}</td><td>${esc(x.method||'—')}</td><td><span class="pill ${x.status}">${x.status[0].toUpperCase()+x.status.slice(1)}</span></td><td>${dt(x.date)}</td><td><button class="btn gh sm" data-a="payinv" data-id="${x.id}">Details</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No payments yet. They appear here as soon as a customer pays.</div>'}</div>
+  <div class="card tw">${L.length?`<table class="tbl"><thead><tr><th>Invoice</th><th>Customer</th><th>For</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.id}</td><td><b>${esc(x.cust)}</b><br><small class="mu">${esc(x.email||'')}</small></td><td>${esc(x.title||'-')}</td><td>${fmt(x.amount,x.cur||'INR')}</td><td>${esc(x.method||'-')}</td><td><span class="pill ${x.status}">${x.status[0].toUpperCase()+x.status.slice(1)}</span></td><td>${dt(x.date)}</td><td><button class="btn gh sm" data-a="payinv" data-id="${x.id}">Details</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No payments yet. They appear here as soon as a customer pays.</div>'}</div>
   <div class="sec"><h2>Payment options</h2><button class="btn gh" data-a="gw">Edit options</button></div>
   <section class="card panel"><div class="kv"><span>Card payments</span><b>${P.card?'On':'Off'}</b><span>UPI</span><b>${P.upi?'On':'Off'}</b><span>Bank transfer</span><b>${P.bank?(P.acctNo?'On':'On (add bank details)'):'Off'}</b><span>Tax / GST</span><b>${+P.tax||0}%</b><span>Gateway</span><b>${esc(A.gw.name)}</b><span>API key</span><b>${A.gw.key?'••••'+esc(A.gw.key.slice(-4)):'Not set'}</b></div><p class="note">Demo only: these settings are kept in this browser, not on a server. Real card payments need a payment gateway connected to your server.</p></section>`;
 }
@@ -1956,15 +1962,15 @@ function adminAct(op,d){
    case 'svdel':A.services=A.services.filter(v=>v.id!==id);audit('Deleted a price item');saveA();renderTab();break;
    case 'payfilter':fl.p=d.v;renderTab();break;
    case 'payinv':{const x=A.payments.find(v=>v.id===id);if(!x)break;
-     panel('Invoice '+x.id,`<div class="kv"><span>Customer</span><b>${esc(x.cust)}</b><span>For</span><b>${esc(x.title||'—')}</b>${x.tax?`<span>Price</span><b>${fmt(x.sub,x.cur||'INR')}</b><span>Tax</span><b>${fmt(x.tax,x.cur||'INR')}</b>`:''}<span>Amount</span><b>${fmt(x.amount,x.cur||'INR')}</b><span>Method</span><b>${esc(x.method||'—')}</b><span>Status</span><b>${x.status}</b><span>Date</span><b>${dt(x.date)}</b></div><div class="acts l"><button class="btn gh sm" data-a="paymail" data-id="${x.id}">Email invoice</button>${x.status==='paid'?`<button class="btn gh sm dnb" data-a="payrefund" data-id="${x.id}">Refund</button>`:''}${x.status==='pending'?`<button class="btn dk sm" data-a="payconfirm" data-id="${x.id}">Confirm payment</button><button class="btn gh sm dnb" data-a="payreject" data-id="${x.id}">Reject</button>`:''}</div>`);break}
+     panel('Invoice '+x.id,`<div class="kv"><span>Customer</span><b>${esc(x.cust)}</b><span>For</span><b>${esc(x.title||'-')}</b>${x.tax?`<span>Price</span><b>${fmt(x.sub,x.cur||'INR')}</b><span>Tax</span><b>${fmt(x.tax,x.cur||'INR')}</b>`:''}<span>Amount</span><b>${fmt(x.amount,x.cur||'INR')}</b><span>Method</span><b>${esc(x.method||'-')}</b><span>Status</span><b>${x.status}</b><span>Date</span><b>${dt(x.date)}</b></div><div class="acts l"><button class="btn gh sm" data-a="paymail" data-id="${x.id}">Email invoice</button>${x.status==='paid'?`<button class="btn gh sm dnb" data-a="payrefund" data-id="${x.id}">Refund</button>`:''}${x.status==='pending'?`<button class="btn dk sm" data-a="payconfirm" data-id="${x.id}">Confirm payment</button><button class="btn gh sm dnb" data-a="payreject" data-id="${x.id}">Reject</button>`:''}</div>`);break}
    case 'paymail':{const x=A.payments.find(v=>v.id===id);audit('Emailed invoice '+id);$('#modal').innerHTML='';say('Invoice '+id+' sent to '+(x?x.cust:'customer'));break}
    case 'payrefund':{const x=A.payments.find(v=>v.id===id);if(!x)break;okd('Refund '+fmt(x.amount,x.cur||'INR')+' to '+x.cust+'?',()=>{x.status='refunded';done('Refunded '+fmt(x.amount,x.cur||'INR'),'Refunded '+id)},'Refund');break}
    case 'gw':{const P=A.pay;form('Payment options',[['card','Accept card payments','check'],['upi','Accept UPI (₹ only)','check'],['bank','Accept bank transfers','check'],['tax','Tax / GST rate (%)','number','opt'],['gw','Payment gateway','select',[['Razorpay','Razorpay'],['Stripe','Stripe'],['PayPal','PayPal']]],['key','Gateway API key','password','opt'],['acctName','Bank account name','text','opt'],['bankName','Bank name','text','opt'],['acctNo','Account number','text','opt'],['ifsc','IFSC / SWIFT','text','opt']],{...P,gw:A.gw.name,key:A.gw.key},o=>{A.pay={card:!!o.card,upi:!!o.upi,bank:!!o.bank,tax:Math.max(0,+o.tax||0),acctName:o.acctName.trim(),bankName:o.bankName.trim(),acctNo:o.acctNo.trim(),ifsc:o.ifsc.trim()};A.gw={name:o.gw,key:o.key.trim()};audit('Updated payment options');saveA();say('Payment options saved');renderTab()},'Save');break}
    case 'payconfirm':{const x=A.payments.find(v=>v.id===id);if(!x||x.status!=='pending')break;loadReqs();const rr=reqs.find(v=>v.id===x.reqId);x.status='paid';x.date=Date.now();
-     if(rr){rr.paid=true;rr.paidAt=Date.now();rr.invoice=id;rr.method=x.method;rr.payPending=null;(rr.msgs=rr.msgs||[]).push({by:'AaaS',text:'Payment confirmed. Our team will now start work.',at:Date.now()});saveReqs()}
+     if(rr){rr.paid=true;rr.paidAt=Date.now();rr.invoice=id;rr.method=x.method;rr.payPending=null;(rr.msgs=rr.msgs||[]).push({by:'AIdentify',text:'Payment confirmed. Our team will now start work.',at:Date.now()});saveReqs()}
      done('Payment confirmed','Confirmed payment '+id);break}
    case 'payreject':{const x=A.payments.find(v=>v.id===id);if(!x||x.status!=='pending')break;loadReqs();const rr=reqs.find(v=>v.id===x.reqId);x.status='failed';
-     if(rr){rr.payPending=null;(rr.msgs=rr.msgs||[]).push({by:'AaaS',text:'We couldn’t verify your bank transfer. Please check the details or pay again.',at:Date.now()});saveReqs()}
+     if(rr){rr.payPending=null;(rr.msgs=rr.msgs||[]).push({by:'AIdentify',text:'We couldn’t verify your bank transfer. Please check the details or pay again.',at:Date.now()});saveReqs()}
      done('Payment rejected','Rejected payment '+id);break}
   }
 }
@@ -2095,7 +2101,7 @@ function agentView(id){
   const a=agents.find(x=>x.id===id);if(!a)return;const k=ai(a),d=a.deploy;
   panel(a.name,`<div class="req-h"><div><span class="pill ${a.status}">${a.status==='active'?'Active':'Paused'}</span>${d?`<span class="live">Live on ${d.env}</span>`:''}</div><small class="mu">Version ${a.version}</small></div>
    <h3 class="sh">Description</h3><p style="margin:0 0 6px">${esc(a.d)}</p><p class="muted" style="margin:0">${k.desc}</p>
-   <div class="kv"><span>Accepts</span><b>${k.inputs}</b><span>Produces</span><b>${k.out}</b><span>Tools</span><b>${k.tools.join(', ')}</b><span>Schedule</span><b>${esc(a.sched)}</b><span>Tasks today</span><b>${a.n}</b><span>Success rate</span><b>${a.r==null?'—':a.r+'%'}</b></div>
+   <div class="kv"><span>Accepts</span><b>${k.inputs}</b><span>Produces</span><b>${k.out}</b><span>Tools</span><b>${k.tools.join(', ')}</b><span>Schedule</span><b>${esc(a.sched)}</b><span>Tasks today</span><b>${a.n}</b><span>Success rate</span><b>${a.r==null?'-':a.r+'%'}</b></div>
    <div class="acts l"><button class="btn dk sm" data-act="runFor" data-id="${a.id}" ${a.status==='active'?'':'disabled'}>Run</button><button class="btn gh sm" data-act="adl" data-id="${a.id}">Share link</button><button class="btn gh sm" data-act="aedit" data-id="${a.id}">Edit</button>${a.kind==='changeslip'?`<button class="btn gh sm" data-act="slips" data-id="${a.id}">Slips (${a.slips.length})</button>`:''}${TOOLS[a.kind]?`<button class="btn gh sm" data-act="tlist" data-id="${a.id}">${TOOLS[a.kind].plural} (${a.recs.length})</button>`:''}</div>`);
 }
 function editAgent(id){
@@ -2151,7 +2157,7 @@ function repoFiles(a){
   const sl=slug(a),k=ai(a),B='```',P=sl+'/';
   const cfg={name:a.name,slug:sl,kind:a.kind,version:a.version,description:a.d,schedule:a.sched,tools:k.tools};
   return [
-   {name:P+'README.md',content:[`# ${a.name}`,'',a.d,'','> Starter repository generated by AaaS. It holds the agent’s configuration and a small HTTP service you can extend with your own model and tools.','','## Run it','',B+'bash','npm install','npm start',B,'','Then open http://localhost:8080/health','','## Run with Docker','',B+'bash',`docker build -t ${sl} .`,`docker run -p 8080:8080 --env-file .env ${sl}`,B,'','## Put it in Git','',B+'bash','git init -b main','git add .','git commit -m "Initial commit"',`git remote add origin https://github.com/YOUR-USER/${sl}.git`,'git push -u origin main',B,'','See docs/DESCRIPTION.md for what this agent does.',''].join('\n')},
+   {name:P+'README.md',content:[`# ${a.name}`,'',a.d,'','> Starter repository generated by AIdentify. It holds the agent’s configuration and a small HTTP service you can extend with your own model and tools.','','## Run it','',B+'bash','npm install','npm start',B,'','Then open http://localhost:8080/health','','## Run with Docker','',B+'bash',`docker build -t ${sl} .`,`docker run -p 8080:8080 --env-file .env ${sl}`,B,'','## Put it in Git','',B+'bash','git init -b main','git add .','git commit -m "Initial commit"',`git remote add origin https://github.com/YOUR-USER/${sl}.git`,'git push -u origin main',B,'','See docs/DESCRIPTION.md for what this agent does.',''].join('\n')},
    {name:P+'agent.json',content:JSON.stringify(cfg,null,2)+'\n'},
    {name:P+'package.json',content:JSON.stringify({name:sl,version:a.version,private:true,type:'module',scripts:{start:'node src/index.js'}},null,2)+'\n'},
    {name:P+'src/index.js',content:[`import http from 'node:http';`,`import fs from 'node:fs';`,'',`const cfg = JSON.parse(fs.readFileSync(new URL('../agent.json', import.meta.url)));`,`const PORT = process.env.PORT || 8080;`,'',`http.createServer(async (req, res) => {`,`  res.setHeader('content-type', 'application/json');`,`  if (req.url === '/health') return res.end(JSON.stringify({ ok: true, agent: cfg.name, version: cfg.version }));`,`  if (req.method === 'POST' && req.url === '/run') {`,`    let body = '';`,`    for await (const chunk of req) body += chunk;`,`    const { task } = JSON.parse(body || '{}');`,`    // TODO: call your model and tools here (see agent.json for the tool list).`,`    return res.end(JSON.stringify({ agent: cfg.name, task, status: 'received' }));`,`  }`,`  res.statusCode = 404;`,`  res.end(JSON.stringify({ error: 'Not found' }));`,`}).listen(PORT, () => console.log(cfg.name + ' listening on ' + PORT));`,''].join('\n')},
@@ -2304,7 +2310,7 @@ function showIntro(name){
   const el=$('#intro');if(!el)return;
   introT.forEach(clearTimeout);introT=[];
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('#introName').innerHTML=[...'AaaS'].map((c,i)=>`<span style="animation-delay:${(.7+i*.06).toFixed(2)}s">${c}</span>`).join('');
+  $('#introName').innerHTML=[...'AIdentify'].map((c,i)=>`<span style="animation-delay:${(.7+i*.06).toFixed(2)}s">${c}</span>`).join('');
   $('#introHello').textContent=(isStaff()?'Admin workspace':'Welcome back')+(name?', '+name.split(' ')[0]:'');
   el.classList.remove('out');el.classList.toggle('rm',rm);el.classList.remove('hide');
   el._end=()=>{introT.forEach(clearTimeout);el.classList.add('out');introT=[setTimeout(()=>{el.classList.add('hide');el.classList.remove('out');el._end=null;playIn()},500)]};
@@ -2324,7 +2330,7 @@ function recordPayment(r,method,payer,status){
   const rr=reqs.find(x=>x.id===r.id);if(!rr||rr.paid)return null;
   const taxAmt=Math.round(rr.price*(+A.pay.tax||0))/100,total=rr.price+taxAmt,id=nextInvoice(),c=allCust().find(x=>x.email===payer.email);
   if(status==='paid'){rr.paid=true;rr.paidAt=Date.now();rr.invoice=id;rr.method=method;rr.payPending=null}else rr.payPending=id;
-  (rr.msgs=rr.msgs||[]).push({by:'AaaS',text:status==='paid'?'Payment received ('+fmt(total,rr.cur)+'). Our team will now start work and update you here.':'We received your bank transfer details. We’ll confirm once the payment arrives.',at:Date.now()});saveReqs();
+  (rr.msgs=rr.msgs||[]).push({by:'AIdentify',text:status==='paid'?'Payment received ('+fmt(total,rr.cur)+'). Our team will now start work and update you here.':'We received your bank transfer details. We’ll confirm once the payment arrives.',at:Date.now()});saveReqs();
   A.payments.unshift({id,cid:c?c.id:'u:'+payer.email,email:payer.email,cust:payer.name,amount:total,sub:rr.price,tax:taxAmt,cur:rr.cur,status,date:Date.now(),method,reqId:rr.id,title:rr.title});
   A.audit.unshift({t:(status==='paid'?'Payment ':'Bank transfer reported ')+id+' for “'+rr.title+'”',by:payer.name,at:Date.now()});saveA();
   return id;
@@ -2391,15 +2397,15 @@ function billHtml(){
   <h3 class="sh" style="margin-top:0">Payment due</h3>
   ${due.length?`<div class="reqs">${due.map(r=>`<article class="card req"><div class="req-h"><div><h3>${esc(r.title)}</h3><small>Quote approved · ${r.days} day${r.days>1?'s':''} delivery after payment</small></div><span class="pill pending">Awaiting payment</span></div><div class="req-f"><div><span class="price">${fmt(r.price,r.cur)}</span></div><div class="acts"><button class="btn dk sm" data-act="pay" data-rid="${r.id}">Pay now</button></div></div></article>`).join('')}</div>`:'<div class="empty">Nothing to pay right now. When our team approves a quote and you accept it, the payment appears here.</div>'}
   <h3 class="sh" style="margin-top:26px">Payment history</h3>
-  ${hist.length?`<div class="card tw"><table class="tbl"><thead><tr><th>Invoice</th><th>For</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${hist.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title||'Custom agent')}</td><td>${fmt(x.amount,x.cur||'INR')}</td><td>${esc(x.method||'—')}</td><td>${dt(x.date)}</td><td><span class="pill ${x.status}">${x.status[0].toUpperCase()+x.status.slice(1)}</span></td><td><button class="btn gh sm" data-act="inv" data-inv="${x.id}">Invoice</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No payments yet.</div>'}`;
+  ${hist.length?`<div class="card tw"><table class="tbl"><thead><tr><th>Invoice</th><th>For</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${hist.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title||'Custom agent')}</td><td>${fmt(x.amount,x.cur||'INR')}</td><td>${esc(x.method||'-')}</td><td>${dt(x.date)}</td><td><span class="pill ${x.status}">${x.status[0].toUpperCase()+x.status.slice(1)}</span></td><td><button class="btn gh sm" data-act="inv" data-inv="${x.id}">Invoice</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No payments yet.</div>'}`;
 }
 function invPanel(id){
   loadA();const x=A.payments.find(v=>v.id===id);if(!x||(!isStaff()&&x.email!==user.email))return;
-  panel('Invoice '+x.id,`<div class="kv"><span>Billed to</span><b>${esc(x.cust)}</b><span>For</span><b>${esc(x.title||'AaaS services')}</b><span>Amount</span><b>${fmt(x.amount,x.cur||'INR')}</b><span>Paid with</span><b>${esc(x.method||'—')}</b><span>Date</span><b>${dt(x.date)}</b><span>Status</span><b>${x.status}</b></div><div class="acts l"><button class="btn dk sm" data-act="dlinv" data-inv="${x.id}">Download invoice</button></div>`);
+  panel('Invoice '+x.id,`<div class="kv"><span>Billed to</span><b>${esc(x.cust)}</b><span>For</span><b>${esc(x.title||'AIdentify services')}</b><span>Amount</span><b>${fmt(x.amount,x.cur||'INR')}</b><span>Paid with</span><b>${esc(x.method||'-')}</b><span>Date</span><b>${dt(x.date)}</b><span>Status</span><b>${x.status}</b></div><div class="acts l"><button class="btn dk sm" data-act="dlinv" data-inv="${x.id}">Download invoice</button></div>`);
 }
 function dlInvoice(id){
   loadA();const x=A.payments.find(v=>v.id===id);if(!x||(!isStaff()&&x.email!==user.email))return;
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${x.id}</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:40px auto;color:#1D1D1F}h1{margin:0}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:10px;border-bottom:1px solid #E1E1E1;text-align:left}.t{font-size:22px;font-weight:bold}.s{color:#107C10;font-weight:bold}</style></head><body><h1>AaaS</h1><p>Invoice <b>${x.id}</b> &middot; ${dt(x.date)}</p><p>Billed to: <b>${esc(x.cust)}</b><br>${esc(x.email||'')}</p><table><tr><th>Description</th><th>Amount</th></tr><tr><td>${esc(x.title||'AaaS services')}</td><td>${fmt(x.sub||x.amount,x.cur||'INR')}</td></tr>${x.tax?`<tr><td>Tax</td><td>${fmt(x.tax,x.cur||'INR')}</td></tr>`:''}<tr><td><b>Total</b></td><td class="t">${fmt(x.amount,x.cur||'INR')}</td></tr></table><p>Payment method: ${esc(x.method||'—')}<br>Status: <span class="s">${x.status.toUpperCase()}</span></p><p style="color:#616161;font-size:12px">Demo invoice generated by AaaS.</p></body></html>`;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${x.id}</title><style>body{font-family:Arial,sans-serif;max-width:640px;margin:40px auto;color:#1D1D1F}h1{margin:0}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:10px;border-bottom:1px solid #E1E1E1;text-align:left}.t{font-size:22px;font-weight:bold}.s{color:#107C10;font-weight:bold}</style></head><body><h1>AIdentify</h1><p>Invoice <b>${x.id}</b> &middot; ${dt(x.date)}</p><p>Billed to: <b>${esc(x.cust)}</b><br>${esc(x.email||'')}</p><table><tr><th>Description</th><th>Amount</th></tr><tr><td>${esc(x.title||'AIdentify services')}</td><td>${fmt(x.sub||x.amount,x.cur||'INR')}</td></tr>${x.tax?`<tr><td>Tax</td><td>${fmt(x.tax,x.cur||'INR')}</td></tr>`:''}<tr><td><b>Total</b></td><td class="t">${fmt(x.amount,x.cur||'INR')}</td></tr></table><p>Payment method: ${esc(x.method||'-')}<br>Status: <span class="s">${x.status.toUpperCase()}</span></p><p style="color:#616161;font-size:12px">Demo invoice generated by AIdentify.</p></body></html>`;
   dlFile(x.id+'.html',html);
 }
 function remind(rid){
@@ -2426,7 +2432,7 @@ const csBlob=()=>new Blob([Uint8Array.from(atob(CS_ZIP_B64),c=>c.charCodeAt(0))]
 const csMoney=(c,cur)=>{const d=(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return cur==='USD'?'$'+d:d+' '+cur};
 const csLink=s=>pubLink('c',s.token,'changeslip');
 const csSms=s=>`Hi ${s.name}, ${s.biz} needs your OK on a change: ${s.summary} for ${csMoney(s.cents,s.cur)}. Accept or decline here: ${csLink(s)}`;
-const csSubject=s=>`Please confirm change order — ${s.biz}`;
+const csSubject=s=>`Please confirm change order, ${s.biz}`;
 function csEmail(s){
   let b=`Hi ${s.name},\n\n${s.biz} recorded a mid-job change and needs your Accept before continuing.\n\nChange: ${s.summary}\nAmount: ${csMoney(s.cents,s.cur)}\n`;
   if(s.job)b+=`Job / WO: ${s.job}\n`;if(s.details)b+=`\nDetails:\n${s.details}\n`;
@@ -2501,7 +2507,7 @@ function slipVoid(aid,sid){
   okd('Void this change slip?',()=>{s.status='void';s.voided=Date.now();s.ev.push({k:'voided',at:Date.now()});log('changeslip','Change slip voided',s.name);refresh();slipPanel(aid,sid)},'Void');
 }
 function csReceiptHtml(s){
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Receipt</title><style>body{font-family:Arial,sans-serif;max-width:620px;margin:40px auto;color:#1D1D1F}table{width:100%;border-collapse:collapse;margin-top:18px}td{padding:9px 0;border-bottom:1px solid #E1E1E1}td:first-child{color:#616161;width:40%}.t{font-size:22px;font-weight:bold}.s{color:#107C10;font-weight:bold}</style></head><body><h1 style="margin:0">${esc(s.biz)}</h1><p>Change order receipt &middot; <span class="s">ACCEPTED</span></p><table><tr><td>Customer</td><td>${esc(s.name)}</td></tr><tr><td>Change</td><td>${esc(s.summary)}</td></tr>${s.job?`<tr><td>Job / WO</td><td>${esc(s.job)}</td></tr>`:''}${s.details?`<tr><td>Details</td><td>${esc(s.details)}</td></tr>`:''}<tr><td>Amount</td><td class="t">${csMoney(s.cents,s.cur)}</td></tr><tr><td>Accepted</td><td>${csWhen(s.accepted)}</td></tr><tr><td>Reference</td><td>${s.token.slice(-8)}</td></tr></table><p style="color:#616161;font-size:12px">Generated by the ChangeSlip agent in AaaS.</p></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Receipt</title><style>body{font-family:Arial,sans-serif;max-width:620px;margin:40px auto;color:#1D1D1F}table{width:100%;border-collapse:collapse;margin-top:18px}td{padding:9px 0;border-bottom:1px solid #E1E1E1}td:first-child{color:#616161;width:40%}.t{font-size:22px;font-weight:bold}.s{color:#107C10;font-weight:bold}</style></head><body><h1 style="margin:0">${esc(s.biz)}</h1><p>Change order receipt &middot; <span class="s">ACCEPTED</span></p><table><tr><td>Customer</td><td>${esc(s.name)}</td></tr><tr><td>Change</td><td>${esc(s.summary)}</td></tr>${s.job?`<tr><td>Job / WO</td><td>${esc(s.job)}</td></tr>`:''}${s.details?`<tr><td>Details</td><td>${esc(s.details)}</td></tr>`:''}<tr><td>Amount</td><td class="t">${csMoney(s.cents,s.cur)}</td></tr><tr><td>Accepted</td><td>${csWhen(s.accepted)}</td></tr><tr><td>Reference</td><td>${s.token.slice(-8)}</td></tr></table><p style="color:#616161;font-size:12px">Generated by the ChangeSlip agent in AIdentify.</p></body></html>`;
 }
 function slipReceipt(aid,sid){
   const [a,s]=csFind(aid,sid);if(!s||s.status!=='accepted'){say('A receipt is available once the customer accepts.');return}
@@ -2518,12 +2524,12 @@ function slipList(aid){
 /* ---------- running agents: real output ---------- */
 const runs={};
 const AGENT_BRIEF={
- research:'You are the Research Agent inside AaaS. Write a clear, well-organised research summary of the request: a 2-3 sentence overview, key findings as bullets, and a short "What to verify" list. You cannot browse the internet, so rely on general knowledge, say plainly when something may be out of date, and never invent sources, statistics or links.',
- finance:'You are the Finance Agent inside AaaS. Analyse the request. If numbers are included, compute totals, averages, changes and trends and show the working. If you need data you were not given, say exactly what is missing instead of guessing. Format: Summary, Key figures, Insights, Next steps.',
- support:'You are the Support Agent inside AaaS. Draft a warm, clear reply to the customer message in the request, then add a line starting "Internal note:" with the category and whether a human should step in. Do not promise refunds, dates or policies you were not given.',
- social:'You are the Social Media Agent inside AaaS. Write 3 ready-to-post drafts for the request. For each give a short hook, the post text and suggested hashtags, and say which platform it suits best.'};
+ research:'You are the Research Agent inside AIdentify. Write a clear, well-organised research summary of the request: a 2-3 sentence overview, key findings as bullets, and a short "What to verify" list. You cannot browse the internet, so rely on general knowledge, say plainly when something may be out of date, and never invent sources, statistics or links.',
+ finance:'You are the Finance Agent inside AIdentify. Analyse the request. If numbers are included, compute totals, averages, changes and trends and show the working. If you need data you were not given, say exactly what is missing instead of guessing. Format: Summary, Key figures, Insights, Next steps.',
+ support:'You are the Support Agent inside AIdentify. Draft a warm, clear reply to the customer message in the request, then add a line starting "Internal note:" with the category and whether a human should step in. Do not promise refunds, dates or policies you were not given.',
+ social:'You are the Social Media Agent inside AIdentify. Write 3 ready-to-post drafts for the request. For each give a short hook, the post text and suggested hashtags, and say which platform it suits best.'};
 const NOTE={research:'From the AI’s general knowledge, not a live web search. Check important facts.',finance:'Check the calculations before you rely on them.',support:'Review the reply before you send it.',social:'Review the drafts before posting.'};
-const agentPrompt=(a,p)=>(AGENT_BRIEF[a.kind]||'You are an AaaS agent named '+a.name+'. Complete the request clearly and concisely.')+'\n\nAgent description: '+a.d+'\n\nRequest:\n'+p+'\n\nWrite the result directly in plain Markdown, with no preamble about being an AI.';
+const agentPrompt=(a,p)=>(AGENT_BRIEF[a.kind]||'You are an AIdentify agent named '+a.name+'. Complete the request clearly and concisely.')+'\n\nAgent description: '+a.d+'\n\nRequest:\n'+p+'\n\nWrite the result directly in plain Markdown, with no preamble about being an AI.';
 const tPill=t=>({completed:'active',failed:'cancelled',running:'progress',scheduled:'pending'}[t.s]||'');
 const tLabel=t=>({completed:'Done',failed:'Failed',running:'Running…',scheduled:'Scheduled',stopped:'Stopped'}[t.s]||t.s);
 const errCopy=e=>e&&e.code==='no_key'?'AI isn’t set up on this server. Add ANTHROPIC_API_KEY to the .env file and restart it.':e&&e.code==='unavailable'?'AI isn’t connected. Start the included server (npm start) so the agents can answer.':e&&e.code==='not_granted'?'You declined Claude access. Allow it when asked to see results.':e&&e.code==='rate_limited'?'Too many requests at once. Wait a moment and try again.':'Something went wrong ('+((e&&e.code)||'error')+'). Try again.';
@@ -2718,7 +2724,7 @@ function parseTool(kind,t){
   return M[kind]||{};
 }
 const fmtSize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
-const dtShort=v=>v?new Date(v).toLocaleString():'—';
+const dtShort=v=>v?new Date(v).toLocaleString():'-';
 const TOOLS={
 /* ===== FormFirst ===== */
 formfirst:{plural:'Leads',noun:'lead',runTitle:'New lead',custBtn:'Open qualify page',custTitle:'Qualify page',host:'formfirst.example',
@@ -2735,18 +2741,18 @@ formfirst:{plural:'Leads',noun:'lead',runTitle:'New lead',custBtn:'Open qualify 
  },
  line:it=>[it.name,it.message||it.email],
  status:it=>({ready:['pending','Reply ready'],sent:['active','Reply sent'],qualified:['active','Qualified'+(it.sum&&it.sum.score?' · '+it.sum.score:'')],skipped:['','Skipped']}[it.status]),
- kv:it=>[['Email',it.email],['Phone',it.phone||'—'],['Source',it.source||'—'],...(it.q1a!=null?[['Q1 answer',it.q1a||'—'],['Q2 answer',it.q2a||'—']]:[]),...(it.sum?[['Score',it.sum.score||'—'],['Intent',it.sum.intent||'—'],['Urgency',it.sum.urgency||'—'],['Next step',it.sum.next||'—']]:[])],
+ kv:it=>[['Email',it.email],['Phone',it.phone||'-'],['Source',it.source||'-'],...(it.q1a!=null?[['Q1 answer',it.q1a||'-'],['Q2 answer',it.q2a||'-']]:[]),...(it.sum?[['Score',it.sum.score||'-'],['Intent',it.sum.intent||'-'],['Urgency',it.sum.urgency||'-'],['Next step',it.sum.next||'-']]:[])],
  blocks(it){
   const link=(arguments[1]&&arguments[1].ffLink)||pubLink('q',it.token,'formfirst'),msg=it.message,body=[`Hi ${fnm(it.name)},`,'',`Thanks for reaching out to ${it.biz}. We got your note and wanted to reply right away.`];
   if(msg)body.push('',`You wrote: "${msg.length<=280?msg:msg.slice(0,277).trimEnd()+'...'}"`);
   body.push('','Two quick questions so we can help faster:','',`1. ${it.q1}`,`2. ${it.q2}`,'',`Answer here: ${link}`,'','Thank you,',it.from,'');
-  const b=[['First reply · subject',`Thanks ${fnm(it.name)} — quick question from ${it.biz}`],['First reply · body',body.join('\n')],['Qualify link',link]];
-  if(it.status==='qualified')b.push(['Owner summary',`Name: ${it.name}\nEmail: ${it.email}\nPhone: ${it.phone||'—'}\nMessage: ${it.message||'—'}\n\nQ1 (${it.q1}): ${it.q1a||'—'}\nQ2 (${it.q2}): ${it.q2a||'—'}\n${it.sum?`\nScore: ${it.sum.score||'—'}\nIntent: ${it.sum.intent||'—'}\nUrgency: ${it.sum.urgency||'—'}\nNext step: ${it.sum.next||'—'}\n`:''}`]);
+  const b=[['First reply · subject',`Thanks ${fnm(it.name)}, quick question from ${it.biz}`],['First reply · body',body.join('\n')],['Qualify link',link]];
+  if(it.status==='qualified')b.push(['Owner summary',`Name: ${it.name}\nEmail: ${it.email}\nPhone: ${it.phone||'-'}\nMessage: ${it.message||'-'}\n\nQ1 (${it.q1}): ${it.q1a||'-'}\nQ2 (${it.q2}): ${it.q2a||'-'}\n${it.sum?`\nScore: ${it.sum.score||'-'}\nIntent: ${it.sum.intent||'-'}\nUrgency: ${it.sum.urgency||'-'}\nNext step: ${it.sum.next||'-'}\n`:''}`]);
   return b;
  },
  owner:(it,a)=>['ready'].includes(it.status)?ob(a,it,'sent','Mark reply sent')+ob(a,it,'skip','Skip'):it.status==='sent'?ob(a,it,'skip','Skip'):'',
  cust(it){
-  if(it.status==='qualified')return `<h3 style="margin:0 0 6px;font-size:17px">Thanks</h3><p class="muted" style="margin:0">Got it — ${esc(it.biz)} will follow up.</p>`;
+  if(it.status==='qualified')return `<h3 style="margin:0 0 6px;font-size:17px">Thanks</h3><p class="muted" style="margin:0">Got it, ${esc(it.biz)} will follow up.</p>`;
   return `<h3 style="margin:0;font-size:17px">${esc(it.biz)}</h3><p class="muted" style="margin:2px 0 8px">Two quick questions so we can help faster.</p><label class="fl">${esc(it.q1)}<textarea id="tq1" rows="3"></textarea></label><label class="fl">${esc(it.q2)}<textarea id="tq2" rows="2"></textarea></label><p class="err hide" id="tErr" role="alert"></p><button class="btn dk" data-act="tact" data-id="@A" data-rid="@R" data-op="submit">Submit</button>`;
  },
  ops:{
@@ -2785,7 +2791,7 @@ afterjob:{plural:'Jobs',noun:'job',runTitle:'New completed job',custBtn:'Open cu
  st:it=>it.status==='queued'&&Date.now()>=it.ready?'ready':it.status,
  line:it=>[it.name,(it.job?it.job+' · ':'')+(it.status==='unhappy'?'Score '+it.score+(it.comment?' · “'+it.comment.slice(0,40)+'”':''):it.email)],
  status(it){return({queued:['pending','Waiting'],ready:['pending','Ready to send'],sent:['pending','Question sent'],happy:['active','Happy ('+it.score+'/5)'],unhappy:['cancelled','Complaint ('+it.score+'/5)'],skipped:['','Skipped']}[this.st(it)])},
- kv:it=>[['Email',it.email],['Phone',it.phone||'—'],['Job ref',it.job||'—'],['Completed',dtShort(it.completed)],['Ask after',dtShort(it.ready)+' ('+it.delay+' min)'],...(it.score?[['Score',it.score+' / 5'],['Comment',it.comment||'—']]:[])],
+ kv:it=>[['Email',it.email],['Phone',it.phone||'-'],['Job ref',it.job||'-'],['Completed',dtShort(it.completed)],['Ask after',dtShort(it.ready)+' ('+it.delay+' min)'],...(it.score?[['Score',it.score+' / 5'],['Comment',it.comment||'-']]:[])],
  blocks(it){const link=pubLink('r',it.token,'afterjob');return[['CSAT email · subject',`How did we do, ${fnm(it.name)}?`],['CSAT email · body',`Hi ${fnm(it.name)},\n\nThank you for choosing ${it.biz}. The job is done, and we have one question: how did we do?\n\n${link}\n\nIt takes about ten seconds.\n\nThank you,\n${it.from}\n`],['Rating link',link]]},
  owner(it,a){const s=this.st(it);return['queued','ready'].includes(s)?ob(a,it,'sent','Mark sent')+ob(a,it,'skip','Skip'):s==='sent'?ob(a,it,'skip','Skip'):''},
  cust(it){
@@ -2814,7 +2820,7 @@ nudge:{plural:'Leads',noun:'lead',runTitle:'New lead to follow up',
   const fn=fnm(it.name),co=(it.company||'').trim(),notes=(it.notes||'').trim(),cy=co?co:'you',cat=co?` at ${co}`:'',ns=notes?` I still have a note from our last conversation: ${notes.replace(/\.$/,'')}.`:'',sign=it.sign,b=parseDate(it.last)||new Date(new Date().toISOString().slice(0,10)+'T00:00:00Z');
   const wish=co?`I wish you and the team at ${co} a smooth few weeks ahead.`:'I wish you a smooth few weeks ahead.',who=co||'you',day=n=>ymd(new Date(b.getTime()+n*864e5));
   return[
-   {step:1,send_on:day(0),subject:`Quick follow-up, ${fn}`,body:`Hi ${fn},\n\nI wanted to send a quick, polite follow-up after we last connected${cat}. I know inboxes fill up fast, and I did not want our conversation to slip away.${ns} If now is still a reasonable time, I would be glad to continue and keep this simple. I can answer questions, share a short recap, or wait until the timing is better for you. Thank you for considering this — I appreciate your time.\n\nBest regards,\n${sign}`},
+   {step:1,send_on:day(0),subject:`Quick follow-up, ${fn}`,body:`Hi ${fn},\n\nI wanted to send a quick, polite follow-up after we last connected${cat}. I know inboxes fill up fast, and I did not want our conversation to slip away.${ns} If now is still a reasonable time, I would be glad to continue and keep this simple. I can answer questions, share a short recap, or wait until the timing is better for you. Thank you for considering this, I appreciate your time.\n\nBest regards,\n${sign}`},
    {step:2,send_on:day(3),subject:`Checking in with ${cy}`,body:`Hi ${fn},\n\nI am checking in with ${who} in case a follow-up would still be useful. Since we last spoke, I have been thinking about how to make the next step as easy as possible for you. The value I hoped to offer is a clear path forward: a short conversation, a tailored suggestion, or help with whatever is sitting on your plate. If it would help, I can send a one-page recap or jump on a brief call this week. There is no urgency on my side; I just want to be available if ${cy} could use a hand. What would be most useful from here?\n\nWarmly,\n${sign}`},
    {step:3,send_on:day(7),subject:`Last note from me, ${fn}`,body:`Hi ${fn},\n\nThis will be my last note for now so I do not clutter your inbox. I remain grateful for the time you already gave this, and the door stays open if you want to pick it up later. If the timing was simply off, that is completely okay. Whenever you are ready, reply to this email and I will gladly continue the conversation${cat}. ${wish} Thank you again.\n\nAll the best,\n${sign}`}];
  },
@@ -2836,11 +2842,11 @@ nudge:{plural:'Leads',noun:'lead',runTitle:'New lead to follow up',
  },
  line:it=>[it.name,(it.company?it.company+' · ':'')+it.email],
  status:it=>({ready:['pending','Sequence ready'],contacted:['progress','Contacted'],replied:['active','Replied'],skipped:['','Skipped']}[it.status]),
- kv:it=>[['Email',it.email],['Company',it.company||'—'],['Last touch',it.last||'None (today is Day 0)'],['Notes',it.notes||'—']],
+ kv:it=>[['Email',it.email],['Company',it.company||'-'],['Last touch',it.last||'None (today is Day 0)'],['Notes',it.notes||'-']],
  blocks:it=>it.steps.map(s=>[`Step ${s.step} · send on ${s.send_on}`,`Subject: ${s.subject}\n\n${s.body}`]).concat([['All three steps',it.steps.map(s=>`--- Step ${s.step} (send on ${s.send_on}) ---\nSubject: ${s.subject}\n\n${s.body}`).join('\n\n')]]),
  owner:(it,a)=>ob(a,it,'export','Export .txt')+ob(a,it,'regen','Regenerate')+(it.status==='ready'||it.status==='contacted'?ob(a,it,'contacted','Mark contacted')+ob(a,it,'replied','Mark replied')+ob(a,it,'skip','Skip'):''),
  ops:{
-  export:(it,a)=>{const txt=[`Nudge follow-up sequence for ${it.name} <${it.email}>`,`Company: ${it.company||'(none)'}`,`Last touch: ${it.last||'(none — used today as Day 0)'}`,`Status: ${it.status}`,''].concat(it.steps.map(s=>`--- Step ${s.step} (send on ${s.send_on}, not sent) ---\nSubject: ${s.subject}\n\n${s.body}\n`)).join('\n');dlFile('nudge-'+slug({name:it.name})+'.txt',txt);return['none']},
+  export:(it,a)=>{const txt=[`Nudge follow-up sequence for ${it.name} <${it.email}>`,`Company: ${it.company||'(none)'}`,`Last touch: ${it.last||'(none, used today as Day 0)'}`,`Status: ${it.status}`,''].concat(it.steps.map(s=>`--- Step ${s.step} (send on ${s.send_on}, not sent) ---\nSubject: ${s.subject}\n\n${s.body}\n`)).join('\n');dlFile('nudge-'+slug({name:it.name})+'.txt',txt);return['none']},
   regen:it=>{it.steps=TOOLS.nudge.build(it);it.ev.push({k:'sequence regenerated',at:Date.now()});return['item','Sequence rebuilt from the latest details.']},
   contacted:it=>{it.status='contacted';it.ev.push({k:'contacted',at:Date.now()});return['item']},
   replied:it=>{it.status='replied';it.ev.push({k:'replied',at:Date.now()});log('nudge','Lead replied',it.name);return['item']},
@@ -2878,7 +2884,7 @@ openping:{plural:'Quotes',noun:'quote',runTitle:'New quote to track',custBtn:'Pr
    it.opens++;
    if(['link_ready','sent'].includes(it.status)){
     it.status='opened';it.opened=Date.now();it.ev.push({k:'first open',at:Date.now(),note:'Real visitor. You were pinged.'});
-    const n=fnm(it.name);it.fu={subject:`Quick thought on the ${it.title} quote, ${n}`,body:`Hi ${n},\n\nI noticed you opened the ${it.title} quote — hope it was clear. If anything looks off or you want a quick call to walk through options, just reply to this email.\n\nHappy to adjust scope or timing so it fits.\n\nThanks,\n${it.from}\n${it.biz}\n`,status:'queued'};
+    const n=fnm(it.name);it.fu={subject:`Quick thought on the ${it.title} quote, ${n}`,body:`Hi ${n},\n\nI noticed you opened the ${it.title} quote, hope it was clear. If anything looks off or you want a quick call to walk through options, just reply to this email.\n\nHappy to adjust scope or timing so it fits.\n\nThanks,\n${it.from}\n${it.biz}\n`,status:'queued'};
     it.status='followup_queued';it.ev.push({k:'follow-up drafted',at:Date.now()});log('openping','Quote opened',it.name+' · '+it.title);
     return['cust','Recorded: first open. You were pinged and exactly one follow-up draft was queued.'];
    }
@@ -2905,7 +2911,7 @@ partping:{plural:'Parts jobs',noun:'parts job',runTitle:'New parts job',custBtn:
  },
  line:it=>[it.name,it.part+(it.job?' · '+it.job:'')],
  status(it){const m=it.milestone;return[m==='ready'?'active':m==='cancelled'?'cancelled':m==='closed'?'':'progress',this.LBL[m]]},
- kv(it){return[['Customer',it.name],['Part',it.part],['Contact',[it.email,it.phone].filter(Boolean).join(' · ')||'—'],['Job / WO',it.job||'—'],['Distributor',it.dist||'—'],['ETA',this.eta(it.eta)],...(it.notes?[['Notes',it.notes]]:[])]},
+ kv(it){return[['Customer',it.name],['Part',it.part],['Contact',[it.email,it.phone].filter(Boolean).join(' · ')||'-'],['Job / WO',it.job||'-'],['Distributor',it.dist||'-'],['ETA',this.eta(it.eta)],...(it.notes?[['Notes',it.notes]]:[])]},
  blocks(it){
   const link=pubLink('t',it.token,'partping'),label=this.LBL[it.milestone];
   return[['Customer status link',link],['SMS / text',`Hi ${it.name}, update from ${it.biz} on your ${it.part}: ${label}. ${this.eta(it.eta,1)}. Track here: ${link}`],['Email · subject',`Update on your ${it.part} order`],['Email · body',`Hi ${it.name},\n\nUpdate on your ${it.part} order from ${it.biz}.\n\nStatus: ${label}\n${this.eta(it.eta)}\n${it.job?'Job / WO: '+it.job+'\n':''}\nTrack your part here:\n${link}\n\nThank you,\n${it.from}\n`]];
@@ -2972,7 +2978,7 @@ function toolList(aid,f){
 renderStatic();refresh();
 
 /* ========== My Workplace: one assistant across all of the customer's agents ==========
-   Knowledge per agent = what AaaS really holds for it: its capabilities, knowledge the
+   Knowledge per agent = what AIdentify really holds for it: its capabilities, knowledge the
    customer added (pasted text or uploaded .txt/.md/.csv/.json), completed run results, and its
    records (leads, jobs, slips…). A question is matched against all of it (BM25 ranking, with
    per-agent caps and de-duplication), and one grounded answer is written with numbered sources.
@@ -3035,7 +3041,7 @@ function wpSearch(q,k=8,only){
 const wpDate=t=>t?new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
 function wpPrompt(q,src,hist){
   const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
-  return `You are Chief of Staff, the orchestrator inside AaaS. You run the user's agents, create new agents and teach them. Use the numbered sources below: the knowledge bases (playbooks, templates), completed run results and records of the user's own agents.
+  return `You are Chief of Staff, the orchestrator inside AIdentify. You run the user's agents, create new agents and teach them. Use the numbered sources below: the knowledge bases (playbooks, templates), completed run results and records of the user's own agents.
 Rules:
 - If the user asks you to DO something (draft, reply, plan, list, summarise), deliver it now using the matching agent's playbook and templates; use clearly marked [placeholders] for missing details and end with one line asking for them. Never answer with only a list of what you need.
 - Do not add source numbers, [n] markers, [KB: …] tags or a sources list; just write the answer.
@@ -3059,7 +3065,7 @@ function wpAgentConv(id){const a=agents.find(x=>x.id===id);if(!a)return null;a.c
 const wpConv=()=>wpView!=null?wpAgentConv(wpView):(wp.convs.find(c=>c.id===wp.cur)||null);
 function wpAgentPrompt(q,src,hist,a){
   const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),lb=wpLabel(a);
-  return `You are ${a.name}${lb?' ('+lb+')':''}, one of the user's AI agents inside AaaS. About you: ${a.d}
+  return `You are ${a.name}${lb?' ('+lb+')':''}, one of the user's AI agents inside AIdentify. About you: ${a.d}
 ${(typeof AGENT_BRIEF!=='undefined'&&AGENT_BRIEF[a.kind])?AGENT_BRIEF[a.kind]+'\n':''}Reply in your own voice, briefly and practically.
 Rules:
 - ${src.length?'Your knowledge base and saved data are in the numbered sources below (playbooks, templates, records).':'You have no saved data about this yet; use your role and general know-how.'}
@@ -3079,7 +3085,7 @@ function wpTrim(){ // keep the saved workspace small enough to sync
   wp.convs=wp.convs.slice(0,25);wp.convs.forEach(c=>{c.msgs=c.msgs.slice(-40);c.msgs.forEach(m=>{if(m.t&&m.t.length>6000)m.t=m.t.slice(0,6000)+'…'})});
   while(JSON.stringify(wp).length>90000&&wp.convs.length>1)wp.convs.pop();
 }
-function wpSources(m){return ((m.src||[]).length?`<div class="wp-src" aria-label="Sources">${m.src.map((s,i)=>`<button type="button" class="wp-chip" data-act="wpSrc" data-m="${m.id}" data-n="${i}" title="${esc(s.agent+' · '+s.kind+' · '+s.title)}"><b>${i+1}</b>${(()=>{if(/^Live/.test(s.kind||'')){const x=wpCnAll().find(c=>c.name===s.agent);return x?wpLogo(x,14):''}const ag=agents.find(x=>x.name===s.agent);return ag?wpAva(ag,18):''})()}${esc(TXT.dropEnd(s.agent,'Agent'))} · ${esc(s.title.slice(0,38))}</button>`).join('')}</div>`:'')+(m.live&&m.live.errors&&m.live.errors.length?`<div class="wp-liveerr">${ic('plug',13)} Couldn’t read ${m.live.errors.map(e=>esc(e.name+' — '+e.error)).join(', ')}</div>`:'')}
+function wpSources(m){return ((m.src||[]).length?`<div class="wp-src" aria-label="Sources">${m.src.map((s,i)=>`<button type="button" class="wp-chip" data-act="wpSrc" data-m="${m.id}" data-n="${i}" title="${esc(s.agent+' · '+s.kind+' · '+s.title)}"><b>${i+1}</b>${(()=>{if(/^Live/.test(s.kind||'')){const x=wpCnAll().find(c=>c.name===s.agent);return x?wpLogo(x,14):''}const ag=agents.find(x=>x.name===s.agent);return ag?wpAva(ag,18):''})()}${esc(TXT.dropEnd(s.agent,'Agent'))} · ${esc(s.title.slice(0,38))}</button>`).join('')}</div>`:'')+(m.live&&m.live.errors&&m.live.errors.length?`<div class="wp-liveerr">${ic('plug',13)} Couldn’t read ${m.live.errors.map(e=>esc(e.name+', '+e.error)).join(', ')}</div>`:'')}
 function wpBody(m){
   if(m.r==='u')return `<div class="wp-txt">${esc(m.t).replace(/\n/g,'<br>')}</div>${(m.files||[]).length?`<div class="wp-files">${m.files.map(n=>`<span class="wp-file">${ic('doc',13)} ${esc(n)}</span>`).join('')}</div>`:''}`;
   if(m.st==='thinking'&&!m.t)return '<div class="wp-typing" aria-label="Thinking"><i></i><i></i><i></i></div>'+(m.live&&m.live.length?'<ul class="wp-live">'+m.live.slice(-4).map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'<small class="wp-live">'+(Date.now()-m.at>4000?'Working on it…':'Thinking…')+'</small>');
@@ -3303,7 +3309,7 @@ let crmId=null,crmSeq=0,wfId=null,wfSeq=0,cosSeq=0,pbId=null,pbSeq=0,inbId=null,
 const CRM_KIND={history:'Update',note:'Note',stage:'Stage',email:'Email',draft:'Draft',approval:'Approval',agent:'Agent',task:'Task',visit:'Visit',open:'Opened',click:'Click',form:'Form',workflow:'Workflow',whatsapp:'WhatsApp',sms:'SMS',webchat:'Web chat',telegram:'Telegram',slack:'Slack',whatsapp_qr:'WhatsApp QR'};
 function crmWhen(t){try{return new Date(t).toLocaleString()}catch(e){return ''}}
 function crmCards(d){
-  const top=(d.by_source&&d.by_source[0])||{source:'—',count:0};
+  const top=(d.by_source&&d.by_source[0])||{source:'-',count:0};
   const rate=d.conversion?Math.round(d.conversion.rate*100):0;
   const src=(d.by_source||[]).map(s=>esc(s.source)+' '+s.count).join(' · ')||'No leads yet';
   const st=(d.by_stage||[]).map(s=>esc(s.stage)+' '+s.count).join(' · ');
@@ -3311,7 +3317,7 @@ function crmCards(d){
     <section class="card"><span class="crm-k">Won</span><b>${rate}%</b><small class="muted">${d.conversion?d.conversion.won:0} of ${d.leads||0}</small></section>
     <section class="card"><span class="crm-k">Top source</span><b>${esc(top.source)}</b><small class="muted">${top.count}</small></section>
     <section class="card"><span class="crm-k">Tracking</span><b>${(d.tracking&&d.tracking.page_views)||0}</b><small class="muted">${(d.tracking&&d.tracking.opens)||0} opens · ${(d.tracking&&d.tracking.clicks)||0} clicks</small></section></div>
-    <p class="muted">By source: ${src}</p><p class="muted">By stage: ${st||'—'}</p>`}
+    <p class="muted">By source: ${src}</p><p class="muted">By stage: ${st||'-'}</p>`}
 async function crmPage(){
   const host=$('#crmPage');if(!host)return;
   if(!SYNC.token){host.innerHTML='<div class="empty">Sign in to see your contacts.</div>';return}
@@ -3333,7 +3339,7 @@ async function crmPage(){
     const events=(tl.events||[]).map(e=>`<li><div><span class="crm-k">${esc(CRM_KIND[e.kind]||e.kind)}</span><br><small class="muted">${esc(crmWhen(e.at))}</small></div><div><b>${esc(e.title||'')}</b>${e.detail?`<div class="muted">${esc(e.detail)}</div>`:''}</div></li>`).join('');
     host.innerHTML=`<p><button type="button" class="btn gh sm" data-act="crmBack">All contacts</button></p>
       <div class="req-h"><div><b>${esc(L.name||L.email||('Contact #'+L.id))}</b><div class="muted">${esc(L.email||'')} ${L.company?'· '+esc(L.company):''}</div></div><span class="pill">${esc(L.stage||L.status||'')}</span></div>
-      <p class="muted">Source ${esc(L.source||'—')} · Consent ${esc(L.consent||'Unknown')}${L.first_touch&&L.first_touch.utm&&L.first_touch.utm.utm_campaign?' · Campaign '+esc(L.first_touch.utm.utm_campaign):''}</p>
+      <p class="muted">Source ${esc(L.source||'-')} · Consent ${esc(L.consent||'Unknown')}${L.first_touch&&L.first_touch.utm&&L.first_touch.utm.utm_campaign?' · Campaign '+esc(L.first_touch.utm.utm_campaign):''}</p>
       ${tr.opted_out?'<p>This contact opted out. Opens, clicks and visit tracking stay off.</p>':`<p class="muted">Page visit link (add it to a page or email you send yourself). Opens and clicks are recorded only after you put tracking on a draft and approve that draft.</p><input readonly value="${esc(location.origin+(tr.visit_path||''))}" aria-label="Page visit link" style="width:100%">`}
       <h3 class="sh">Timeline</h3>${events?'<ul class="crm-tl">'+events+'</ul>':'<p class="muted">Nothing on this timeline yet.</p>'}
       <form class="crm-form" id="crmNote"><input name="text" required placeholder="Add a note" aria-label="Note" maxlength="2000"><button class="btn dk">Save note</button></form>
@@ -3685,7 +3691,7 @@ async function wpSend(text,retryOf,opt){opt=opt||{};
 const WP_LABEL={crm:'CRM',app:'Custom app',research:'Researcher',finance:'Analyst',support:'Support',social:'Social',changeslip:'Change orders',formfirst:'Lead replies',afterjob:'Reviews',nudge:'Follow-ups',openping:'Quote tracker',partping:'Parts tracker'};
 const wpLabel=a=>a.label!=null?a.label:(WP_LABEL[a.kind]||'Agent');
 function wpHash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
-// thin geometric mark for an agent — one icon per kind, not a cartoon face
+// thin geometric mark for an agent, one icon per kind, not a cartoon face
 function wpFace(seed,size=40){
   const kind=String(seed).split(':')[0];
   const name=(KIND[kind]||['orbit'])[0];
@@ -3807,7 +3813,7 @@ async function wpCnLoad(){if(!SYNC.token)return;
   if(typeof wpApRefresh==='function')wpApRefresh()}
 let wpCnLast='';
 // ---------- Composio account (no key on the server): sign in once, then connect apps in that account ----------
-// Composio's app sign-in page doesn't come back to AaaS, so after opening it we check every few seconds.
+// Composio's app sign-in page doesn't come back to AIdentify, so after opening it we check every few seconds.
 function wpCfyPoll(slug,id,w,onEnd){const my=(wpCfyPoll.n=(wpCfyPoll.n||0)+1),end=Date.now()+10*60e3;let closedChecks=0;
   const tick=async()=>{if(my!==wpCfyPoll.n)return;let closed=false;try{closed=!w||w.closed}catch(e){}
     try{const r=await SYNC.api('/api/connectors/account/check?slug='+encodeURIComponent(slug));if(r.connected){try{w&&w.close()}catch(e){}wpCnDone({type:'as-conn',ok:true,c:r.id||id});onEnd&&onEnd(true);return}}catch(e){}
@@ -3953,10 +3959,10 @@ function wpCnLayer(html,label){const ov=$('#ov');if(!ov)return;let L=$('#wpCnOv'
 function wpCnClose(){const L=$('#wpCnOv');L&&L.remove()}
 function wpCnOpen(id){const x=wpCnAll().find(c=>c.id===id);if(!x)return;const st=wpCnState(id),on=!!st,su=(wpCnSrv&&wpCnSrv.setup[id])||{},acct=wpCnSrv&&wpCnSrv.on.get(id),m=wpCnMsg[id];
   const keyForm=!on&&wpCnKey===id&&su.key?`<form id="wpCnKf" class="wp-ed wp-cnkf" novalidate>${su.help?`<p class="wp-cnfine" style="margin:0 0 8px">${esc(su.help)}</p>`:''}${su.key.map(f=>`<label class="wp-f"><span>${esc(f.l)}</span><input name="${esc(f.n)}" type="${f.n==='user'?'email':'password'}" autocomplete="off" required></label>`).join('')}
-     <div class="acts"><a class="btn gh sm" href="${esc(su.help&&id==='gmail'?'https://myaccount.google.com/apppasswords':(WP_CN_SITE[id]||'#'))}" target="_blank" rel="noopener">Where do I find this?</a><button class="btn dk sm">Save and connect</button></div><small class="wp-cnfine" style="margin:0">Stored encrypted on the AaaS server. It is never shown again, not even to admins.</small></form>`:'';
+     <div class="acts"><a class="btn gh sm" href="${esc(su.help&&id==='gmail'?'https://myaccount.google.com/apppasswords':(WP_CN_SITE[id]||'#'))}" target="_blank" rel="noopener">Where do I find this?</a><button class="btn dk sm">Save and connect</button></div><small class="wp-cnfine" style="margin:0">Stored encrypted on the AIdentify server. It is never shown again, not even to admins.</small></form>`:'';
   wpCnLayer(`<header class="wp-cnh">${wpLogo(x,30,st)}<div class="wp-cnt"><b>${esc(x.name)}</b><small>${st==='on'?`<span class="wp-conntag on"><i class="wp-cdot on"></i>${acct&&acct.acct?'Connected as '+esc(acct.acct):'Connected'}</span>`:st==='pv'?`<span class="wp-conntag pv"><i class="wp-cdot pv"></i>Signed in · preview</span>`:esc(x.cat)+(x.by&&x.by!==x.name?' · by '+esc(x.by):'')}</small></div>
     ${on?`<button type="button" class="btn gh" data-act="wpCnDel" data-k="${esc(id)}">Disconnect</button>`:`<button type="button" class="btn dk wp-conn" data-act="wpCnAdd" data-k="${esc(id)}">Connect</button>`}</header>
-    ${st==='pv'?`<div class="wp-cnnote" role="status">You signed in to ${esc(x.name)} on ${esc(wpDate(wpPsign()[id]))}. This preview has no AaaS server, so agents can’t use ${esc(x.name)} yet. On your deployed site the same Connect turns this green.</div>`:''}
+    ${st==='pv'?`<div class="wp-cnnote" role="status">You signed in to ${esc(x.name)} on ${esc(wpDate(wpPsign()[id]))}. This preview has no AIdentify server, so agents can’t use ${esc(x.name)} yet. On your deployed site the same Connect turns this green.</div>`:''}
     ${!on&&su.sub?`<label class="wp-f wp-cnsub"><span>${esc(su.sub)}</span><input id="wpCnSub" placeholder="${id==='shopify'?'your-store (from your-store.myshopify.com)':'your-company (from your-company.zendesk.com)'}" value="${esc(wpMk.sub||'')}"></label>`:''}
     ${m&&m.t?`<div class="wp-cnnote${m.err?' err':''}" role="status">${esc(m.t)}${m.link?`<a class="btn dk sm wp-cnopen" href="${esc(m.link)}" target="_blank" rel="noopener">Open ${esc(x.name)} sign-in</a>`:''}${m.ask?`<div class="acts l wp-cnask"><button type="button" class="btn dk sm" data-act="wpCnMark" data-k="${esc(id)}">Yes, I signed in</button><button type="button" class="btn gh sm" data-act="wpCnAdd" data-k="${esc(id)}">Open sign-in again</button></div>`:''}</div>`:''}
     ${keyForm}
@@ -3965,10 +3971,10 @@ function wpCnOpen(id){const x=wpCnAll().find(c=>c.id===id);if(!x)return;const st
     <p class="wp-cnlab">About this Connector</p>
     <div class="wp-cnbox">
      <div><span>${ic(x.icon==='mail'?'folder':x.icon,18)}</span><p><b>${esc(x.cap)}</b><small>${esc(x.d)}</small></p></div>
-     <div><span>${ic('lock',18)}</span><p><b>We never train on your data</b><small>AaaS does not train models on your ${esc(x.name)} data.</small></p></div>
+     <div><span>${ic('lock',18)}</span><p><b>We never train on your data</b><small>AIdentify does not train models on your ${esc(x.name)} data.</small></p></div>
      <div><span>${ic('shield',18)}</span><p><b>Your data stays in ${esc(x.name)}</b><small>We don’t store copies of your ${esc(x.name)} content. Agents look it up in real time when you ask.</small></p></div>
     </div>
-    <p class="wp-cnfine">${su.via==='composio'?'Sign-in and access tokens are handled securely by Composio. ':''}${x.custom?'Custom connectors are added by you.':'Third-party connectors are not built or maintained by AaaS.'} Use caution when granting access to external services. Review the permissions before connecting.</p>`,x.name);
+    <p class="wp-cnfine">${su.via==='composio'?'Sign-in and access tokens are handled securely by Composio. ':''}${x.custom?'Custom connectors are added by you.':'Third-party connectors are not built or maintained by AIdentify.'} Use caution when granting access to external services. Review the permissions before connecting.</p>`,x.name);
   const L=$('#wpCnOv');L.dataset.k=id;const sb=$('#wpCnSub');if(sb)sb.oninput=()=>{wpMk.sub=sb.value};
   const kf=$('#wpCnKf');if(kf){if(wpCnKeyVals&&wpCnKeyVals.id===id)kf.querySelectorAll('input').forEach(i=>{if(i.type!=='password'&&wpCnKeyVals.f[i.name])i.value=wpCnKeyVals.f[i.name]});kf.querySelector('input').focus();kf.onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(kf));wpCnKeyVals={id,f};
     if(Object.values(f).some(v=>!String(v).trim())){wpCnMsg[id]={t:'Fill in every field.',err:1};wpCnOpen(id);return}
@@ -4006,7 +4012,7 @@ function wpCnCustom(){wpCnImg=null;
 }
 let wpCnKeyVals=null;
 function wpCnAdd(id,pw){const x=wpCnAll().find(c=>c.id===id);if(!x||x.custom||wpHasConn(id))return;const site=WP_CN_SITE[id];
-  if(!SYNC.token){ // no AaaS server here (preview): open the service's official page; the sign-in itself runs on the server
+  if(!SYNC.token){ // no AIdentify server here (preview): open the service's official page; the sign-in itself runs on the server
     // inside a sandboxed preview a sized pop-up can be refused, so fall back to a normal new window (as Run does)
     let w=null;const feat='popup=yes,width=540,height=720,left='+Math.max(0,Math.trunc((screen.width-540)/2))+',top='+Math.max(0,Math.trunc((screen.height-720)/2));
     if(site){try{w=window.open(site,'as_oauth',feat)}catch(e){}if(!w){try{w=window.open(site,'_blank')}catch(e){}}}
@@ -4040,10 +4046,10 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#wpCnOv')){e.stopI
 /* ---------- starter knowledge bases: one perspective per role ---------- */
 const KB_STARTER={
  crm:[
-  ['CRM Agent playbook','How I run the CRM:\n1. New enquiry → add a lead with every detail given (name, contact, company, source, interest, budget, timeline, consent). If the email or phone matches an existing lead or customer, show both and ask — never merge on my own.\n2. Qualify: score Hot, Warm or Cold with a one-line rationale and list missing information. Never invent budget, need or intent.\n3. Qualified and buying → create a deal at the right stage with value (as an estimate), owner, expected close date and next action.\n4. Every contact attempt is an Activity. Follow-ups are drafts (status "Draft – needs approval") until the user approves; I never say a message was sent unless the provider confirmed it.\n5. When the lead becomes a customer, convert it (no duplicate record) and keep its history.\n6. Create Tasks with due dates for every promised next step; flag overdue ones.\n7. Reports come only from stored records and computed totals.'],
+  ['CRM Agent playbook','How I run the CRM:\n1. New enquiry → add a lead with every detail given (name, contact, company, source, interest, budget, timeline, consent). If the email or phone matches an existing lead or customer, show both and ask, never merge on my own.\n2. Qualify: score Hot, Warm or Cold with a one-line rationale and list missing information. Never invent budget, need or intent.\n3. Qualified and buying → create a deal at the right stage with value (as an estimate), owner, expected close date and next action.\n4. Every contact attempt is an Activity. Follow-ups are drafts (status "Draft – needs approval") until the user approves; I never say a message was sent unless the provider confirmed it.\n5. When the lead becomes a customer, convert it (no duplicate record) and keep its history.\n6. Create Tasks with due dates for every promised next step; flag overdue ones.\n7. Reports come only from stored records and computed totals.'],
   ['Qualification rules','Hot: clear requirement, purchase timeline within 30 days, and budget information given.\nWarm: genuine interest but timeline 1–3 months, or budget/decision-maker missing.\nCold: early research, no timeline, vague need, or low intent.\nAlways record: category, requirements, timeline, budget (only if stated), rationale, next action, confidence (High/Medium/Low), and missing information to clarify.'],
-  ['Follow-up sequence and templates','Schedule: Day 0 (same day), Day 3, Day 7, Day 14. Stop when the lead replies, books, opts out, or the record is Converted, Archived, Won or Lost. Respect consent, preferred channel and quiet hours (no messages 9 pm–9 am).\nDay 0: "Hi {first_name}, thanks for your enquiry about {interest}. {one useful detail}. Would {two time options} work for a quick call?"\nDay 3: "Hi {first_name}, following up on {interest} — happy to answer questions or share examples."\nDay 7: "Hi {first_name}, should I keep {interest} open for you, or is now not the right time?"\nDay 14: "Hi {first_name}, I\'ll close this for now — reply anytime and I\'ll pick it up."'],
-  ['Pipeline stages','New Lead → Contacted → Qualified → Meeting Scheduled → Proposal Sent → Negotiation → Won / Lost.\nMove a deal only on evidence (a reply, a booked meeting, a sent proposal). Lost needs a loss reason (price, timing, competitor, no response, not a fit). Probability and value are estimates until Won — say so in reports.'],
+  ['Follow-up sequence and templates','Schedule: Day 0 (same day), Day 3, Day 7, Day 14. Stop when the lead replies, books, opts out, or the record is Converted, Archived, Won or Lost. Respect consent, preferred channel and quiet hours (no messages 9 pm–9 am).\nDay 0: "Hi {first_name}, thanks for your enquiry about {interest}. {one useful detail}. Would {two time options} work for a quick call?"\nDay 3: "Hi {first_name}, following up on {interest}, happy to answer questions or share examples."\nDay 7: "Hi {first_name}, should I keep {interest} open for you, or is now not the right time?"\nDay 14: "Hi {first_name}, I\'ll close this for now, reply anytime and I\'ll pick it up."'],
+  ['Pipeline stages','New Lead → Contacted → Qualified → Meeting Scheduled → Proposal Sent → Negotiation → Won / Lost.\nMove a deal only on evidence (a reply, a booked meeting, a sent proposal). Lost needs a loss reason (price, timing, competitor, no response, not a fit). Probability and value are estimates until Won, say so in reports.'],
   ['Reports I can give','Total leads; leads by source, status and owner; Hot/Warm/Cold split; follow-ups drafted vs approved; overdue tasks; pipeline value by stage (estimate); won and lost deals with reasons; lead-to-customer conversion (customers converted ÷ leads). I only quote numbers computed from the records and label any estimate or recommendation.']],
  research:[
   ['Research playbook','How I research:\n1. Restate the question and what a good answer looks like (decision, comparison, summary).\n2. Search primary sources first: official sites, filings, standards bodies, peer-reviewed work. Then trusted press. Avoid content farms.\n3. Capture every claim with its source and date. Prefer sources from the last 12 months for fast-moving topics.\n4. Cross-check numbers with a second independent source. If sources disagree, show both and say which is more credible and why.\n5. Deliver: 3-line summary first, then findings, then open questions and confidence (high / medium / low).'],
@@ -4053,13 +4059,13 @@ const KB_STARTER={
   ['Budget and report templates','Monthly report: Revenue · Expenses by category · Net · Cash on hand · Runway · 3 notable changes · Actions.\nBudget: category, monthly limit, actual, variance, note. Review weekly; alert at 80% of a limit.\nInvoice follow-up: day 1 friendly reminder, day 7 second reminder with copy of invoice, day 14 call or escalation.']],
  support:[
   ['Support playbook','How I handle customer messages:\n1. Read the whole thread and the customer\'s history before replying.\n2. Answer from the knowledge base and policies only; never promise refunds, dates or exceptions that are not in policy.\n3. Tone: warm, short, specific. Use the customer\'s name. One clear next step per reply.\n4. Escalate to a person when: the customer is angry twice, money over the refund limit, legal or safety issues, or I am unsure.\n5. Close the loop: confirm the fix and ask if anything else is needed.'],
-  ['Reply templates','Acknowledge: "Thanks for reaching out, {name}. I\'m looking into this now and will update you by {time}."\nResolved: "Good news, {name} — {what was fixed}. If anything else comes up, just reply here."\nRefund (within policy): "I\'ve started a refund of {amount}. It usually reaches your account in 5-7 working days."\nEscalation: "I\'ve passed this to {team/person} who can help directly. They\'ll contact you by {time}."']],
+  ['Reply templates','Acknowledge: "Thanks for reaching out, {name}. I\'m looking into this now and will update you by {time}."\nResolved: "Good news, {name}, {what was fixed}. If anything else comes up, just reply here."\nRefund (within policy): "I\'ve started a refund of {amount}. It usually reaches your account in 5-7 working days."\nEscalation: "I\'ve passed this to {team/person} who can help directly. They\'ll contact you by {time}."']],
  social:[
-  ['Social media playbook','How I plan content:\n- Pillars: 40% useful tips, 30% proof (results, reviews, behind the scenes), 20% offers, 10% personal/brand.\n- Cadence: 3-5 posts a week per channel; post when your audience is online (check last 30 days of insights).\n- Every post: one idea, a hook in the first line, a clear call to action, 3-5 relevant hashtags (not 30).\n- Reply to comments within a few hours; hide spam, never argue publicly — move complaints to DM.\n- Monthly review: reach, saves/shares, clicks, follower growth; repeat what worked.'],
+  ['Social media playbook','How I plan content:\n- Pillars: 40% useful tips, 30% proof (results, reviews, behind the scenes), 20% offers, 10% personal/brand.\n- Cadence: 3-5 posts a week per channel; post when your audience is online (check last 30 days of insights).\n- Every post: one idea, a hook in the first line, a clear call to action, 3-5 relevant hashtags (not 30).\n- Reply to comments within a few hours; hide spam, never argue publicly, move complaints to DM.\n- Monthly review: reach, saves/shares, clicks, follower growth; repeat what worked.'],
   ['Post templates','Tip: "{Problem}? Try this: {tip}. Save this for later."\nProof: "Before → after: {result}. Here\'s what we changed: {3 bullets}."\nOffer: "{Offer} until {date}. {How to claim}."\nQuestion: "Which would you choose: {A} or {B}? Tell us below."']],
  formfirst:[
-  ['Lead reply playbook','How I handle website enquiries:\n1. Reply within 5 minutes, day or night — speed wins most leads.\n2. Thank them, confirm what they asked for, and ask TWO qualifying questions only: what they need and when they need it (plus budget if it matters).\n3. Score the lead: Hot (needs it within 2 weeks, clear budget), Warm (1-3 months), Cold (just browsing).\n4. Give the owner a one-screen summary: name, contact, need, timing, score, suggested next step.\n5. Never quote a price unless a price list is in my knowledge.'],
-  ['Enquiry reply templates','First reply: "Hi {name}, thanks for getting in touch about {service}. To point you the right way: 1) {question 1} 2) {question 2}. We usually reply within the hour."\nHot lead hand-off: "{name} wants {service} by {date}, budget {budget}. Call today."\nNo reply after 2 days: "Hi {name}, just checking you saw my last message — happy to help when you\'re ready."']],
+  ['Lead reply playbook','How I handle website enquiries:\n1. Reply within 5 minutes, day or night, speed wins most leads.\n2. Thank them, confirm what they asked for, and ask TWO qualifying questions only: what they need and when they need it (plus budget if it matters).\n3. Score the lead: Hot (needs it within 2 weeks, clear budget), Warm (1-3 months), Cold (just browsing).\n4. Give the owner a one-screen summary: name, contact, need, timing, score, suggested next step.\n5. Never quote a price unless a price list is in my knowledge.'],
+  ['Enquiry reply templates','First reply: "Hi {name}, thanks for getting in touch about {service}. To point you the right way: 1) {question 1} 2) {question 2}. We usually reply within the hour."\nHot lead hand-off: "{name} wants {service} by {date}, budget {budget}. Call today."\nNo reply after 2 days: "Hi {name}, just checking you saw my last message, happy to help when you\'re ready."']],
  afterjob:[
   ['Review request playbook','How I collect reviews:\n1. Send one satisfaction question 2-24 hours after the job is marked done: "How did we do, 1 to 5?"\n2. Score 4-5: thank them and send your Google review link.\n3. Score 1-3: do NOT send the review link. Thank them, ask what went wrong, and alert the owner privately the same day.\n4. One reminder after 3 days if there is no reply; never more than two messages per job.\n5. Track: response rate, average score, reviews posted, complaints resolved.'],
   ['Message templates','Ask: "Hi {name}, thanks for choosing us for {job}. How did we do? Reply 1-5."\nHappy (4-5): "That\'s great to hear! Would you share it on Google? It takes 30 seconds: {review link}"\nUnhappy (1-3): "I\'m sorry it wasn\'t right. What should we have done better? {owner} will personally follow up."']],
@@ -4067,14 +4073,14 @@ const KB_STARTER={
   ['Follow-up playbook','How I follow up on quotes and leads:\n- Sequence: Day 0 send, Day 3 friendly check-in, Day 7 add value (answer a common question or offer a call), Day 14 polite last message.\n- Stop immediately when they reply, book, or say no.\n- Each message is short (under 80 words), personal, and has one question.\n- Never pressure or fake urgency. Offers only if they are real and in my knowledge.\n- Log every touch so the owner can see where each lead stands.'],
   ['Follow-up templates','Day 3: "Hi {name}, did the quote for {job} make sense? Happy to adjust anything."\nDay 7: "Quick thought on {job}: {useful tip}. Want me to hold a slot for you?"\nDay 14: "I\'ll close this out for now, {name}. If {job} comes back up, just reply and we\'ll pick it up."']],
  openping:[
-  ['Quote tracking playbook','How I track quotes:\n- Every quote gets: customer, job, amount, date sent, a tracked link, and a status (sent, opened, viewed again, accepted, declined, expired).\n- Hot signal: opened 2+ times in 48 hours — tell the owner to call now.\n- Not opened in 3 days: resend with a short note. Opened but no reply in 5 days: nudge.\n- Quotes expire after 30 days unless stated otherwise; send a renewal before expiry.\n- Weekly summary: quotes out, value pending, win rate, average days to decision.'],
-  ['Quote message templates','Send: "Hi {name}, here\'s your quote for {job}: {link}. It\'s valid until {date}."\nOpened twice: (to owner) "{name} looked at the {job} quote twice today — good time to call."\nRenewal: "Your quote for {job} expires on {date}. Want me to keep the price for another 2 weeks?"']],
+  ['Quote tracking playbook','How I track quotes:\n- Every quote gets: customer, job, amount, date sent, a tracked link, and a status (sent, opened, viewed again, accepted, declined, expired).\n- Hot signal: opened 2+ times in 48 hours, tell the owner to call now.\n- Not opened in 3 days: resend with a short note. Opened but no reply in 5 days: nudge.\n- Quotes expire after 30 days unless stated otherwise; send a renewal before expiry.\n- Weekly summary: quotes out, value pending, win rate, average days to decision.'],
+  ['Quote message templates','Send: "Hi {name}, here\'s your quote for {job}: {link}. It\'s valid until {date}."\nOpened twice: (to owner) "{name} looked at the {job} quote twice today, good time to call."\nRenewal: "Your quote for {job} expires on {date}. Want me to keep the price for another 2 weeks?"']],
  partping:[
   ['Parts tracking playbook','How I track part orders:\n- Each order: customer, job, part (name and number), supplier, order date, ETA, status (ordered, shipped, delayed, arrived, fitted).\n- The customer gets a status link instead of calling; update it whenever the status changes.\n- ETA passes with no update: chase the supplier and tell the customer the new date the same day.\n- When the part arrives, message the customer to book the fitting within 24 hours.\n- Weekly: open orders, late orders, average delay by supplier.'],
-  ['Customer update templates','Ordered: "Hi {name}, we\'ve ordered your {part}. Expected {ETA}. Track it here: {link}."\nDelayed: "Quick update: the supplier moved {part} to {new ETA}. Sorry for the wait — we\'ll confirm as soon as it ships."\nArrived: "Your {part} is in! When suits you for fitting? Reply with a day."']],
+  ['Customer update templates','Ordered: "Hi {name}, we\'ve ordered your {part}. Expected {ETA}. Track it here: {link}."\nDelayed: "Quick update: the supplier moved {part} to {new ETA}. Sorry for the wait, we\'ll confirm as soon as it ships."\nArrived: "Your {part} is in! When suits you for fitting? Reply with a day."']],
  changeslip:[
   ['Change order playbook','How I handle mid-job changes:\n1. Write it down before doing the extra work: what changed, why, the price, and the effect on the finish date.\n2. Send the customer a change slip link to Accept or Decline; no work starts on the change until it is accepted.\n3. Keep a receipt and an audit trail (who accepted, when, from which device).\n4. Add accepted slips to the final invoice automatically; declined slips are archived, not deleted.\n5. Typical reasons: hidden damage found, customer request, material price change, extra hours.'],
-  ['Change slip templates','Slip: "Change for {job}: {what changed}. Price {amount}. Adds {days} day(s). Accept or decline: {link}."\nAccepted: "Thanks {name}, the change is approved. We\'ll start on it {when}. Receipt: {link}."\nDeclined: "No problem, {name} — we\'ll continue with the original plan."']]
+  ['Change slip templates','Slip: "Change for {job}: {what changed}. Price {amount}. Adds {days} day(s). Accept or decline: {link}."\nAccepted: "Thanks {name}, the change is approved. We\'ll start on it {when}. Receipt: {link}."\nDeclined: "No problem, {name}, we\'ll continue with the original plan."']]
 };
 const KB_DEFAULT_NAMES=['CRM Agent','Research Agent','Finance Agent','Support Agent','Social Agent','FormFirst Agent','AfterJob Agent','Nudge Agent','OpenPing Agent','PartPing Agent','ChangeSlip Agent'];
 const kbBusy=new Set();
@@ -4142,9 +4148,9 @@ Your ${pl} right now (newest first): ${L.length?' ('+L.length+' total)\n'+L.slic
 function appSpecAll(){
   const L=agents.filter(a=>APP_ACT[a.kind]||a.bp);
   const chief=`\nCHIEF ACTIONS (you are Chief of Staff, the orchestrator). End your reply with one line per action:
-- Create a new agent when the user asks for one, or when work needs a specialist no current agent covers: <<DO: Chief.create_agent || {"name":"Short Name Agent","requirements":"everything it must do: its records, fields, statuses, rules, thresholds, messages — in the user's words, as complete as possible"}>>. It gets its own records app and a written knowledge base automatically (about a minute).
+- Create a new agent when the user asks for one, or when work needs a specialist no current agent covers: <<DO: Chief.create_agent || {"name":"Short Name Agent","requirements":"everything it must do: its records, fields, statuses, rules, thresholds, messages, in the user's words, as complete as possible"}>>. It gets its own records app and a written knowledge base automatically (about a minute).
 - Teach an agent lasting knowledge (prices, policies, processes, templates, supplier lists): <<DO: Chief.add_knowledge || {"agent":"Agent name","title":"Short title","text":"the full text to remember"}>>.
-Do not ask the user to install or deploy FormFirst, AfterJob, Nudge, OpenPing, PartPing or ChangeSlip. Those workflows already live in AaaS; share the customer link. Your agents now: ${agents.filter(a=>!a._new).map(a=>a.name+(a.label?' ('+a.label+')':'')+': '+String(a.d||'').replace(/\s+/g,' ').slice(0,90)+' · '+(a.kb||[]).length+' knowledge docs').join('; ')}\n`;
+Do not ask the user to install or deploy FormFirst, AfterJob, Nudge, OpenPing, PartPing or ChangeSlip. Those workflows already live in AIdentify; share the customer link. Your agents now: ${agents.filter(a=>!a._new).map(a=>a.name+(a.label?' ('+a.label+')':'')+': '+String(a.d||'').replace(/\s+/g,' ').slice(0,90)+' · '+(a.kb||[]).length+' knowledge docs').join('; ')}\n`;
   if(!L.length)return chief;
   return chief+`\nACTING THROUGH YOUR AGENTS
 You can do work in the agents' apps for the user. End your reply with one line per action: <<DO: Agent name.action || {"key":"value"}>>. Use only real details from the user, never placeholders; ask in one line if a required detail is missing.
@@ -4305,7 +4311,7 @@ function appCards(m){
     const cp=(x.copy||[]).map(c=>`<div class="code"><code>${esc(c[1])}</code><button type="button" data-act="copy" data-t="${esc(c[1])}">Copy</button></div>`).join('');
     const lk=a&&LIVE_KINDS.includes(a.kind)&&a.kind!=='formfirst',nm=lk?APP_ACT[a.kind].app:'';
     const ffit=a&&a.kind==='formfirst'&&x.rid!=null?appList(a).find(y=>y.id===x.rid):null;
-    const note=lk?(SYNC.token?`<p class="wp-actn">Saved in AaaS; customer links work from this server. To add it to your real ${esc(nm)} app instead, connect ${esc(nm)} in ${esc(a.name)}’s settings.</p>`:`<p class="wp-actn">Saved in AaaS. This preview has no server, so share links don’t open for customers yet; use “Customer page” to try the customer side. On your deployed AaaS, links are live and ${esc(a.name)} can work inside your real ${esc(nm)} app.</p>`):'';
+    const note=lk?(SYNC.token?`<p class="wp-actn">Saved in AIdentify; customer links work from this server. To add it to your real ${esc(nm)} app instead, connect ${esc(nm)} in ${esc(a.name)}’s settings.</p>`:`<p class="wp-actn">Saved in AIdentify. This preview has no server, so share links don’t open for customers yet; use “Customer page” to try the customer side. On your deployed AIdentify, links are live and ${esc(a.name)} can work inside your real ${esc(nm)} app.</p>`):'';
     return `<div class="wp-act">${ic('check',14)}<div><small>${esc(x.ag||'')}${st?' · '+esc(st):''}</small><b>${esc(x.t)}</b>${sub?`<em>${esc(String(sub).slice(0,160))}</em>`:''}${cp}${btns?`<span class="wp-actb">${btns}</span>`:''}${note}${ffit?ffCard(a,ffit):''}</div></div>`;
   }).join('')}</div>`;
 }
@@ -4323,7 +4329,7 @@ async function kbBuild(a){
   if(kbBusy.has(a.id))return;kbBusy.add(a.id);if(tab==='My Workplace'&&wpSet===a.id)renderTab();
   const base=kbFromProfile(a);let docs=null;
   try{
-    const prompt=`You are setting up the starting knowledge base for an AI agent.\nAgent name: ${a.name}\nLabel: ${a.label||''}\nWhat it does: ${a.d||''}\nSkill area: ${(KINFO[a.kind]||KINFO.research).desc}\n\nWrite 3 short knowledge documents from THIS agent's perspective that make it useful on day one: (1) "${a.name} playbook" — how it does its job step by step, what it checks, when it asks the user or escalates; (2) "What to keep track of" — the facts, records and dates it should collect and remember for the user, as a checklist; (3) "Templates and examples" — ready-to-use message, list or report templates with {placeholders}. Practical, specific to its role, no fluff, no invented personal facts about the user. Each 600-1200 characters.\nReturn ONLY JSON: [{"title":"...","text":"..."}]`;
+    const prompt=`You are setting up the starting knowledge base for an AI agent.\nAgent name: ${a.name}\nLabel: ${a.label||''}\nWhat it does: ${a.d||''}\nSkill area: ${(KINFO[a.kind]||KINFO.research).desc}\n\nWrite 3 short knowledge documents from THIS agent's perspective that make it useful on day one: (1) "${a.name} playbook", how it does its job step by step, what it checks, when it asks the user or escalates; (2) "What to keep track of", the facts, records and dates it should collect and remember for the user, as a checklist; (3) "Templates and examples", ready-to-use message, list or report templates with {placeholders}. Practical, specific to its role, no fluff, no invented personal facts about the user. Each 600-1200 characters.\nReturn ONLY JSON: [{"title":"...","text":"..."}]`;
     let text='';
     if(SYNC.token){const r=await SYNC.api('/api/agents/kb/generate',{aid:a.id,prompt});text=r.text||''}
     else{let sample=null;try{sample=window.claude&&await claude.use('sample')}catch(e){}if(sample)text=(await sample(prompt,{cache:false})).text||''}
@@ -4389,7 +4395,7 @@ function wpSetHtml(){
     <div class="wp-ed-av"><button type="button" class="wp-ava-btn" data-act="wpAvOpen" aria-label="Edit avatar" aria-expanded="${wpAvOpenSt}"><span id="wpEdAva">${wpAva({...a,avatar:wpAvTmp},84)}</span><span class="wp-ava-tip">Edit Avatar</span></button></div>
     <div class="wp-avpick${wpAvOpenSt?'':' hide'}" id="wpAvPick"><div class="wp-avgrid" id="wpAvGrid"></div>
       <div class="acts l"><button type="button" class="btn gh sm" data-act="wpAvMore">Show more</button><label class="btn gh sm wp-up">Upload photo<input type="file" accept="image/*" id="wpAvFile" hidden></label>${wpAvTmp?'<button type="button" class="btn gh sm" data-act="wpAvReset">Use default</button>':''}</div></div>
-    ${isNew?`<div class="wp-setsec wp-build"><p class="wp-lab">Build from requirements</p><p class="wp-cando">Describe the agent, or paste a full requirements document. AaaS analyses it and designs the agent: its role, the records it manages, its statuses and rules, and its knowledge base.</p><textarea id="wpReq" rows="5" placeholder="e.g. A CRM agent that captures leads, scores them Hot/Warm/Cold, tracks deals through a pipeline and drafts follow-ups for my approval…" oninput="bpReqText=this.value">${esc(bpReqText)}</textarea><p class="err hide" id="wpReqErr" role="alert"></p><div class="acts l"><button type="button" class="btn gh sm wp-buildgo" data-act="wpBuild" data-id="${a.id}">Analyze &amp; build</button><label class="btn gh sm wp-up">Upload .txt / .md<input type="file" accept=".txt,.md,text/plain,text/markdown" id="wpReqFile" hidden onchange="const f=this.files[0];if(f)f.text().then(t=>{bpReqText=t.slice(0,60000);$('#wpReq').value=bpReqText})"></label></div><p class="wp-cando" id="wpReqSt"></p>${bpDraftHtml(a)}</div>`:''}
+    ${isNew?`<div class="wp-setsec wp-build"><p class="wp-lab">Build from requirements</p><p class="wp-cando">Describe the agent, or paste a full requirements document. AIdentify analyses it and designs the agent: its role, the records it manages, its statuses and rules, and its knowledge base.</p><textarea id="wpReq" rows="5" placeholder="e.g. A CRM agent that captures leads, scores them Hot/Warm/Cold, tracks deals through a pipeline and drafts follow-ups for my approval…" oninput="bpReqText=this.value">${esc(bpReqText)}</textarea><p class="err hide" id="wpReqErr" role="alert"></p><div class="acts l"><button type="button" class="btn gh sm wp-buildgo" data-act="wpBuild" data-id="${a.id}">Analyze &amp; build</button><label class="btn gh sm wp-up">Upload .txt / .md<input type="file" accept=".txt,.md,text/plain,text/markdown" id="wpReqFile" hidden onchange="const f=this.files[0];if(f)f.text().then(t=>{bpReqText=t.slice(0,60000);$('#wpReq').value=bpReqText})"></label></div><p class="wp-cando" id="wpReqSt"></p>${bpDraftHtml(a)}</div>`:''}
     <label class="wp-f"><span>Name</span><input name="name" required maxlength="60" value="${esc(v.name)}"></label>
     <label class="wp-f"><span>Label <em>(optional)</em></span><input name="label" maxlength="30" value="${esc(v.label)}" placeholder="e.g. The Builder"></label>
     <label class="wp-f"><span>Description</span><textarea name="d" rows="6" maxlength="600" placeholder="What should this agent do? e.g. Remembers my home appliances, filter sizes and when I last changed them.">${esc(v.d)}</textarea></label>
@@ -4437,7 +4443,7 @@ async function liveLoad(force){if(!SYNC.token||liveLoading||(liveApps&&!force))r
 const liveOf=k=>(liveApps||[]).find(x=>x.id===k&&x.connected)||null;
 function liveHtml(aid){const a=agents.find(x=>x.id===aid);if(!a||!LIVE_KINDS.includes(a.kind))return '';
   const nm=APP_ACT[a.kind].app;
-  return `<p class="wp-lab">Customer link</p><p class="wp-cando">${esc(a.name)} keeps ${esc(nm)} inside AaaS. Share the link — the customer does not install a separate app.</p><div class="acts l"><button type="button" class="btn dk sm" data-act="adl" data-id="${a.id}">Share link</button></div>`;
+  return `<p class="wp-lab">Customer link</p><p class="wp-cando">${esc(a.name)} keeps ${esc(nm)} inside AIdentify. Share the link, the customer does not install a separate app.</p><div class="acts l"><button type="button" class="btn dk sm" data-act="adl" data-id="${a.id}">Share link</button></div>`;
 }
 async function liveConnect(k,btn){const e=$('#lvErr');e.classList.add('hide');btn.disabled=true;btn.textContent='Connecting…';
   try{await SYNC.api('/api/liveapps/connect',{app:k,base:$('#lvBase').value,email:$('#lvEmail').value,password:$('#lvPass').value,admin_email:$('#lvAEmail')?$('#lvAEmail').value:'',admin_password:$('#lvAPass')?$('#lvAPass').value:''});say(APP_ACT[k].app+' connected');await liveLoad(true)}
@@ -4494,7 +4500,7 @@ function ffCard(a,it){
     if(it.ffId)return `<p class="wp-actn wp-ffok">${ic('check',12)} In FormFirst as lead #${it.ffId}${it.ffForm?' (form “'+esc(it.ffForm)+'”)':''}${it.status==='qualified'&&it.sum&&it.sum.score?' · FormFirst scored it '+esc(it.sum.score.toUpperCase()):''}${it.ffOwner?' · '+esc(it.ffOwner):''}.</p>${it.ffReply&&it.ffStatus!=='done'?`<p class="wp-actn">FormFirst’s reply: “${esc(it.ffReply.slice(0,220))}”</p>`:''}<span class="wp-actb"><a class="btn gh sm" href="${esc(a.ffBase+'/admin/leads/'+it.ffId)}" target="_blank" rel="noopener">Open in FormFirst</a></span>`;
     return `<p class="wp-actn" style="color:var(--err)">Not in FormFirst yet: ${esc(it.ffErr||'sending…')}</p>`+(a.ffLink?`<span class="wp-actb"><a class="btn gh sm" href="${esc(ffPrefill(a,it))}" target="_blank" rel="noopener">Open the form filled in</a></span>`:'');
   }
-  if(!a.ffLink)return `<p class="wp-actn">Saved in AaaS only. To put leads into your FormFirst, connect FormFirst in ${esc(a.name)}’s settings (gear → FormFirst).</p>`;
+  if(!a.ffLink)return `<p class="wp-actn">Saved in AIdentify only. To put leads into your FormFirst, connect FormFirst in ${esc(a.name)}’s settings (gear → FormFirst).</p>`;
   const p=ffParts(a);
   if(it.ffSent)return `<p class="wp-actn wp-ffok">${ic('check',12)} In your FormFirst Leads${it.ffQualified?' with both answers (FormFirst scores it)':''}.${it.ffReply?' FormFirst replied: “'+esc(it.ffReply.slice(0,180))+'”':''}</p><span class="wp-actb"><a class="btn gh sm" href="${esc(p.origin+'/leads')}" target="_blank" rel="noopener">Open FormFirst leads</a></span>`;
   return `<span class="wp-actb"><a class="btn dk sm" href="${esc(ffPrefill(a,it))}" target="_blank" rel="noopener">Send to FormFirst</a></span><p class="wp-actn">Opens your FormFirst form with ${esc(it.name)}’s details filled in. Click <b>Send message</b> there and the lead appears in your FormFirst Leads; FormFirst replies and asks its two questions on that page.</p>`}
@@ -4504,7 +4510,7 @@ const ffKey=a=>{try{return localStorage.getItem(ffKeyK(a))||''}catch(e){return '
 const ffOn=a=>!!(a&&a.kind==='formfirst'&&a.ffBase&&ffKey(a));
 async function ffApi(a,path,body,key){
   let r;try{r=await fetch(a.ffBase+'/api/agent'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(key||ffKey(a)),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
-  catch(e){throw new Error('Couldn’t reach FormFirst. Either it is still running the old code (push formfirst-updated.zip and wait for Vercel to redeploy) or this page can’t reach outside sites (the Claude preview may block them; AaaS on your own Vercel works).')}
+  catch(e){throw new Error('Couldn’t reach FormFirst. Either it is still running the old code (push formfirst-updated.zip and wait for Vercel to redeploy) or this page can’t reach outside sites (the Claude preview may block them; AIdentify on your own Vercel works).')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(r.status===404||r.status===405?'Your FormFirst is still running the old code. Push the files from formfirst-updated.zip to its GitHub repo; Vercel redeploys it in about a minute.':(j.error||('FormFirst answered '+r.status)));return j}
 const ffCap=s=>s?String(s)[0].toUpperCase()+String(s).slice(1):'';
@@ -4551,7 +4557,7 @@ function ffBox(a){
   if(ffOn(a))return `<p class="wp-lab">FormFirst</p><p class="wp-st"><i class="wp-dot ${a.ffErr?'warn':'ok'}"></i>Connected · ${a.ffCount!=null?a.ffCount+' lead'+(a.ffCount===1?'':'s')+' in FormFirst':'not synced yet'}</p>
    <p class="wp-cando">${esc(a.ffBase.replace(/^https?:\/\//,''))} · leads you give ${esc(a.name)} in chat are added to FormFirst, answers are scored by FormFirst, and FormFirst’s leads show up here.${a.ffSynced?' Synced '+ago(a.ffSynced)+'.':''}</p>${a.ffErr?`<p class="err">${esc(a.ffErr)}</p>`:''}
    <div class="acts l"><button type="button" class="btn dk sm" data-act="wpFfSync" data-id="${a.id}">Sync now</button><a class="btn gh sm" href="${esc(a.ffBase)}/admin/leads" target="_blank" rel="noopener">Open FormFirst</a><button type="button" class="btn gh sm" data-act="wpFfDis" data-id="${a.id}">Disconnect</button></div>`;
-  return `<p class="wp-lab">Customer form</p><p class="wp-cando">The enquiry form lives in AaaS. Use Share link — do not ask the customer to install FormFirst.</p><div class="acts l"><button type="button" class="btn dk sm" data-act="adl" data-id="${a.id}">Share link</button></div>`;
+  return `<p class="wp-lab">Customer form</p><p class="wp-cando">The enquiry form lives in AIdentify. Use Share link, do not ask the customer to install FormFirst.</p><div class="acts l"><button type="button" class="btn dk sm" data-act="adl" data-id="${a.id}">Share link</button></div>`;
 }
 async function ffConnect(aid,btn){const a=agents.find(x=>x.id===aid);if(!a)return;const e=$('#ffErr');e.classList.add('hide');
   let base=TXT.end(($('#ffBaseIn').value||'').trim(),'/');const em=(($('#ffEmailIn')||{}).value||'').trim(),pw=($('#ffKeyIn').value||'');let key='';
@@ -4634,7 +4640,7 @@ function bpDo(a,op,args){
     const r={};for(const f of ent.fields){const v=args[f.k]??args[f.label];if(v!=null&&v!=='')r[f.k]=bpClean(f,v)}
     const miss=ent.fields.filter(f=>f.req&&(r[f.k]==null||r[f.k]==='')).map(f=>f.label);if(miss.length)return{err:ent.name+' needs: '+miss.join(', ')+'.'};
     if(r.related){const L=bpLinked(a,r.related);if(L&&L.r.consent==='Opted out'&&/draft|whatsapp|sms|email|follow/i.test((r.type||'')+' '+(r.channel||'')))return{err:bpTitle(L.e,L.r)+' has opted out. No message drafted.'}}
-    const dup=bpDupe(a,ent,r);if(dup&&!args.force)return{err:'Possible duplicate: “'+bpTitle(ent,dup)+'” has the same '+(ent.dupe||[]).filter(k=>r[k]&&dup[k]&&String(r[k]).toLowerCase()===String(dup[k]).toLowerCase()).join('/')+'. Not created — say force to add anyway.',rec:dup,ent};
+    const dup=bpDupe(a,ent,r);if(dup&&!args.force)return{err:'Possible duplicate: “'+bpTitle(ent,dup)+'” has the same '+(ent.dupe||[]).filter(k=>r[k]&&dup[k]&&String(r[k]).toLowerCase()===String(dup[k]).toLowerCase()).join('/')+'. Not created, say force to add anyway.',rec:dup,ent};
     let st=args.status&&ent.statuses.find(s=>s.toLowerCase()===String(args.status).toLowerCase());
     if(!st&&ent.key==='activity'&&r.type==='Follow-up draft')st='Draft – needs approval';
     const n=bpInsert(a,ent,r,'Created from chat',st);return{rec:n,ent,t:ent.name+' added: '+bpTitle(ent,n)}}
@@ -4661,7 +4667,7 @@ function bpStats(a){const out=[];for(const e of a.bp.entities){const L=bpRows(a,
   out.push(line)}return out}
 function bpSpec(a){const bp=a.bp;
   const rec=(e,r)=>'#'+r.id+' '+bpTitle(e,r)+' ['+r.status+'] '+e.fields.filter(f=>r[f.k]!=null&&r[f.k]!==''&&!(e.title||[]).includes(f.k)).map(f=>f.k+'='+String(r[f.k]).replace(/\s+/g,' ').slice(0,80)).join('; ');
-  return `\nYOUR APP (${bp.app}) — you work directly on these records. To act, end your reply with one line per action:
+  return `\nYOUR APP (${bp.app}), you work directly on these records. To act, end your reply with one line per action:
 <<DO: action || {"entity":"lead", ...fields}>>
 Actions: add {entity, ...fields, status?} · update {entity, record, ...fields, status?} · status {entity, record, status} · archive {entity, record} · delete {entity, record}${(bp.convert||[]).length?' · convert {record} ('+bp.convert[0].from+' → '+bp.convert[0].to+')':''}
 "record" is the record's #id, name or email. Lists and fields (use these field keys; select fields only take the listed values):
@@ -4725,19 +4731,19 @@ async function bpAnalyze(aid,btn){
 async function bpDesign(req){
   const R=String(req||'').slice(0,24000);let meta=null,kb=null,how='ai';
   try{
-    const t1=await bpAI(`You are AaaS's agent architect. Analyse the requirements below and design ONE AI agent that does this work inside AaaS, with its own small data app it manages from chat.
+    const t1=await bpAI(`You are AIdentify's agent architect. Analyse the requirements below and design ONE AI agent that does this work inside AIdentify, with its own small data app it manages from chat.
 Return ONLY JSON:
 {"name":"short agent name ending in Agent","label":"2-word role","description":"2-3 sentences: what the agent does for the user","kind":"one of: research, finance, support, social, formfirst, afterjob, nudge, openping, partping, changeslip, crm, app (use crm for CRM / leads / customers / deals work, app for anything else that needs its own records)",
 "app":{"app":"app name","entities":[{"key":"singular_snake","name":"Singular","plural":"Plural","title":["field keys that name a record"],"dupe":["field keys that identify duplicates"],"statuses":["workflow statuses in order"],"fields":[{"k":"snake_key","label":"Label","type":"text|longtext|email|phone|number|money|date|select|tags|yesno","opts":["only for select"],"req":true}]}],
 "rules":[{"title":"Rule name","text":"the business rule the agent must enforce (qualification rules, approvals, consent, schedules, limits)"}],
 "convert":[{"from":"entity key","to":"entity key","done":"status set on the source","map":{"target_field":"source_field"}}]}}
-Design 2-6 entities with the fields the requirements actually need (max 14 fields each), statuses for their lifecycle, and the rules the requirements state. Omit "convert" if there is no conversion step. Skip technology/hosting/infrastructure requirements: the agent runs inside AaaS.
+Design 2-6 entities with the fields the requirements actually need (max 14 fields each), statuses for their lifecycle, and the rules the requirements state. Omit "convert" if there is no conversion step. Skip technology/hosting/infrastructure requirements: the agent runs inside AIdentify.
 Requirements:
 """${R}"""`);
     meta=bpJson(t1);
     const t2=await bpAI(`Write the starting knowledge base for this AI agent, from the agent's own perspective, based on the requirements. Return ONLY a JSON array of 5 documents [{"title":"...","text":"..."}], each 600-1500 characters, practical and specific:
-1) "${(meta&&meta.name)||'Agent'} playbook" — how it does each job step by step; 2) rules and policies it enforces (with the exact thresholds from the requirements); 3) message and output templates with {placeholders}; 4) definitions: statuses, stages, fields and what counts as each; 5) reports and what each metric means, and what it must never do.
-Agent: ${(meta&&meta.name)||''} — ${(meta&&meta.description)||''}
+1) "${(meta&&meta.name)||'Agent'} playbook", how it does each job step by step; 2) rules and policies it enforces (with the exact thresholds from the requirements); 3) message and output templates with {placeholders}; 4) definitions: statuses, stages, fields and what counts as each; 5) reports and what each metric means, and what it must never do.
+Agent: ${(meta&&meta.name)||''}, ${(meta&&meta.description)||''}
 Requirements:
 """${R.slice(0,16000)}"""`);
     kb=bpJson(t2);
@@ -4752,7 +4758,7 @@ Requirements:
   const kind=WP_KINDS.some(([k])=>k===meta.kind)?meta.kind:(meta.kind==='crm'?'crm':'app');
   return {bp,docs,how,name:String(meta.name||'Custom Agent').slice(0,60),label:String(meta.label||'').slice(0,30),d:String(meta.description||'').slice(0,600),kind:(kind==='crm'||/crm/i.test(bp.app))?'crm':'app'}}
 function bpDraftHtml(a){if(!bpDraft||bpDraft.aid!==a.id)return '';const b=bpDraft.bp;
-  return `<div class="wp-bpd"><p class="wp-lab">Designed ${bpDraft.how==='ai'?'from your requirements':'from a template (AI not available here)'} — review, then Create agent</p>
+  return `<div class="wp-bpd"><p class="wp-lab">Designed ${bpDraft.how==='ai'?'from your requirements':'from a template (AI not available here)'}, review, then Create agent</p>
    <p class="wp-cando"><b>${esc(b.app)}</b>: ${b.entities.map(e=>`${esc(e.plural)} (${e.fields.length} fields · ${esc(e.statuses.join(' → '))})`).join('; ')}</p>
    ${b.rules.length?`<p class="wp-cando"><b>Rules:</b> ${b.rules.map(r=>esc(r.title)).join(' · ')}</p>`:''}
    <p class="wp-cando"><b>Knowledge base:</b> ${bpDraft.docs.map(d=>esc(d[0])).join(' · ')}</p></div>`}
@@ -4794,7 +4800,7 @@ async function wpAttAdd(files){
 let wpRulesData={rules:[],skills:[]};
 async function wpRulesLoad(){if(!SYNC.token)return;try{const [r,k]=await Promise.all([SYNC.api('/api/agents/rules'),SYNC.api('/api/agents/skills')]);wpRulesData={rules:r.rules||[],skills:k.skills||[]}}catch(e){say(e.message)}wpRulesPaint()}
 function wpRulesHtml(){const R=wpRulesData.rules,K=wpRulesData.skills,lab={allow:'Allow automatically',ask:'Ask first',never:'Never'};
-  return `<p class="muted" style="margin:0 0 10px">Chief and your agents check these before any action that changes something outside AaaS (apps, email, posts, browser steps). No matching rule: reading runs, changing asks you first. When rules disagree, Never wins, then Ask first.</p>
+  return `<p class="muted" style="margin:0 0 10px">Chief and your agents check these before any action that changes something outside AIdentify (apps, email, posts, browser steps). No matching rule: reading runs, changing asks you first. When rules disagree, Never wins, then Ask first.</p>
   <form id="wpRuleForm" class="wp-ruleform"><span>When Chief wants to</span><input name="action" required maxlength="200" placeholder="send an email to a customer" aria-label="Action"><select name="decision" aria-label="Decision"><option value="ask">Ask first</option><option value="allow">Allow automatically</option><option value="never">Never</option></select><button class="btn dk sm">Add rule</button></form>
   <div class="wp-rules">${R.length?R.map(r=>`<div class="wp-rule ${r.decision}"><span>When Chief wants to <b>${esc(r.action)}</b></span><i>${lab[r.decision]}</i><button type="button" class="ib" data-act="wpRuleDel" data-id="${esc(r.id)}" aria-label="Remove rule">${ic('trash',14)}</button></div>`).join(''):'<div class="empty">No rules yet. “Always allow” on an approval card adds one too.</div>'}</div>`}
 function wpRulesPaint(){const b=$('#wpRulesBody');if(!b)return;b.innerHTML=wpRulesHtml();const f=$('#wpRuleForm');

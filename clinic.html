@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIdentify · Clinic team</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/brand/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <script>try { if (localStorage.getItem('as_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/clinic-theme.css">
@@ -619,9 +625,9 @@ let botMode = false;
 // Domain-specific URL: the page is served at every industry path (/clinic, /Realestate, …).
 const START_PATH = (((p) => { let i = p.length; while (i > 0 && p[i - 1] === '/') i--; return p.slice(0, i); })(location.pathname.replace(/\.html$/i, '')).replace(/^\/index$/, '') || '/clinic');
 // "/" lists every industry; each industry path (/clinic, /Realestate, …) has its own sign-in for that industry.
-const ON_ROOT = /^\/(index(\.html)?)?$/.test(location.pathname);
+const ON_ROOT = /^\/(index(\.html)?|start)?$/.test(location.pathname); // "/start" is the neutral sign-in: no industry until the business is known
 try { if (!ON_ROOT) sessionStorage.setItem('aaas_link', START_PATH); else sessionStorage.removeItem('aaas_link'); } catch (e) {}
-function toRoot() { if (location.pathname !== '/Aesthetic' || location.hash) history.replaceState(null, '', '/Aesthetic'); }
+function toRoot() { if (location.pathname !== '/start' || location.hash) history.replaceState(null, '', '/start'); }
 // the industry of the link this tab came in on (signed-out sign-in page, and "For this link" on the industry picker)
 function entryPack() { let l = ''; try { l = (sessionStorage.getItem('aaas_link') || '').toLowerCase(); } catch (e) {} return l ? ((state && state.packs) || meta.packs || []).find((p) => p.path && p.path.toLowerCase() === l) : null; }
 function homePath() { return (state && state.role && state.rolePath) || (token ? START_PATH : '/clinic'); }
@@ -659,7 +665,7 @@ async function api(path, body) {
   try { r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type':'application/json', ...(token ? { authorization:'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }); }
   catch (e) { throw new Error('The server could not be reached. Check your internet connection, or that the server is running, and try again.'); } // was a bare “Failed to fetch”
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { const had = !!token && !/\/api\/auth\/(login|signup)$/.test(path); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; if (had) { mode = 'signin'; notice = 'Your session expired. Sign in to continue — your progress is saved.'; dropBot(); toRoot(); } throw new Error(had ? 'Your session expired. Sign in to continue.' : (d.message || 'Your email or password is incorrect.')); }
+  if (r.status === 401) { const had = !!token && !/\/api\/auth\/(login|signup)$/.test(path); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; if (had) { mode = 'signin'; notice = 'Your session expired. Sign in to continue. Your progress is saved.'; dropBot(); toRoot(); } throw new Error(had ? 'Your session expired. Sign in to continue.' : (d.message || 'Your email or password is incorrect.')); }
   if (!r.ok) { const e = new Error(d.message || 'That did not work.'); e.fields = d.fields || null; e.code = d.error || ''; e.existing = d.existing || null; throw e; }
   return d;
 }
@@ -676,8 +682,8 @@ function wanted() { const h = viewHint(); return SCREENS.includes(h) && !(h === 
 function domainsCard(cur) {
   const packs = meta.packs || [];
   if (!packs.length) return '';
-  return `<section class="domains" aria-label="Industries"><b>${cur ? 'Other industries' : 'Choose your industry'}</b>
-    <div class="dom-grid">${packs.filter((p) => !cur || p.id !== cur.id).map((p) => `<a class="dom" href="${esc(p.path)}"><span>${esc(p.title)}</span><code>${esc(p.path)}</code></a>`).join('')}</div>
+  return `<section class="domains" aria-label="Industries"><b>${cur ? 'Other industries' : 'Works for'}</b>
+    <div class="dom-grid">${packs.filter((p) => !cur || p.id !== cur.id).map((p) => `<a class="dom" href="${esc(p.path)}"><span>${esc(p.title)}</span></a>`).join('')}</div>
     ${cur ? '<a class="small" href="/#who">All industries</a>' : ''}</section>`;
 }
 // The idea typed on the home page ("/") waits in this browser until the account reaches the dashboard, then goes to Chief once.
@@ -693,7 +699,7 @@ function ideaSavedNote() {
 function loginView() {
   const hero = meta.hero || "A small team's work, without hiring one";
   const idea = !!peekPendingPrompt() || (() => { try { return !!sessionStorage.getItem('launch_prompt'); } catch (e) { return false; } })();
-  const cur = idea ? null : entryPack(); // with a home-page idea the industry is read from the idea, not from the /Aesthetic path
+  const cur = idea ? null : entryPack(); // with a home-page idea the industry is read from the idea, not from the link's path
   return `<div class="landing${idea || mode === 'create' ? ' focus' : ''}"><section class="hero">
     <a class="back-home" href="/">← Back to home</a>
     <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${cur ? esc(cur.title) : 'For the owner'}</span></div></div>
@@ -851,7 +857,7 @@ function obLocHtml() {
 }
 function obCheer(id) {
   if (!ob) return '';
-  if (id === 'biz') { const r = R.bizName(ob.biz); return r.ok ? `Love it — ${r.value} it is.` : ''; }
+  if (id === 'biz') { const r = R.bizName(ob.biz); return r.ok ? `Love it, ${r.value} it is.` : ''; }
   if (id === 'city') { const n = ob.locations.length; return n ? `📍 ${n} location${n === 1 ? '' : 's'} selected: ${R.cityShort(ob.locations)}. Tap a city again to remove it.` : ''; }
   if (id === 'services') { const n = ob.services.length; return n ? `${n} service${n === 1 ? '' : 's'} added. ${n < 3 ? 'Add a couple more if you like.' : 'Great mix.'}` : ''; }
   if (id === 'audience') { const n = ob.audience.length; return n ? `${n} group${n === 1 ? '' : 's'} to reach. Your posts will speak to them.` : ''; }
@@ -868,11 +874,11 @@ function obPreviewHtml() {
       <div class="pv-top"><span class="pv-ico">${OB_ICONS[ob.role] || '🏢'}</span><div><b class="pv-name">${esc(name || 'Your business')}</b><small>${esc(kind)}${city ? ' · 📍 ' + esc(city) : ''}</small></div><span class="pv-live"><i></i>Live preview</span></div>
       ${svc.length ? `<div class="pv-svc">${svc.slice(0, 6).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
       <p class="pv-h">Your AI team${pk ? '' : ' <small>(appears when you pick a business)</small>'}</p>
-      <ul class="pv-team">${agents.map((a, i) => `<li class="${pk ? (ob.pvShown === ob.role ? 'in still' : 'in') : ''}" style="--d:${i * 70}ms"><span class="pv-av" style="background:${OB_AV[i % OB_AV.length]}">${esc(a.split(/\s|&/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span><span class="pv-an">${esc(a)}</span><span class="pv-st">${pk ? 'Ready' : '—'}</span></li>`).join('')}</ul>
+      <ul class="pv-team">${agents.map((a, i) => `<li class="${pk ? (ob.pvShown === ob.role ? 'in still' : 'in') : ''}" style="--d:${i * 70}ms"><span class="pv-av" style="background:${OB_AV[i % OB_AV.length]}">${esc(a.split(/\s|&/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span><span class="pv-an">${esc(a)}</span><span class="pv-st">${pk ? 'Ready' : '-'}</span></li>`).join('')}</ul>
       ${post ? `<p class="pv-h">First post draft</p><div class="pv-post">${esc(post)}<small>Waits for your approval · nothing is published</small></div>` : ''}
     </div>`;
 }
-// Finale: "Building your team…" — the teammates check in one by one, then confetti.
+// Finale: "Building your team…", the teammates check in one by one, then confetti.
 function obBuildStart(title, agents) {
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('div'); el.className = 'ob-build'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
@@ -953,9 +959,9 @@ function profileView() {
       <label class="ob-field ob-other" ${ob.role === 'other' ? '' : 'hidden'}><span>Type of business</span><input class="ob-input" name="businessType" maxlength="${L.businessType.max}" value="${esc(ob.businessType)}" placeholder="e.g. Bakery, Travel agency, Pet clinic" autocomplete="off"></label>${obErr('role')}`,
   });
   const reviewRows = [
-    ...(state && state.role ? [] : [['Business', ob.role === 'other' ? (ob.businessType || 'Other') : ((pk && pk.title) || '—'), 'role']]),
-    ['Name', nm.ok ? nm.value : '—', 'biz'], ['Locations', ob.locations.join(', ') || '—', 'city'], ['Services', ob.services.join(', ') || '—', 'services'],
-    ['Offers', ob.offers.join(', ') || 'None yet', 'services'], ['Customers', ob.audience.join(', ') || '—', 'audience'], ['AI', obAiLine(), 'ai'],
+    ...(state && state.role ? [] : [['Business', ob.role === 'other' ? (ob.businessType || 'Other') : ((pk && pk.title) || '-'), 'role']]),
+    ['Name', nm.ok ? nm.value : '-', 'biz'], ['Locations', ob.locations.join(', ') || '-', 'city'], ['Services', ob.services.join(', ') || '-', 'services'],
+    ['Offers', ob.offers.join(', ') || 'None yet', 'services'], ['Customers', ob.audience.join(', ') || '-', 'audience'], ['AI', obAiLine(), 'ai'],
   ];
   const form = `<form class="ob-form" data-act="profile" novalidate>
     ${roleStep}
@@ -1214,7 +1220,7 @@ function adminPayments() {
   const c = payAdm.counts || {}, u = payAdm.upi || {};
   const list = (payAdm.payments || []).filter((p) => payFilter === 'all' ? p.status !== 'created' : p.status === payFilter);
   const label = { created: 'Not paid', pending: 'Waiting', approved: 'Approved', rejected: 'Rejected' };
-  const rows = list.map((p) => `<tr><td><b>${esc(p.email)}</b><div class="small">${esc(p.name)}</div></td><td><b>${inr(p.inr)}</b></td><td><code>${esc(p.utr || '—')}</code><div class="small">ref ${esc(p.ref)}</div></td><td class="small">${esc(when(new Date(p.submittedAt || p.at).toISOString()))}</td><td>${pill(p.status === 'approved' ? 'paid' : p.status === 'rejected' ? 'cancelled' : 'pending').replace(/>[^<>]*</, '>' + esc(label[p.status] || p.status) + '<')}${p.reason ? `<div class="small">${esc(p.reason)}</div>` : ''}${p.decidedBy ? `<div class="small">by ${esc(p.decidedBy)}</div>` : ''}</td><td class="row-actions">${p.status === 'pending' ? `<button class="btn" type="button" data-act="pay-approve" data-id="${esc(p.id)}">Approve</button><button class="btn-ghost" type="button" data-act="pay-reject" data-id="${esc(p.id)}">Reject</button>` : ''}</td></tr>`).join('');
+  const rows = list.map((p) => `<tr><td><b>${esc(p.email)}</b><div class="small">${esc(p.name)}</div></td><td><b>${inr(p.inr)}</b></td><td><code>${esc(p.utr || '-')}</code><div class="small">ref ${esc(p.ref)}</div></td><td class="small">${esc(when(new Date(p.submittedAt || p.at).toISOString()))}</td><td>${pill(p.status === 'approved' ? 'paid' : p.status === 'rejected' ? 'cancelled' : 'pending').replace(/>[^<>]*</, '>' + esc(label[p.status] || p.status) + '<')}${p.reason ? `<div class="small">${esc(p.reason)}</div>` : ''}${p.decidedBy ? `<div class="small">by ${esc(p.decidedBy)}</div>` : ''}</td><td class="row-actions">${p.status === 'pending' ? `<button class="btn" type="button" data-act="pay-approve" data-id="${esc(p.id)}">Approve</button><button class="btn-ghost" type="button" data-act="pay-reject" data-id="${esc(p.id)}">Reject</button>` : ''}</td></tr>`).join('');
   return `<div class="kpis"><div class="tile"><div class="k">Waiting for you</div><div class="v">${esc(c.pending || 0)}</div></div><div class="tile"><div class="k">Approved</div><div class="v">${esc(c.approved || 0)}</div></div><div class="tile"><div class="k">Rejected</div><div class="v">${esc(c.rejected || 0)}</div></div><div class="tile"><div class="k">UPI ID</div><div class="v" style="font-size:16px">${u.ready ? esc(u.vpa) : 'Not set'}</div><div class="hint">${u.ready ? esc(u.name) : 'Set UPI_VPA and UPI_PAYEE_NAME on the server'}</div></div></div>
     <p class="small">Open your bank or UPI app, find a credit of the same amount with this UTR (the note shows the reference), then approve. Approving adds the plan (30 days + its credits) or the credit pack straight away. Reject if it is not there; the customer can correct the UTR.</p>
     <div class="row-actions">${[['pending', 'Waiting'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['all', 'All']].map(([k, l]) => `<button class="${payFilter === k ? 'btn' : 'btn-ghost'}" type="button" data-act="pay-filter" data-f="${k}">${l}</button>`).join('')}<button class="btn-ghost" type="button" data-act="pay-adm-refresh">Refresh</button></div>
@@ -1752,7 +1758,7 @@ function xSetupApi() {
   const live = 'https://phanindramalladi.online/api/connectors/callback';
   return `<div class="small" style="margin-top:6px">${x.own ? '✓ Your X app is set (X_CLIENT_ID). ' : 'Your X app is not set yet: put X_CLIENT_ID and X_CLIENT_SECRET in the server .env and restart. '}In your X app add these Callback URIs exactly: <code>${esc(here)}</code>${here === live ? '' : ` and <code>${esc(live)}</code>`}</div>`;
 }
-// X: two ways — your X app (API, safe) or signing in once in the app's own browser (no API cost)
+// X: two ways, your X app (API, safe) or signing in once in the app's own browser (no API cost)
 function xSetup() {
   const xb = (state && state.xBrowser) || {};
   return xSetupApi() + `<div class="small" style="margin-top:8px"><b>Or post through the app’s browser (no X app, no API cost):</b> ${xb.signedIn ? `✓ Signed in to X as ${esc(xb.handle || '')} in the app’s browser${xb.today ? ' · ' + esc(String(xb.today)) + ' posted today (max 10)' : ''}.` : 'not signed in yet.'}
@@ -1768,7 +1774,7 @@ function xbViewer(open) {
   el.setAttribute('data-xbv', '1');
   el.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px';
   el.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:1000px;width:100%;padding:12px;max-height:96vh;overflow:auto">
-    <div class="row-head"><b>The app’s browser — sign in to X</b><span class="small"> Click on the screen, then type with your keyboard (paste works). Your password goes only to X; the app keeps the sign-in, not the password.</span></div>
+    <div class="row-head"><b>The app’s browser: sign in to X</b><span class="small"> Click on the screen, then type with your keyboard (paste works). Your password goes only to X; the app keeps the sign-in, not the password.</span></div>
     <img data-xbv-img alt="The app’s browser" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;margin:8px 0;min-height:200px;background:#f1f5f9">
     <div class="row-actions"><button class="btn-ghost" type="button" data-xbv-key="Enter">Enter</button><button class="btn-ghost" type="button" data-xbv-key="Tab">Tab</button><button class="btn-ghost" type="button" data-xbv-key="Backspace">⌫</button><button class="btn" type="button" data-xbv-done>Done, I’m signed in</button><button class="btn-ghost" type="button" data-xbv-close>Close</button><span class="small" data-xbv-msg></span></div></div>`;
   document.body.appendChild(el);
@@ -1806,7 +1812,7 @@ function setIntegrations() {
   const items = integ.items || [], wa = state.whatsapp || {};
   const row = ([id, name, note]) => {
     const it = items.find((x) => OWN_ALIAS[id] && x.id === OWN_ALIAS[id]) || items.find((x) => x.id === id);
-    const st = it ? (it.error || it.expired || it.status === 'error' ? ['overdue', 'Error — reconnect'] : ['approved', 'Connected' + (it.acct ? ' as ' + it.acct : '')]) : ['pending', 'Not connected'];
+    const st = it ? (it.error || it.expired || it.status === 'error' ? ['overdue', 'Error: reconnect'] : ['approved', 'Connected' + (it.acct ? ' as ' + it.acct : '')]) : ['pending', 'Not connected'];
     const m = integMsg[id];
     return `<div class="draft conn"><div><b>${esc(name)}</b> <span class="pill ${st[0]}">${esc(st[1])}</span><div class="small">${esc(note)}</div>${id === 'cx:twitter' ? xSetup() : id === 'cx:linkedin' ? liSetup() : ''}${m ? `<div class="small ${m.err ? 'bad' : ''}" role="status">${esc(m.t)}${m.link ? ` <a class="link" href="${esc(m.link)}" target="_blank" rel="noopener">Open sign-in</a>` : ''}</div>` : ''}</div>
       <div class="actions">${it ? `<button class="btn-ghost" type="button" data-act="integ-connect" data-id="${esc(id)}" ${integBusy === id ? 'disabled' : ''}>Reconnect</button><button class="btn-danger" type="button" data-act="integ-disconnect" data-id="${esc(it.id)}" data-name="${esc(name)}" ${integBusy === id ? 'disabled' : ''}>Disconnect</button>` : `<button class="btn" type="button" data-act="integ-connect" data-id="${esc(id)}" ${integBusy === id ? 'disabled' : ''}>${integBusy === id ? 'Connecting…' : 'Connect'}</button>`}</div></div>`;
@@ -1958,7 +1964,7 @@ function inferType(p) { const m = String(p || '').match(/\b(clinic|hospital|rest
 function guessName(p) {
   const t = String(p || '');
   let m = t.match(/\b(?:called|named)\s+["“]?([\p{L}][\p{L}&.'’ -]{1,58}?)["”]?(?=\s*(?:[,.;:!(]|\s(?:in|at|from|offering|with|and|for|located|near|on)\b|$))/iu);
-  if (!m) m = t.match(/^\s*([\p{Lu}][\p{L}&'’]+(?:\s+[\p{Lu}&][\p{L}&'’]*){0,4})\s*(?:[,:–—-]|\sis\s)/u);
+  if (!m) m = t.match(/^\s*([\p{Lu}][\p{L}&'’]+(?:\s+[\p{Lu}&][\p{L}&'’]*){0,4})\s*(?:[,:\u2013\u2014-]|\sis\s)/u);
   const v = m ? R.clean(m[1]) : '';
   return v && R.bizName(v).ok ? v : '';
 }
@@ -1976,11 +1982,18 @@ function quickStartView() {
     ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
   </form></div>`;
 }
+// No idea typed on the home page: ask nothing. The account starts as a Local business with sensible defaults;
+// everything can be changed later in Settings.
+let qsAuto = false;
+function autoQuickStart() {
+  if (!qsAuto) { qsAuto = true; setTimeout(() => { quickStart(null).catch((e) => { qsAuto = false; err = e.message; render(); }); }, 0); }
+  return `<div class="qs"><div class="qs-card"><h1>Setting up your team…</h1><p class="qs-step">A few seconds. You can change everything later in Settings.</p>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}</div></div>`;
+}
 async function quickStart(form) {
   const f = form ? Object.fromEntries(new FormData(form).entries()) : {};
   const about = R.clean(f.about || '');
   const prompt = qsPrompt() || about;
-  const role = f.role || inferRole(prompt);
+  const role = f.role || inferRole(prompt); // 'other' = Local business
   let biz = R.clean(f.biz || '') || guessName(prompt);
   if (!biz || !R.bizName(biz).ok) { if (form && R.clean(f.biz || '')) { err = R.MSG.biz; render(); return; } biz = 'My Business'; }
   const go = root.querySelector('.qs-card .ob-go'); if (go) { go.disabled = true; go.textContent = 'Setting up your team…'; }
@@ -2043,7 +2056,7 @@ function crm() {
     </tbody></table></div>${rows.length > 50 ? '<p class="small">Showing the first 50. Search to narrow the list.</p>' : ''}`;
 }
 // Skills: standing instructions the owner teaches the team once. Every draft follows them.
-const SKILL_IDEAS = { marketing: ['Reports', 'Always attach last month’s numbers when you write to a client about renewal.'], dental: ['Recall wording', 'Never use the word “overdue”. Say “it’s time for your regular check-up”.'], aesthetic: ['Consent', 'Always say results vary from person to person and never promise an outcome.'], coach: ['Sign-off', 'End every message with “Keep going, — your coach”.'], realestate: ['Site visits', 'Always offer a pickup for site visits and mention that weekends fill fast.'], studio: ['Trial offer', 'Mention that the first class is free in every reply to a new enquiry.'], home: ['Quotes', 'Always say a site visit is needed before a final quote.'], institute: ['Parents', 'Write to parents respectfully and always mention the next batch start date.'], other: ['Timings', 'Always mention that we are open 9 am to 8 pm, Monday to Saturday.'] };
+const SKILL_IDEAS = { marketing: ['Reports', 'Always attach last month’s numbers when you write to a client about renewal.'], dental: ['Recall wording', 'Never use the word “overdue”. Say “it’s time for your regular check-up”.'], aesthetic: ['Consent', 'Always say results vary from person to person and never promise an outcome.'], coach: ['Sign-off', 'End every message with “Keep going,, your coach”.'], realestate: ['Site visits', 'Always offer a pickup for site visits and mention that weekends fill fast.'], studio: ['Trial offer', 'Mention that the first class is free in every reply to a new enquiry.'], home: ['Quotes', 'Always say a site visit is needed before a final quote.'], institute: ['Parents', 'Write to parents respectfully and always mention the next batch start date.'], other: ['Timings', 'Always mention that we are open 9 am to 8 pm, Monday to Saturday.'] };
 function skillsPage() {
   const list = state.skills || [], idea = SKILL_IDEAS[state.role] || SKILL_IDEAS.other;
   return `<h1>Skills</h1><p class="sub">Teach your AI team how ${esc(state.biz || 'your business')} does things. Each skill is one instruction. Front Desk, Follow-up, Reviews, Social Media, Billing and Chief follow all of them in every draft.</p>
@@ -2241,7 +2254,7 @@ function setUsage() {
   if (!usageLive) { loadUsage(); return '<p class="small">Loading usage…</p>'; }
   if (usageLive.error) return `<p class="err">${esc(usageLive.error)}</p><button class="btn-ghost" type="button" data-act="usage-refresh">Try again</button>`;
   const u = usageLive.usage || {}, p = usageLive.provider || {}, k = usageLive.aiKey || {};
-  const usd = (n) => (n == null ? '—' : '$' + Number(n).toFixed(4));
+  const usd = (n) => (n == null ? '-' : '$' + Number(n).toFixed(4));
   const rows = (u.runs || []).slice(0, 25).map((r) => `<tr><td>${esc(r.name)}<div class="small">${esc(when(r.at))}${r.model ? ' · ' + esc(r.model) : ''}</div></td><td>${esc(Number(r.tokensIn).toLocaleString('en-IN'))}</td><td>${esc(Number(r.tokensOut).toLocaleString('en-IN'))}</td><td>${inr(r.costInr)}<div class="small">${usd(r.costUsd)} · ${r.exact ? 'exact, from OpenRouter' : 'estimate'}</div></td></tr>`).join('');
   const byA = (u.byAgent || []).filter((r) => r.calls).map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.calls)}</td><td>${esc(Number(r.tokensIn + r.tokensOut).toLocaleString('en-IN'))}</td><td>${inr(r.costInr)}</td></tr>`).join('');
   const prov = p.available
@@ -2381,7 +2394,7 @@ function writeAdvanced(on) { try { localStorage.setItem(botStoreKey(), on ? '1' 
 function botModeKey() { return 'aaas_bot_mode:' + ((state && state.account) || ''); }
 function readBot() { try { return localStorage.getItem(botModeKey()) === '1'; } catch (e) { return false; } }
 function writeBot(on) { try { localStorage.setItem(botModeKey(), on ? '1' : '0'); } catch (e) {} }
-// Bot Mode shows the main AaaS workplace (http://host/) signed in with this clinic session.
+// Bot Mode shows the main AIdentify workplace (http://host/) signed in with this clinic session.
 function botSrc() {
   const email = (state && state.account) || '';
   return '/app?bot=1#as_auth=' + encodeURIComponent(token) + '&em=' + encodeURIComponent(email) + '&bot=1';
@@ -2501,7 +2514,7 @@ function render() {
   else if (!state) body = '<div class="auth"><div class="panel"><p class="sub">Loading…</p></div></div>';
   else if (state.role && botMode) body = `<div class="bot-on">${botSwitch()}</div>`;
   else if (state.role && !advanced) body = `<div class="bot-on">${botSwitch()}${chiefPage()}</div>`;
-  else if (!state.role) body = screen === 'setup' && wiz === 'call' ? setupView() : (new URLSearchParams(location.search).get('full') === '1' ? profileView() : quickStartView());
+  else if (!state.role) body = screen === 'setup' && wiz === 'call' ? setupView() : (new URLSearchParams(location.search).get('full') === '1' ? profileView() : qsPrompt() ? quickStartView() : autoQuickStart());
   else {
     screen = route(screen);
     const page = { dash: () => buildCard() + dash(), website, front, crm, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;

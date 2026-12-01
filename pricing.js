@@ -1,5 +1,6 @@
 /* Pricing page (/pricing).
-   ===== EDIT PRICES HERE: this one block is the whole pricing page. =====
+   - Prices and credits come from lib/pricing.js (the one price source): the double-brace price tokens are filled in when this file
+     is served (server.js) or built (scripts/vercel-build.mjs). Copy and features live here.
    - Prices are in rupees per month, before 18% GST (the page shows the GST-inclusive total under each price).
    - mode: 'tiers'  -> Free / Standard / Premium / Agency cards (current recommendation, Nov 2026).
      mode: 'single' -> one full-access plan + credit recharge packs (the option Phani is also considering).
@@ -8,18 +9,18 @@
 const PRICING = {
   mode: 'tiers',
   gst: 0.18,
-  note: 'Recommended pricing, Nov 2026. Easy to change: edit the PRICING block in pricing.js.',
+  note: '',
   tiers: [
-    { id: 'free', name: 'Free', price: 0, credits: 50, blurb: 'Try it on your own business.', cta: 'Start free',
+    { id: 'free', name: 'Free', price: 0, credits: Number('{{FREE_CREDITS}}'), oneTime: true, blurb: 'Try it on your own business.', cta: 'Start free',
       features: ['1 website on a free link', 'AI chat widget', 'Lead CRM', 'Chief, your AI manager', 'Approve every follow-up'] },
-    { id: 'standard', name: 'Standard', price: 499, credits: 500, blurb: 'For one business that wants steady leads.', cta: 'Choose Standard', popular: true,
+    { id: 'standard', name: 'Standard', price: Number('{{STANDARD_AMOUNT}}'), credits: Number('{{STANDARD_CREDITS}}'), blurb: 'For one business that wants steady leads.', cta: 'Choose Standard', popular: true,
       features: ['Everything in Free', 'Connect your own domain', 'WhatsApp + email follow-ups', 'Invoices with UPI QR', 'Pay by UPI, no card needed'] },
-    { id: 'premium', name: 'Premium', price: 1499, credits: 2500, blurb: '5x the credits for growing teams.', cta: 'Choose Premium',
+    { id: 'premium', name: 'Premium', price: Number('{{PREMIUM_AMOUNT}}'), credits: Number('{{PREMIUM_CREDITS}}'), blurb: '5x the credits for growing teams.', cta: 'Choose Premium',
       features: ['Everything in Standard', '5x the AI credits', 'Best AI model for page builds', 'Social posts and replies', 'Priority WhatsApp support'] },
-    { id: 'agency', name: 'Agency', price: 4999, credits: 5000, workspaces: 5, blurb: 'Run it for your clients.', cta: 'Choose Agency',
-      features: ['5 client workspaces', '5,000 credits shared', 'Your brand on client pages', 'Client usage reports', 'Add workspaces as you grow'] },
+    { id: 'agency', name: 'Agency', price: Number('{{AGENCY_AMOUNT}}'), credits: Number('{{AGENCY_CREDITS}}'), workspaces: Number('{{AGENCY_WORKSPACES}}'), blurb: 'Run it for your clients.', cta: 'Choose Agency',
+      features: ['{{AGENCY_WORKSPACES}} client workspaces', Number('{{AGENCY_CREDITS}}').toLocaleString('en-IN') + ' credits shared', 'Your brand on client pages', 'Client usage reports', 'Add workspaces as you grow'] },
   ],
-  single: { id: 'full', name: 'Full access', price: 499, credits: 500, signupCredits: 50, blurb: 'Every feature. Recharge credits when you need more.', cta: 'Start with 50 free credits',
+  single: { id: 'full', name: 'Full access', price: Number('{{SINGLE_AMOUNT}}'), credits: Number('{{SINGLE_CREDITS}}'), signupCredits: Number('{{FREE_CREDITS}}'), blurb: 'Every feature. Recharge credits when you need more.', cta: 'Start with {{FREE_CREDITS}} free credits',
     features: ['Websites, chat widget, CRM', 'WhatsApp + email follow-ups', 'Chief and every agent', 'Invoices with UPI QR', 'Pick any AI model (costlier models use more credits)'] },
   topups: [
     // same packs as the in-app Recharge button (lib/credits.js DEFAULTS.packs; admins can change them in Admin > AI credits)
@@ -27,10 +28,11 @@ const PRICING = {
     { credits: 550, price: 499 },
     { credits: 1200, price: 999 },
   ],
-  credit: '₹1 buys 1 credit. Each AI job uses credits based on its real cost, so a quick chat reply uses a fraction of a credit and building a full website uses a few. Everyone starts with 50 free credits. Unused monthly credits do not roll over; recharge credits last 12 months.',
+  credit: '₹1 buys 1 credit. Each AI job uses credits based on its real cost, so a quick chat reply uses a fraction of a credit and building a full website uses a few. Everyone starts with {{FREE_CREDITS}} free credits when they sign up. Unused monthly credits do not roll over; recharge credits last 12 months.',
   faq: [
     ['Do I need my own AI key?', 'No. AI costs are included in your credits. Advanced users can still add their own key in Settings.'],
-    ['What happens when I run out of credits?', 'Your page and chat widget stay online. New AI work pauses until next month or until you recharge.'],
+    ['Is there a free plan?', 'You can start free: every new account gets {{FREE_CREDITS}} AI credits to try it on your own business, with no card. When they are used up, pick a plan or recharge.'],
+    ['What happens when I run out of credits?', 'Your page and chat widget stay online. New AI work pauses until your plan renews or you recharge.'],
     ['Can I change or cancel my plan?', 'Yes, any time. Paid plans are monthly; there is no lock-in.'],
     ['Are prices with GST?', 'Prices shown are before 18% GST. The total with GST is shown under each price.'],
   ],
@@ -40,15 +42,15 @@ const PRICING = {
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const withGst = (p) => Math.round(p * (1 + PRICING.gst));
-const signup = (id) => '/Aesthetic#signup';
+const signup = (id) => '/start#signup';
 function card(t) {
   const per = t.price ? `<span class="per">/month</span>` : '';
-  return `<article class="plan${t.popular ? ' popular' : ''}" data-plan="${esc(t.id)}">
+  return `<article class="plan${t.popular ? ' popular' : ''}" id="${esc(t.id)}" data-plan="${esc(t.id)}">
     ${t.popular ? '<span class="tag">Most popular</span>' : ''}
     <h3>${esc(t.name)}</h3><p class="plan-blurb">${esc(t.blurb)}</p>
     <p class="amt"><b>${t.price ? inr(t.price) : '₹0'}</b>${per}</p>
-    <p class="gst">${t.price ? `${inr(withGst(t.price))} with 18% GST` : 'Free forever, no card'}</p>
-    <p class="credits"><b>${t.credits.toLocaleString('en-IN')}</b> AI credits / month${t.workspaces ? ` · <b>${t.workspaces}</b> workspaces` : ''}</p>
+    <p class="gst">${t.price ? `${inr(withGst(t.price))} with 18% GST` : 'No card needed'}</p>
+    <p class="credits"><b>${t.credits.toLocaleString('en-IN')}</b> ${t.oneTime ? 'free AI credits to start' : 'AI credits / month'}${t.workspaces ? ` · <b>${t.workspaces}</b> workspaces` : ''}</p>
     <a class="btn ${t.popular ? 'primary' : 'ghost'} block" href="${signup(t.id)}" data-plan-cta="${esc(t.id)}">${esc(t.cta)}</a>
     <ul class="feat">${t.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
   </article>`;
@@ -60,7 +62,7 @@ function render() {
   root.innerHTML = plans.map(card).join('');
   document.getElementById('topups').innerHTML = PRICING.topups.map((t) => `<li><b>${t.credits.toLocaleString('en-IN')} credits</b><span>${inr(t.price)} <small>+ GST</small></span></li>`).join('');
   document.getElementById('creditNote').textContent = PRICING.credit;
-  document.getElementById('pricingNote').textContent = PRICING.note;
+  const note = document.getElementById('pricingNote'); note.textContent = PRICING.note; note.hidden = !PRICING.note;
   document.getElementById('pfaq').innerHTML = PRICING.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   if (PRICING.mode === 'single') document.getElementById('lead').textContent = `Sign up and get ${PRICING.single.signupCredits} free credits. One plan with every feature, then recharge when you need more.`;
 }

@@ -4,15 +4,17 @@
 import fs from 'node:fs';
 import { applyPriceTokens } from '../lib/pricing.js';
 const OUT = 'public';
-const PAGES = ['index.html', 'home.html', 'setup.html', 'settings.html', 'board.html', 'waitlist.html', 'landing-v2.html', 'white-label.html', 'clinic.html', 'crm.html', 'pricing.html', 'website.html', 'checkout.html', 'privacy.html', 'terms.html', 'data-deletion.html'];
-const ASSETS = ['landing-v2.css', 'landing-v2.js', 'clinic-theme.css', 'home.css', 'home.js', 'theme.css', 'pricing.js', 'website.css', 'website.js', 'legal.css', 'checkout.js'];
+const PAGES = ['index.html', 'home.html', 'setup.html', 'settings.html', 'board.html', 'clinic.html', 'crm.html', 'pricing.html', 'website.html', 'checkout.html', 'privacy.html', 'terms.html', 'data-deletion.html'];
+const ASSETS = ['clinic-theme.css', 'home.css', 'home.js', 'theme.css', 'pricing.js', 'website.css', 'website.js', 'legal.css', 'checkout.js'];
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const p of PAGES) {
-  const body = p === 'landing-v2.html' ? applyPriceTokens(fs.readFileSync(p, 'utf8')) : fs.readFileSync(p);
+  const body = p === 'pricing.html' ? applyPriceTokens(fs.readFileSync(p, 'utf8')) : fs.readFileSync(p);
   fs.writeFileSync(`${OUT}/${p}`, body);
 }
-for (const p of ASSETS) fs.copyFileSync(p, `${OUT}/${p}`);
+for (const p of ASSETS) { if (p === 'pricing.js') fs.writeFileSync(`${OUT}/${p}`, applyPriceTokens(fs.readFileSync(p, 'utf8'))); else fs.copyFileSync(p, `${OUT}/${p}`); }
+// favicon at the site root too (browsers ask for /favicon.ico and /apple-touch-icon.png without reading the page)
+for (const f of ['favicon.ico', 'apple-touch-icon.png']) fs.copyFileSync(`brand/${f}`, `${OUT}/${f}`);
 fs.copyFileSync('lib/onboarding-rules.js', `${OUT}/onboarding-rules.js`); // the onboarding page loads the same rules the server enforces
 // one clinic page per industry (/Realestate, /Institute, …), generated from the packs so new packs get a URL too
 const { PACK_PATHS } = await import('../lib/clinic-packs.js');
@@ -26,6 +28,4 @@ for (const p of ['why-aidentify', 'benefits', 'how-it-works', 'who-its-for', 'fe
   fs.mkdirSync(`${OUT}/${p}`, { recursive: true });
   fs.copyFileSync('home.html', `${OUT}/${p}/index.html`);
 }
-// Landing project (aidentify.vercel.app): v2 is the home page. v1 stays at /v1 (waitlist.html).
-if (process.env.AIDENTIFY_SITE === 'landing') fs.writeFileSync(`${OUT}/index.html`, applyPriceTokens(fs.readFileSync('landing-v2.html', 'utf8')));
 console.log('public/:', fs.readdirSync(OUT).join(', '));

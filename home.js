@@ -66,7 +66,7 @@ form.addEventListener('submit', (e) => {
   try { localStorage.setItem(KEY, JSON.stringify({ text: text.slice(0, 2000), at: Date.now(), from: 'home' })); } catch (e) { /* private mode: the ?prompt= below still carries it */ }
   status.textContent = 'Saved. Taking you to sign up…';
   const signedIn = (() => { try { return !!localStorage.getItem('aaas_clinic_token'); } catch (e) { return false; } })();
-  setTimeout(() => { location.href = signedIn ? '/Aesthetic' : '/Aesthetic#signup'; }, 250);
+  setTimeout(() => { location.href = signedIn ? '/start' : '/start#signup'; }, 250);
 });
 
 // voice input (Chrome / Android): "Speak" fills the idea box

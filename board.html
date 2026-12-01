@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIdentify · Groups</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/brand/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <!-- Groups, task boards and routines. Talks to /api/groups, /api/board/* and /api/routines/* with the signed-in session. -->
 <style>
   :root { --bg:#f7f7fb; --card:#fff; --ink:#14142b; --mute:#646580; --line:#e4e4ef; --acc:#4f46e5; --ok:#0e8f62; --warn:#b45309; --bad:#c4302b; }
@@ -63,7 +69,7 @@ async function api(path, body) {
 }
 const say = (m) => { $('#msg').textContent = m || ''; if (m) setTimeout(() => { if ($('#msg').textContent === m) $('#msg').textContent = ''; }, 6000); };
 async function load() {
-  if (!tok) { document.body.innerHTML = '<main>Sign in to AaaS first.</main>'; return; }
+  if (!tok) { document.body.innerHTML = '<main>Sign in to AIdentify first.</main>'; return; }
   try { S = await api('/api/groups'); } catch (e) { say(e.message); return; }
   if (!cur || !S.groups.some((g) => g.id === cur)) cur = (S.groups[0] || {}).id;
   render();

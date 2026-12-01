@@ -68,19 +68,19 @@ test('dental team: seeded numbers, CRUD, approvals, import, form, and chat', asy
   const s = await startServer(MOCK);
   try {
     const meta = await fetch(s.base + '/api/clinic/meta').then((r) => r.json());
-    assert.equal(meta.product, 'AaaS');
+    assert.equal(meta.product, 'AIdentify');
     assert.equal(meta.demoLogin, true);
     const demo = await s.api('/api/clinic/demo', {});
     assert.equal(demo.status, 200, JSON.stringify(demo.d));
     const token = demo.d.token;
     const page = await fetch(s.base + '/clinic');
     assert.equal(page.status, 200);
-    assert.match(await page.text(), /AaaS/);
+    assert.match(await page.text(), /AIdentify/);
 
     let clinic = await s.api('/api/clinic/role', { role: 'dental' }, token);
     assert.equal(clinic.status, 200, JSON.stringify(clinic.d));
     const d = clinic.d;
-    assert.equal(d.product, 'AaaS');
+    assert.equal(d.product, 'AIdentify');
     assert.equal(d.demo, true);
     assert.equal(d.biz, 'Smile Dental (sample)');
     assert.deepEqual(d.agents.map((a) => a.name), ['Front Desk', 'Patient Recall', 'Reviews & Referrals', 'Social Media', 'Owner Insights', 'Billing & Invoicing']);

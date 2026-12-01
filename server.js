@@ -1,4 +1,4 @@
-// AaaS server: serves the site, the shared data API (Neon Postgres or a local file) and the AI proxy.
+// AIdentify server: serves the site, the shared data API (Neon Postgres or a local file) and the AI proxy.
 // Needs Node 20+. `npm install` only matters when DATABASE_URL is set (it adds the Neon driver).
 import './lib/logbuf.js'; // keep recent log lines for Settings → Logs
 import { obsScope, obs, obsDone } from './lib/obs.js';
@@ -109,12 +109,12 @@ async function serve(req, res) {
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/app' || url.pathname === '/app.html')) {
       // "/" is the public home page (home.html); Sign in opens /Aesthetic (each account then goes to its own industry page). The workplace app lives at /app; Bot Mode frames it with ?bot=1.
       const workplace = url.pathname.startsWith('/app') || url.searchParams.get('bot') === '1';
-      const home = process.env.AIDENTIFY_SITE === 'landing' && !workplace ? 'landing-v2.html' : workplace ? 'index.html' : 'home.html';
-      let html = await fs.readFile(path.join(dir, home), 'utf8');
-      if (home === 'landing-v2.html') html = applyPriceTokens(html);
+      const html = await fs.readFile(path.join(dir, workplace ? 'index.html' : 'home.html'), 'utf8');
       return send(res, 200, html, 'text/html; charset=utf-8');
     }
-    { const to = { '/login': '/Aesthetic', '/signin': '/Aesthetic', '/signup': '/Aesthetic#signup', '/register': '/Aesthetic#signup', '/forgot-password': '/Aesthetic#forgot', '/reset-password': '/Aesthetic#forgot' }[url.pathname]; // one sign-in screen
+    // One neutral sign-in screen (/start); the workspace is picked from the business after sign-up. The old AIdentify pages
+    // (waitlist, white label, landing v2) are retired and send visitors to sign-up, pricing or home.
+    { const to = { '/login': '/start', '/signin': '/start', '/signup': '/start#signup', '/register': '/start#signup', '/forgot-password': '/start#forgot', '/reset-password': '/start#forgot', '/waitlist': '/start#signup', '/waitlist.html': '/start#signup', '/early-access': '/start#signup', '/v1': '/start#signup', '/white-label': '/pricing#agency', '/white-label.html': '/pricing#agency', '/v2': '/', '/landing-v2.html': '/' }[url.pathname];
       if (req.method === 'GET' && to) { res.writeHead(302, { Location: to }); return res.end(); } }
     if (req.method === 'GET' && (url.pathname === '/setup' || url.pathname === '/setup.html')) { // first-run admin setup
       return send(res, 200, await fs.readFile(path.join(dir, 'setup.html')), 'text/html; charset=utf-8');
@@ -122,17 +122,12 @@ async function serve(req, res) {
     if (req.method === 'GET' && (url.pathname === '/settings' || url.pathname === '/settings.html')) { // admin settings (Hermes-style)
       return send(res, 200, await fs.readFile(path.join(dir, 'settings.html')), 'text/html; charset=utf-8');
     }
-    if (req.method === 'GET' && (url.pathname === '/waitlist' || url.pathname === '/waitlist.html' || url.pathname === '/early-access' || url.pathname === '/v1')) { // v1 early-access page; /v1 keeps it after the landing home moves to v2
-      return send(res, 200, await fs.readFile(path.join(dir, 'waitlist.html')), 'text/html; charset=utf-8');
-    }
-    if (req.method === 'GET' && (url.pathname === '/v2' || url.pathname === '/landing-v2.html')) {
-      return send(res, 200, applyPriceTokens(await fs.readFile(path.join(dir, 'landing-v2.html'), 'utf8')), 'text/html; charset=utf-8');
-    }
-    if (req.method === 'GET' && (url.pathname === '/white-label' || url.pathname === '/white-label.html')) {
-      return send(res, 200, await fs.readFile(path.join(dir, 'white-label.html')), 'text/html; charset=utf-8');
-    }
     if (req.method === 'GET' && url.pathname === '/onboarding-rules.js') { // field rules shared by the page and the server
       return send(res, 200, await fs.readFile(path.join(dir, 'lib', 'onboarding-rules.js')), 'text/javascript; charset=utf-8');
+    }
+    if (req.method === 'GET' && (url.pathname === '/favicon.ico' || url.pathname === '/apple-touch-icon.png' || /^\/brand\/(favicon-(16|32|48|192|512)|og-image|apple-touch-icon)\.png$/.test(url.pathname))) { // favicon + link-preview image
+      const f = path.join(dir, 'brand', path.basename(url.pathname));
+      return send(res, 200, await fs.readFile(f), f.endsWith('.ico') ? 'image/x-icon' : 'image/png');
     }
     if (req.method === 'GET' && url.pathname === '/brand/aidentify-logo.svg') {
       return send(res, 200, await fs.readFile(path.join(dir, 'brand', 'aidentify-logo.svg')), 'image/svg+xml; charset=utf-8');
@@ -140,14 +135,14 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/logos/aidentify.png') {
       return send(res, 200, await fs.readFile(path.join(dir, 'logos', 'aidentify.png')), 'image/png');
     }
-    if (req.method === 'GET' && (url.pathname === '/pricing' || url.pathname === '/pricing.html')) { // public pricing page (edit the PRICING block in pricing.js)
-      return send(res, 200, await fs.readFile(path.join(dir, 'pricing.html'), 'utf8'), 'text/html; charset=utf-8');
+    if (req.method === 'GET' && (url.pathname === '/pricing' || url.pathname === '/pricing.html')) { // public pricing page; prices come from lib/pricing.js
+      return send(res, 200, applyPriceTokens(await fs.readFile(path.join(dir, 'pricing.html'), 'utf8')), 'text/html; charset=utf-8');
     }
     if (req.method === 'GET' && url.pathname === '/theme.css') { // the one global theme: tokens, fonts, light + dark (docs/DESIGN.md)
       return send(res, 200, await fs.readFile(path.join(dir, 'theme.css')), 'text/css; charset=utf-8');
     }
     if (req.method === 'GET' && url.pathname === '/pricing.js') {
-      return send(res, 200, await fs.readFile(path.join(dir, 'pricing.js')), 'text/javascript; charset=utf-8');
+      return send(res, 200, applyPriceTokens(await fs.readFile(path.join(dir, 'pricing.js'), 'utf8')), 'text/javascript; charset=utf-8');
     }
     if (req.method === 'GET' && url.pathname === '/clinic-theme.css') {
       return send(res, 200, await fs.readFile(path.join(dir, 'clinic-theme.css')), 'text/css; charset=utf-8');
@@ -159,16 +154,11 @@ async function serve(req, res) {
     if (req.method === 'GET' && /^\/assets\/landing\/[a-z0-9-]+\.(?:png|webp)$/.test(url.pathname)) {
       try { return send(res, 200, await fs.readFile(path.join(dir, url.pathname)), url.pathname.endsWith('.webp') ? 'image/webp' : 'image/png'); } catch { /* falls through to 404 */ }
     }
-    if (req.method === 'GET' && (url.pathname === '/landing-v2.css' || url.pathname === '/landing-v2.js')) {
-      const file = url.pathname.slice(1);
-      const type = file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8';
-      return send(res, 200, await fs.readFile(path.join(dir, file)), type);
-    }
     if (req.method === 'GET' && url.pathname === '/board.html') { // groups + task boards (shown inside the Groups tab)
       return send(res, 200, await fs.readFile(path.join(dir, 'board.html')), 'text/html; charset=utf-8');
     }
     if (req.method === 'GET') {
-      const back = { '/start': '/clinic?screen=website', '/studio': '/clinic?screen=website', '/studio.html': '/clinic?screen=website', '/projects': '/clinic', '/dashboard': '/clinic', '/dash.html': '/clinic', '/account': '/clinic?screen=settings', '/team': '/clinic', '/shell.html': '/clinic' }[url.pathname];
+      const back = { '/studio': '/clinic?screen=website', '/studio.html': '/clinic?screen=website', '/projects': '/clinic', '/dashboard': '/clinic', '/dash.html': '/clinic', '/account': '/clinic?screen=settings', '/team': '/clinic', '/shell.html': '/clinic' }[url.pathname];
       if (back) {
         const q = url.search ? (back.includes('?') ? '&' + url.search.slice(1) : url.search) : '';
         res.writeHead(302, { Location: back + q, 'Cache-Control': 'no-store' });
@@ -194,7 +184,7 @@ async function serve(req, res) {
       if (!html) return send(res, 404, { error: 'not_found' });
       return send(res, 200, html, 'text/html; charset=utf-8');
     }
-    if (req.method === 'GET' && (url.pathname === '/clinic' || url.pathname === '/clinic.html' || packForPath(url.pathname))) { // one page per industry: /clinic, /Realestate, …
+    if (req.method === 'GET' && (url.pathname === '/clinic' || url.pathname === '/clinic.html' || url.pathname === '/start' || packForPath(url.pathname))) { // one page per industry: /clinic, /Realestate, …
       return send(res, 200, await fs.readFile(path.join(dir, 'clinic.html')), 'text/html; charset=utf-8');
     }
     if (req.method === 'GET' && /^\/zips\/[a-z-]+\.zip\.txt$/.test(url.pathname)) {
@@ -227,7 +217,7 @@ async function serve(req, res) {
     console.error(e);
     // local server: say what broke (e.g. data folder not writable) instead of a blank "Something went wrong"
     const disk = e && ['EACCES', 'EPERM', 'EROFS', 'ENOENT', 'EINVAL', 'EBUSY', 'ENOSPC', 'EEXIST', 'ENOTDIR'].includes(e.code);
-    send(res, 500, { error: 'server_error', message: disk ? `Server can't save data (${e.code}). Move the AaaS folder to Desktop/Documents (not OneDrive or inside the zip), then run npm start again.` : 'Server error: ' + String(e && e.message || e).slice(0, 160) + ' (see the npm start window)' });
+    send(res, 500, { error: 'server_error', message: disk ? `Server can't save data (${e.code}). Move the AIdentify folder to Desktop/Documents (not OneDrive or inside the zip), then run npm start again.` : 'Server error: ' + String(e && e.message || e).slice(0, 160) + ' (see the npm start window)' });
   }
 }
 
@@ -254,7 +244,7 @@ async function shutdown(sig) {
 for (const sig of ['SIGTERM', 'SIGINT']) process.prependListener(sig, () => { void shutdown(sig); });
 
 server.listen(PORT, HOST, async () => {
-  console.log(`AaaS running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`AIdentify running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   { const u = String(process.env.APP_URL || '').trim();
     if (/^http:\/\//i.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\/?$/i.test(u)) console.warn(`WARNING: APP_URL is ${u} (plain http). Composio sign-in, image posting and secure cookies need https. Run: sudo bash deploy/https/setup-https.sh  (see deploy/https/README.md)`); }
   try { const st = await store();

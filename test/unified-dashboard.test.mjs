@@ -24,9 +24,9 @@ test('the owner dashboard has the Website tab, AI credits in Settings and an Adm
 test('/app is only the Bot Mode frame and the Admin tab; everything uses theme.css, light by default', () => {
   const ix = read('index.html');
   assert.match(ix, /const embedMode=!botMode&&/);
-  assert.match(ix, /if\(!botMode&&!embedMode\)\{location\.replace\('\/Aesthetic'\+location\.hash\);return\}/);
+  assert.match(ix, /if\(!botMode&&!embedMode\)\{location\.replace\('\/start'\+location\.hash\);return\}/);
   assert.match(ix, /<html lang="en" data-theme="light">/);
-  for (const f of ['home.html', 'pricing.html', 'clinic.html', 'index.html', 'crm.html', 'settings.html', 'setup.html', 'waitlist.html']) assert.match(read(f), /href="\/theme\.css"/, f + ' uses the one global theme');
+  for (const f of ['home.html', 'pricing.html', 'clinic.html', 'index.html', 'crm.html', 'settings.html', 'setup.html']) assert.match(read(f), /href="\/theme\.css"/, f + ' uses the one global theme');
   const t = read('theme.css');
   assert.match(t, /--ai-primary:\s*#4F46E5/i);
   assert.match(t, /\[data-theme="dark"\]/);

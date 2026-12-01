@@ -20,7 +20,7 @@ test('every pack has a unique path; dental stays /clinic, real estate is /Reales
 
 test('the sign-in at / lists every industry link; each industry path has its own sign-in', () => {
   const src = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
-  assert.match(src, /Choose your industry/);
+  assert.match(src, /Works for/);
   assert.match(src, /<a class="dom" href="\$\{esc\(p\.path\)\}">/);
   assert.match(src, /function entryPack\(\)/);
 });
@@ -35,7 +35,7 @@ test('each pack path serves the app and the account reports its own path', async
     assert.equal((await fetch(s.base + '/Nope')).status, 404);
     // "/" is the public home page whose Sign in opens /clinic; the workplace app is at /app and still answers /?bot=1 (Bot Mode frame)
     const homePage = await (await fetch(s.base + '/')).text();
-    assert.match(homePage, /Get your AI team\./); assert.match(homePage, /Describe your business and what you want help with/); assert.match(homePage, /href="\/Aesthetic">Sign in/); assert.match(homePage, /Powered by Intelligence IT/);
+    assert.match(homePage, /Get your AI team\./); assert.match(homePage, /Describe your business and what you want help with/); assert.match(homePage, /href="\/start">Sign in/); assert.match(homePage, /Powered by Intelligence IT/);
     for (const route of ['/why-aidentify', '/benefits', '/how-it-works', '/who-its-for', '/features', '/faq']) {
       for (const path of [route, `${route}/`]) {
         const response = await fetch(s.base + path);

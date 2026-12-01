@@ -12,6 +12,10 @@
   },
   "rewrites": [
     {
+      "source": "/start",
+      "destination": "/clinic.html"
+    },
+    {
       "source": "/app",
       "destination": "/app.html"
     },
@@ -82,26 +86,6 @@
     {
       "source": "/settings",
       "destination": "/settings.html"
-    },
-    {
-      "source": "/waitlist",
-      "destination": "/waitlist.html"
-    },
-    {
-      "source": "/early-access",
-      "destination": "/waitlist.html"
-    },
-    {
-      "source": "/v1",
-      "destination": "/waitlist.html"
-    },
-    {
-      "source": "/v2",
-      "destination": "/landing-v2.html"
-    },
-    {
-      "source": "/white-label",
-      "destination": "/white-label.html"
     },
     {
       "source": "/pricing",
@@ -188,12 +172,7 @@
   "redirects": [
     {
       "source": "/login",
-      "destination": "/Aesthetic",
-      "permanent": false
-    },
-    {
-      "source": "/start",
-      "destination": "/clinic?screen=website",
+      "destination": "/start",
       "permanent": false
     },
     {
@@ -223,27 +202,67 @@
     },
     {
       "source": "/signin",
-      "destination": "/Aesthetic",
+      "destination": "/start",
       "permanent": false
     },
     {
       "source": "/signup",
-      "destination": "/Aesthetic#signup",
+      "destination": "/start#signup",
       "permanent": false
     },
     {
       "source": "/register",
-      "destination": "/Aesthetic#signup",
+      "destination": "/start#signup",
       "permanent": false
     },
     {
       "source": "/forgot-password",
-      "destination": "/Aesthetic#forgot",
+      "destination": "/start#forgot",
       "permanent": false
     },
     {
       "source": "/reset-password",
-      "destination": "/Aesthetic#forgot",
+      "destination": "/start#forgot",
+      "permanent": false
+    },
+    {
+      "source": "/waitlist",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/waitlist.html",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/early-access",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/v1",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/white-label",
+      "destination": "/pricing#agency",
+      "permanent": false
+    },
+    {
+      "source": "/white-label.html",
+      "destination": "/pricing#agency",
+      "permanent": false
+    },
+    {
+      "source": "/v2",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/landing-v2.html",
+      "destination": "/",
       "permanent": false
     }
   ]

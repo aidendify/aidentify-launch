@@ -65,5 +65,5 @@ test('waitlist: public sign-up, unique by email or number (upsert), admin-only l
   assert.match(text.split('\n')[0], /^at,name,email,whatsapp,businessType,city,/);
   assert.match(text, /Ravi Kumar,ravi\.k@shop\.in,\+919123456780,Salon \/ wellness,Vijayawada/);
   const page = await fetch(s.base + '/waitlist');
-  assert.equal(page.status, 200); assert.match(await page.text(), /Join the waitlist/);
+  assert.equal(page.status, 200); assert.match(await page.text(), /function homePath\(\)/, 'the retired /waitlist page now opens sign-up');
 });

@@ -75,6 +75,6 @@ test('wrong password shows tries left; login redirects go to the one sign-in scr
     for (let i = 0; i < 2; i++) r = await srv.api('/api/auth/login', { email: 'e2e-unit-3@example.com', password: 'wrong-wrong' });
     r = await srv.api('/api/auth/login', { email: 'e2e-unit-3@example.com', password: 'Old-pass-829x' });
     assert.equal(r.status, 429); assert.match(r.d.message, /try again in \d+ minutes/);
-    const s = await fetch(srv.base + '/signup', { redirect: 'manual' }); assert.equal(s.status, 302); assert.equal(s.headers.get('location'), '/Aesthetic#signup');
+    const s = await fetch(srv.base + '/signup', { redirect: 'manual' }); assert.equal(s.status, 302); assert.equal(s.headers.get('location'), '/start#signup');
   } finally { await srv.stop(); }
 });

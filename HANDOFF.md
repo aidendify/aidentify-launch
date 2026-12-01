@@ -1,9 +1,12 @@
 # AaaS handoff
 
-## v2.19.0: team-first sign-up, cheaper AI, web search on Vercel (1 Dec 2026, IST), branch `v219`, PREVIEW only
+## v2.19.0: team-first sign-up, cheaper AI, web search on Vercel (1 Dec 2026, IST), LIVE on `main` (`670e5ac`)
 
-Preview: https://aidentify-launch-wb-preview.vercel.app (not production; production still runs v2.18.0 until Phani
-approves the screenshots in `/workspace/aidentify-launch-shots/v219/`).
+Live at **https://aidentify.vercel.app** since 1 Dec 2026 ~08:08 IST (deployment `aidentify-launch-cjdgta0tx-aidentify.vercel.app`).
+Prod smoke as a new mobile visitor passed; test account deleted. City fix (`test/v219-city.test.mjs`) added on top of the preview.
+**Rollback:** `vercel alias set aidentify-launch-e1l3v5wwm-aidentify.vercel.app aidentify.vercel.app --scope aidentify` (v2.18.0).
+Older fallback `aaas-v28-staging-88dfyh89u` still exists. Open with Phani: UPI ID (`UPI_VPA`), Google sign-up, optional Tavily key
+(a web-search turn is ~2.3 credits; first session ~1.3).
 
 - **Credits:** the 22-credit first session came from Bot Mode's first open (5 knowledge-base prompts on Claude Sonnet,
   ~4 credits each), not from the builder. Fixed in `lib/router.js` (app prompts never "hard"; system prompt not counted
