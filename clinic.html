@@ -681,8 +681,8 @@ function wanted() { const h = viewHint(); return SCREENS.includes(h) && !(h === 
 
 function domainsCard(cur) {
   const packs = meta.packs || [];
-  if (!packs.length) return '';
-  return `<section class="domains" aria-label="Industries"><b>${cur ? 'Other industries' : 'Works for'}</b>
+  if (!packs.length || !cur) return ''; // the neutral sign-in (/start) lists no industries: the workspace comes from the business after sign-up
+  return `<section class="domains" aria-label="Industries"><b>Other industries</b>
     <div class="dom-grid">${packs.filter((p) => !cur || p.id !== cur.id).map((p) => `<a class="dom" href="${esc(p.path)}"><span>${esc(p.title)}</span></a>`).join('')}</div>
     ${cur ? '<a class="small" href="/#who">All industries</a>' : ''}</section>`;
 }
