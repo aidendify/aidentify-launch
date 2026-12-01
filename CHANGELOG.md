@@ -5,6 +5,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.19.1] - 2026-12-01
+
+- Old AaaS pages retired: /waitlist, /early-access and /v1 open sign-up; /white-label opens the Agency plan on /pricing; /v2 opens home. The pricing footer no longer links them.
+- /pricing: prices and credits come from lib/pricing.js only; no developer note; no "Free forever" (the free plan is 50 credits to start, no card); FAQ says the same.
+- Sign in and Get started open a neutral /start. The workspace is picked from the idea after sign-up (a salon idea opens /Studio). With no idea nothing is asked and the account starts as a Local business. Industry tiles show names, not paths.
+- "Explore the sample business" is hidden on Vercel production (kept locally and on previews).
+- Favicon (all sizes, apple-touch) and a 1200x630 link-preview image with Open Graph and Twitter tags on home and pricing.
+- Public copy: AIdentify instead of AaaS, no em-dashes, no model vendor names (privacy says "the AI providers we use"); sample agency name is neutral.
+
 ## [2.19.0] - 2026-12-01 — Team-first sign-up, cheaper AI, web search that works on Vercel
 
 ### Changed
