@@ -1985,6 +1985,7 @@ async function quickStart(form) {
   if (!biz || !R.bizName(biz).ok) { if (form && R.clean(f.biz || '')) { err = R.MSG.biz; render(); return; } biz = 'My Business'; }
   const go = root.querySelector('.qs-card .ob-go'); if (go) { go.disabled = true; go.textContent = 'Setting up your team…'; }
   const body = { biz, role }; if (role === 'other') body.businessType = inferType(prompt);
+  const city = R.guessCity ? R.guessCity(prompt) : ''; if (city) body.locations = [city];
   try { await api('/api/clinic/profile', body); } catch (e) { if (form) { err = e.message; render(); return; } }
   err = '';
   state = await api('/api/clinic/role', { role }); syncPath(); ob = null; obDraftClear();
