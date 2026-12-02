@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.19.3] - 2026-12-02
+
+- One source of truth for opening hours: the hours the owner set in Front Desk, else the Contact hours of their website, never a default. The website chat, the booking slots and the dashboard all read it, "Can I book Saturday 11am?" gets an honest answer (open or closed, with real nearby times), and with no hours set the chat says the team will confirm timings. Changing hours in Front Desk updates the website's Contact section; publishing a site with hours updates Front Desk.
+- The chat captures the visitor's name and phone ("I'm Priya, 9000054321", +91 and 0 prefixes), the lead row shows them instead of "Website visitor", and the AI never asks again for what it already has. Chats from before this version are repaired once. Booking a lead with no phone asks for the phone inline instead of failing; drafts say "Hi there" (never "Hi Website,") and "make a booking" (never "book a booking").
+- Services saved in Settings with prices (₹1,500, Rs. 800/-, "- 2000") flow into the Catalogue, on save and, for existing accounts, on load, so the chat can quote them.
+- Describe it: when the description names a different business, place or kind of business than the account profile, the description wins and the profile's phone, address and hours are not used (placeholders instead). Hours written in the description are used. Yoga, gym and fitness studios get the coach/wellness template.
+- Dashboard "This week" summary uses the real business name; the "catalogue is empty" banner and the booking form read the same list.
+
 ## [2.19.2] - 2026-12-02
 
 - Website chat AI is on by default (new and existing business accounts): it answers from the business profile, services and prices, hours and open booking times, offers to book or takes a name and phone, and hands over to a person when unsure. It only replies inside the chat; WhatsApp/SMS/email still need approval. Billed in AI credits; with no credits the visitor gets the polite hand-off line. Owners can turn it off in CRM › Inbox.

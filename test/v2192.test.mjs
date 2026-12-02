@@ -82,8 +82,7 @@ test('server: website chat answers with AI, the visitor becomes a person, lead, 
     const a1 = await say('How much is laser hair removal?');
     assert.match(a1.reply, /₹2,500/, 'price from the profile'); assert.equal(a1.messages.at(-1).dir, 'out', 'the reply is in the chat');
     const a2 = await say('Can I book an appointment this week?');
-    assert.match(a2.reply, /name and phone/); assert.match(a2.reply, /\d:\d\d (am|pm)/, 'offers open times');
-    for (const m of (a2.reply.match(/(\d{1,2}):(\d\d) (am|pm)/g) || [])) { const [, h, , ap] = m.match(/(\d{1,2}):(\d\d) (am|pm)/); const H = (Number(h) % 12) + (ap === 'pm' ? 12 : 0); assert.ok(H >= 9 && H < 19, 'inside 9–7: ' + m); }
+    assert.match(a2.reply, /name and phone/); assert.doesNotMatch(a2.reply, /\d:\d\d (am|pm)/, 'no hours set anywhere: no times are invented');
     await say('My name is Priya Sharma, 98480 12345');
     const c = (await s.api('/api/clinic', undefined, tok)).d;
     assert.deepEqual(c.patients.map((p) => [p.name, p.phone]), [['Priya Sharma', '919848012345']], 'the chat visitor is a real person on file');
@@ -95,7 +94,7 @@ test('server: website chat answers with AI, the visitor becomes a person, lead, 
     const ib = (await s.api('/api/clinic/inbox', undefined, tok)).d;
     assert.equal(ib.conversations.length, 1); assert.equal(ib.conversations[0].name, 'Priya Sharma'); assert.equal(ib.conversations[0].leadId, lead.id);
     assert.ok(ib.conversations[0].messages.some((m) => m.dir === 'out' && m.ai), 'AI answers are marked');
-    assert.deepEqual(c.hours, { start: '09:00', end: '19:00', days: [1, 2, 3, 4, 5, 6] });
+    assert.deepEqual(c.hours, { start: '09:00', end: '19:00', days: [1, 2, 3, 4, 5, 6], set: false });
     // a second, anonymous visitor: still a person and a lead (no "not on file")
     await fetch(s.base + '/c/' + t + '/message', { method: 'POST', body: JSON.stringify({ text: 'Do you do facials?', visitor: 'visitor99999' }) });
     const c2 = (await s.api('/api/clinic', undefined, tok)).d;
@@ -106,7 +105,9 @@ test('server: website chat answers with AI, the visitor becomes a person, lead, 
     // booking from that enquiry uses the person already on file
     const enq = c2.enquiries.find((e) => e.patientId === anon.patientId);
     const day = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
-    assert.equal((await s.api('/api/clinic/appointments', { enquiryId: enq.id, service: 'Facial', fee: 0, at: day + 'T10:00:00+05:30' }, tok)).status, 200);
+    const nop = await s.api('/api/clinic/appointments', { enquiryId: enq.id, service: 'Facial', fee: 0, at: day + 'T10:00:00+05:30' }, tok);
+    assert.equal(nop.status, 400); assert.equal(nop.d.error, 'phone_needed');
+    assert.equal((await s.api('/api/clinic/appointments', { enquiryId: enq.id, newPhone: '9000011111', service: 'Facial', fee: 0, at: day + 'T10:00:00+05:30' }, tok)).status, 200);
     // turned off: the polite hand-off line, no AI reply
     await s.api('/api/clinic/sitechat', { on: false }, tok);
     const off = await say('Are you open on Sunday?');

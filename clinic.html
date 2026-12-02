@@ -1358,8 +1358,9 @@ function frontPipeline() {
   const order = { hot: 0, warm: 1, cold: 2 };
   const list = all.filter(pick).sort((a, b) => (Number(b.due) - Number(a.due)) || (order[a.category] - order[b.category]) || (b.score - a.score));
   const f = (id, label, n) => `<button type="button" class="chipf${leadFilter === id ? ' on' : ''}" data-act="lead-filter" data-f="${id}">${label}${n ? ' (' + n + ')' : ''}</button>`;
-  const empty = F.catalogue.length ? 'No leads in this list. Use “+ New enquiry” to add one.' : `No leads yet. First add your ${FW().items} in Front Desk › Catalogue, then use “+ New enquiry”.`;
-  return `${waInboxHtml()}${F.catalogue.length ? '' : `<p class="notice">Your catalogue is empty, so leads cannot be matched to ${FW().items} yet. <button class="btn-ghost" type="button" data-act="go" data-screen="front" data-tab="catalogue">Add ${FW().items}</button></p>`}
+  const haveItems = !!(F.catalogue.length || R.split((state.profile || {}).services).length); // same list the booking form offers
+  const empty = haveItems ? 'No leads in this list. Use “+ New enquiry” to add one.' : `No leads yet. First add your ${FW().items} in Front Desk › Catalogue, then use “+ New enquiry”.`;
+  return `${waInboxHtml()}${haveItems ? '' : `<p class="notice">Your catalogue is empty, so leads cannot be matched to ${FW().items} yet. <button class="btn-ghost" type="button" data-act="go" data-screen="front" data-tab="catalogue">Add ${FW().items}</button></p>`}
     <div class="filters">${f('open', 'Open', R0.open)}${f('due', 'Due today', R0.dueToday)}${f('hot', 'Hot', R0.hot)}${f('warm', 'Warm', R0.warm)}${f('cold', 'Cold', R0.cold)}${f('won', FW().won, R0.won)}${f('lost', 'Lost', R0.lost)}${f('all', 'All')}</div>
     <div class="scroll"><table><thead><tr><th>Lead</th><th>Looking for</th><th>Score</th><th>Stage</th><th>Next step</th></tr></thead><tbody>
       ${list.slice(0, 40).map((l) => `<tr><td><button class="link" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b></button>${l.demo ? ' <span class="pill">SAMPLE</span>' : ''}${l.optOut ? ' <span class="pill">Do not contact</span>' : ''}<div class="small">${esc(l.phone)} · ${esc(l.channel)}</div></td>
@@ -1610,6 +1611,7 @@ function modalHtml() {
       ${enq ? `<input type="hidden" name="enquiryId" value="${esc(enq.id)}"><p class="small">From the enquiry by <b>${esc(enq.name)}</b> (${esc(enq.phone)}). They are added to your ${esc(Lb().who || 'people')} and the enquiry is marked booked.</p>`
         : `<label>Who<select name="patientId" data-who><option value="">New person…</option>${people.length ? `<optgroup label="${esc(cap(Lb().who || 'people'))}">${opts(modal.patient || (people[0] && people[0].id))}</optgroup>` : ''}${(() => { const have = new Set(people.map((p) => String(p.phone || '').slice(-10)).filter(Boolean)); const ls = (state.enquiries || []).filter((e) => !e.patientId && !['booked', 'closed'].includes(e.status) && !(e.phone && have.has(String(e.phone).slice(-10)))); return ls.length ? `<optgroup label="Leads">${ls.slice(0, 50).map((e) => `<option value="e${e.id}">${esc(e.name)}${e.phone ? ' · ' + esc(e.phone) : ''} (lead)</option>`).join('')}</optgroup>` : ''; })()}</select></label>
       <div class="newp" data-newp ${people.length && !modal.newPerson ? 'hidden' : ''}><label>Name<input name="newName" maxlength="60"></label><label>Phone<input name="newPhone" inputmode="numeric" maxlength="16" data-digits10 placeholder="10-digit mobile"></label></div>`}
+      <div class="newp" data-needp ${enq && !(enq.phone || ((state.patients || state.people || []).find((x) => x.id === enq.patientId) || {}).phone) ? '' : 'hidden'}><label>Phone for <span data-needp-name>${esc(enq ? enq.name : 'this person')}</span> (needed to book)<input name="fixPhone" inputmode="numeric" maxlength="16" data-digits10 placeholder="10-digit mobile"></label></div>
       ${whenFields('')}
       ${(() => { const cat = ((state.flow && state.flow.catalogue) || []).filter((x) => x.status === 'available'); const all = [...new Set([...svcs, ...cat.map((x) => x.title)])]; const fee = Object.fromEntries(cat.map((x) => [x.title, x.price])); return `<label>Service <span class="small">(pick one, or choose “Other service” and type it)</span><select name="service" data-svc-pick>${all.map((x) => `<option value="${esc(x)}" data-fee="${fee[x] || ''}">${esc(x)}${fee[x] ? ' · ' + inr(fee[x]) : ''}</option>`).join('')}<option value="__other" ${all.length ? '' : 'selected'}>Other service…</option></select></label><label data-svc-other ${all.length ? 'hidden' : ''}>Other service<input name="serviceOther" maxlength="60" placeholder="Type the service, for example ${esc(Lb().service || 'Consultation')}"></label><p class="small">Add it to Settings › Business profile › Services to see it in this list next time.</p>`; })()}
       <label>Fee ₹<input name="fee" type="number" min="0" step="1" value="0"></label>
@@ -1640,9 +1642,9 @@ function modalHtml() {
     const L = hasFlow() ? (state.flow.leads || []).find((x) => String(x.id) === String(modal.lead)) : null;
     const E = (state.enquiries || []).find((x) => String(x.id) === String(modal.enquiry));
     const Pp = (state.people || state.patients || []).find((x) => String(x.id) === String(modal.patient));
-    const who = L || E || Pp; const first = who ? String(who.name).split(' ')[0] : 'there';
+    const who = L || E || Pp; const first = who ? realFirst(who.name) : 'there';
     const W = hasFlow() ? FW() : {};
-    const text = L ? `Hi ${first}, this is ${state.biz || 'us'}. Just checking in${L.req && L.req.need ? ' about ' + L.req.need : ''}. ${W.meet ? 'Would you like to book a ' + W.meet + ' this week?' : 'How can we help?'}` : E ? `Hi ${first}, thank you for contacting ${state.biz || 'us'}${E.message ? ' about ' + E.message : ''}. When would be a good time to talk?` : `Hi ${first}, this is ${state.biz || 'us'}. It has been a while. Would you like to book your next ${visitWord()}?`;
+    const text = L ? `Hi ${first}, this is ${state.biz || 'us'}. Just checking in${L.req && L.req.need ? ' about ' + L.req.need : ''}. ${W.meet ? 'Would you like to ' + bookPhrase(W.meet) + ' this week?' : 'How can we help?'}` : E ? `Hi ${first}, thank you for contacting ${state.biz || 'us'}${E.message ? ' about ' + E.message : ''}. When would be a good time to talk?` : `Hi ${first}, this is ${state.biz || 'us'}. It has been a while. Would you like to book your next ${visitWord()}?`;
     title = 'Message to ' + (who ? who.name : '');
     body = !who ? '<p>That person is not on file.</p>' : `<form class="stack" data-act="msg-draft" novalidate>${L ? `<input type="hidden" name="leadId" value="${L.id}">` : ''}${E ? `<input type="hidden" name="enquiryId" value="${E.id}">` : ''}${Pp ? `<input type="hidden" name="patientId" value="${Pp.id}">` : ''}
       <p class="small">To ${esc(who.name)} · ${esc(who.phone || who.email || '')}. Edit the words; it waits in Approvals and goes out only when you approve it.</p>
@@ -1908,6 +1910,9 @@ function whenFields(val) {
   return `<div class="leadgrid"><label>Date<input name="day" type="date" required min="${esc(nowLocal().slice(0, 10))}" value="${esc(d)}"></label><label>Time<select name="time">${o}</select></label></div><p class="small">Times follow your business hours (${esc(H.start)}–${esc(H.end)}). Change them in Front Desk settings.</p>`;
 }
 const whenOf = (f) => f.at || (f.day && f.time ? f.day + 'T' + f.time : '');
+// "Hi Website," never: a name that is only a placeholder becomes "there". "book a booking" never: "make a booking".
+const realFirst = (n) => { const f = String(n || '').trim().split(/\s+/)[0] || ''; return !f || /^(website|visitor|guest|unknown|anonymous|customer|lead|enquiry|enquirer|new)$/i.test(f) || /^website visitor/i.test(String(n || '')) ? 'there' : f; };
+const bookPhrase = (m) => { m = String(m || '').trim().toLowerCase(); return !m || /^(booking|appointment)s?$/.test(m) ? 'make a booking' : 'book ' + (/^[aeiou]/.test(m) ? 'an ' : 'a ') + m; };
 const bookAct = () => Lb().bookAction || ('Book ' + visitWord());
 function netChecks(name) {
   return `<fieldset class="nets" data-nets><legend>Post to</legend>
@@ -3048,7 +3053,19 @@ async function act(name, el) {
       if (f.enquiryId) body.enquiryId = Number(f.enquiryId);
       else if (/^e\d+$/.test(f.patientId || '')) body.enquiryId = Number(f.patientId.slice(1));
       else if (f.patientId) body.patientId = Number(f.patientId);
-      else {
+      if (body.enquiryId || body.patientId) { // a person with no phone: ask for it right here instead of failing
+        const ppl = state.patients || state.people || [];
+        const enq = body.enquiryId ? (state.enquiries || []).find((x) => x.id === body.enquiryId) : null;
+        const per = body.patientId ? ppl.find((x) => x.id === body.patientId) : enq && enq.patientId ? ppl.find((x) => x.id === enq.patientId) : null;
+        const has = (per && (per.phone || per.email)) || (enq && (enq.phone || enq.email));
+        if (!has) {
+          const blk = el.querySelector('[data-needp]'), fx = (f.fixPhone || '').trim();
+          if (!fx) { if (blk) { blk.hidden = false; const nm = blk.querySelector('[data-needp-name]'); if (nm) nm.textContent = (per && per.name) || (enq && enq.name) || 'this person'; blk.querySelector('input').focus(); } throw new Error('Add their phone number to book.'); }
+          const ph = R.phone(fx); if (!ph.ok) throw new Error(ph.message);
+          body.newPhone = ph.value.replace(/^\+/, '');
+        }
+      }
+      if (!body.enquiryId && !body.patientId) {
         const nm = R.clean(f.newName); if (nm.length < 2 || !/\p{L}/u.test(nm)) throw new Error('Enter the person’s name.');
         const ph = R.phone(f.newPhone); if (!ph.ok) throw new Error(ph.message);
         body.newName = nm; body.newPhone = ph.value.replace(/^\+/, '');
