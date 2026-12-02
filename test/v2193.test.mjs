@@ -149,6 +149,10 @@ test('server: hours written on the published website are the hours the chat and 
     const gen = await s.api('/api/sites', { prompt: 'Glow Skin Clinic, a skin clinic in Hyderabad. Open Mon–Sat 10am–8pm' }, tok);
     assert.equal(gen.status, 200, JSON.stringify(gen.d));
     assert.match(JSON.stringify(gen.d.site.pages[0].sections.find((x) => x.type === 'contact').props.hours), /10 am – 8 pm/);
+    const draftHours = (await s.api('/api/clinic', undefined, tok)).d.hours;
+    assert.ok(!draftHours || draftHours.source !== 'website', 'a site draft must not become the account hours: ' + JSON.stringify(draftHours));
+    const pub = await s.api('/api/sites/' + gen.d.site.id + '/publish', {}, tok);
+    assert.equal(pub.status, 200, JSON.stringify(pub.d));
     const c0 = (await s.api('/api/clinic', undefined, tok)).d;
     assert.deepEqual([c0.hours.start, c0.hours.end, c0.hours.source], ['10:00', '20:00', 'website']);
     const t = (await s.api('/api/frontdesk/widget', {}, tok)).d.widget.token;

@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.19.5] - 2026-12-02
+
+- A website draft's hours stay on that draft. They are never written to Settings, Front Desk, the booking grid or the chat on another site. Account hours change only when the owner edits them in Settings or Front Desk. Chat on a published site answers from that site's Contact hours.
+- Settings › Services treats a comma between digits as a thousands separator ("Laser hair removal - ₹3,000, Acne treatment - ₹1,500" is two services, not four). The "Prices for your services" dialog no longer opens for leftover fragments such as "000" or "500". Opening the account repairs those junk rows in the Services field.
+- The dashboard weekly summary is one complete text and uses the same bookings-this-week count as the tile, so it no longer says "2 bookings" and then "had 0 bookings", and it is not cut off mid-sentence.
+- Describing a website twice in a short time (a double click or a repeated submit) returns the draft already started, instead of creating a second copy.
+
 ## [2.19.4] - 2026-12-02
 
 - Admin can search a customer by email or published site slug and delete the account (and its websites) after typing the email to confirm. Used to take leftover smoke accounts and their /s/ pages offline.

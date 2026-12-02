@@ -22,7 +22,7 @@ const ico = {
   mob: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>',
 };
 
-let meta = null, site = null, pageId = '', sel = '', tab = 'ai', device = 'd', chat = [], saveTimer = null, saving = '', domainPoll = null;
+let meta = null, site = null, pageId = '', sel = '', tab = 'ai', device = 'd', chat = [], saveTimer = null, saving = '', domainPoll = null, generating = false;
 
 function signedOut() {
   app.innerHTML = `<div class="gen"><h2>Sign in to build your website</h2><p class="muted">Your websites live inside your AIdentify account.</p><p><a class="btn pri" href="/clinic">Sign in</a></p></div>`;
@@ -74,6 +74,7 @@ function siteCard(s) {
 function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
 
 async function generate(body) {
+  if (generating) return; generating = true;
   const steps = body.template ? ['Loading the template', 'Adding your details', 'Wiring lead form + chat'] : ['Understanding your business', 'Writing the copy', 'Designing sections and colours', 'Wiring lead form + AI chat'];
   app.innerHTML = `<div class="gen" id="main"><span class="logo" style="justify-content:center"><i></i></span><h2 style="margin-top:14px">Building your website…</h2><p class="muted">${body.prompt ? esc(body.prompt.slice(0, 140)) : 'Starting from a template'}</p><ol class="steps">${steps.map((s, i) => `<li class="${i ? '' : 'on'}"><span class="dot"></span>${s}</li>`).join('')}</ol></div>`;
   let i = 0;
@@ -84,9 +85,10 @@ async function generate(body) {
     clearInterval(tick); lis.forEach((l) => { l.className = 'done'; });
     site = out.site; pageId = site.pages[0].id; sel = ''; chat = [{ r: 'a', t: out.ai && out.ai.used ? 'Here is your first draft. Click any text on the page to edit it, or tell me what to change.' : 'Here is a first draft from the template. Click any text to edit it.' }];
     if (out.credits) meta.credits = out.credits;
-    meta.sites.unshift(out.site);
+    if (meta.sites && !meta.sites.some((x) => x.id === out.site.id)) meta.sites.unshift(out.site);
     location.hash = '#/site/' + site.id;
   } catch (e) { clearInterval(tick); fail(e); home(); }
+  finally { generating = false; }
 }
 
 // ---------- Editor ----------
