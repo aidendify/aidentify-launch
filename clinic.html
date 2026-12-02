@@ -1262,6 +1262,7 @@ function dash() {
       ${tile('Revenue this month', inr(s.revenue || 0), 'Invoices marked paid', 'billing')}
       ${tile('Payments due', inr(chief.paymentsDueInr || 0), (chief.paymentsDue || unpaid.length) + ' unpaid invoices', 'billing')}
       ${tile('Today', today.length, visits + ' booked today', 'front', 'appointments')}
+      ${tile('Bookings this week', s.bookingsWeek || 0, 'Same count as the summary', 'front', 'appointments')}
       ${tile('Open enquiries', s.enquiriesOpen || 0, (s.enquiriesWeek || 0) + ' came in this week', 'front', 'enquiries')}
       ${tile(L.recall || 'Follow-ups due', s.recallsDue || 0, 'No ' + visitWord() + ' in 6 months', 'front', 'followups')}
     </div>
@@ -1716,13 +1717,14 @@ function setBusiness() {
       <b>Business profile</b><p class="small">Used in every draft, post and invoice. Industry: ${esc(state.roleTitle || '')} (set at onboarding).</p>${state.industryLocked ? '' : `<label class="small">Industry (sample business)<select data-act="pick" aria-label="Industry">${((state.packs) || []).map((p) => `<option value="${esc(p.id)}" ${state.role === p.id ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select></label>`}
       <label>Business name<input name="biz" maxlength="${L.biz.max}" value="${esc(state.biz || '')}" required></label>
       <label>Locations <span class="small">(pick from the list; hold Ctrl or ⌘ to select several)</span><select name="locations" multiple size="6">${R.CITIES.map((c) => `<option ${locs.includes(c) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-      <label>Services <span class="small">(comma separated, up to ${L.service.count}; add a price like “HydraFacial ₹3000” and it goes into your Catalogue)</span><input name="services" value="${esc(P.services || '')}" maxlength="900"></label>
+      <label>Services <span class="small">(comma separated, up to ${L.service.count}; add a price like “HydraFacial ₹3000” and it goes into your Catalogue)</span><input name="services" value="${esc(servicesWithPrices(P.services))}" maxlength="900"></label>
       <label>Customers you want to reach <span class="small">(comma separated, up to ${L.audience.count})</span><input name="audience" value="${esc(P.audience || '')}" maxlength="700"></label>
       <label>Offers <span class="small">(comma separated; a % or ₹ amount becomes an invoice discount)</span><input name="offers" value="${esc((P.offers && P.offers.length ? P.offers.map((o) => o.label).join(', ') : P.offer) || '')}" maxlength="500"></label>
       <div class="two"><label>Business phone (10 digits)<input name="phone" inputmode="numeric" maxlength="16" placeholder="9876543210" data-digits10 value="${esc(state.phone ? String(state.phone).replace(/\D/g, '').slice(-10) : '')}"></label><label>Toll-free number (10 digits)<input name="tollFree" inputmode="numeric" maxlength="16" placeholder="1800123456" data-digits10 value="${esc(String(P.tollFree || '').replace(/\D/g, '').slice(-10))}"></label></div>
       <div class="two"><label>Contact email<input name="contactEmail" type="email" maxlength="120" value="${esc(P.contactEmail || '')}"></label><label>Front desk email<input name="frontDeskEmail" type="email" maxlength="120" value="${esc(P.frontDeskEmail || '')}"></label></div>
       <div class="two"><label>Website<input name="website" maxlength="120" value="${esc(P.website || '')}" placeholder="https://"></label><label>GSTIN<input name="gstin" maxlength="15" value="${esc(P.gstin || '')}" placeholder="15 characters"></label></div>
-      <label>Address<input name="address" maxlength="120" value="${esc(P.address || '')}"></label>
+      <label>Address<input name="address" maxlength="200" value="${esc(P.address || '')}" placeholder="Area, city. Hours can go here too, e.g. Open 10am-8pm Mon-Sat"></label>
+      ${hoursEditorHtml()}
       <label>UPI ID for invoices<input name="upi" maxlength="80" value="${esc(P.upi || '')}" placeholder="name@upi"></label>
       <label>Branches <span class="small">(one per line: City, Branch name, Area, Phone. Paste up to ${L.branches.count})</span><textarea name="branches" rows="4" placeholder="Hyderabad, Banjara Hills branch, Road No 12, 9848012345">${esc(br)}</textarea></label>
       <div class="err" data-form-err></div>
@@ -1892,10 +1894,57 @@ const NETS = ['Instagram', 'Facebook', 'LinkedIn', 'X'];
 const nowLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 // Date and time are two separate fields. The browser's combined date-time picker has no "OK" button and loses a
 // half-finished choice when you click away; a date box and a time list always keep what was picked.
+const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function hoursOf() {
+  const H = (state && state.hours) || {};
+  const week = H.week || {};
+  if (Object.keys(week).length) return H;
+  return { start: H.start || '09:00', end: H.end || '19:00', days: H.days || [1, 2, 3, 4, 5, 6], set: !!H.set, source: H.source, week, inferred: H.inferred };
+}
+function hoursOnDay(H, d) {
+  const w = H.week && (H.week[d] || H.week[String(d)]);
+  if (w && w.start && w.end) return w;
+  if ((H.days || []).map(Number).includes(Number(d))) return { start: H.start, end: H.end };
+  return null;
+}
+function timeOpts(from, to, sel) {
+  const toM = (x) => { const [h, m] = String(x || '').split(':').map(Number); return h * 60 + (m || 0); };
+  const pad = (n) => String(n).padStart(2, '0');
+  let o = '';
+  for (let m = 0; m <= 24 * 60 - 30; m += 30) {
+    const v = pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+    const lab = ((Math.floor(m / 60) % 12) || 12) + ':' + pad(m % 60) + (m < 12 * 60 ? ' AM' : ' PM');
+    o += `<option value="${v}" ${v === (sel || from || to) ? 'selected' : ''}>${lab}</option>`;
+  }
+  return o;
+}
+// Visible, editable per-day hours (Settings). Prefills from Address / Front Desk / site Contact.
+function hoursEditorHtml() {
+  const H = hoursOf();
+  const note = H.set && H.source === 'address' ? 'Read from your Address. Change any day below and save. These hours are used for bookings, the website chat and new sites.' : H.set ? 'These hours are used for bookings, the website chat and your website. Change a day and save.' : 'Nothing set yet. The times below are a starting point you can edit. Until you save, the chat will not invent opening hours.';
+  const rows = DAYN.map((name, d) => {
+    const on = hoursOnDay(H, d);
+    const open = !!on;
+    const st = (on && on.start) || H.start || '10:00', en = (on && on.end) || H.end || '20:00';
+    return `<div class="hours-day"><label class="chk"><input type="checkbox" name="hopen${d}" ${open ? 'checked' : ''}> ${name}</label><select name="hstart${d}" ${open ? '' : 'disabled'}>${timeOpts(st, en, st)}</select><span>to</span><select name="hend${d}" ${open ? '' : 'disabled'}>${timeOpts(st, en, en)}</select></div>`;
+  }).join('');
+  return `<fieldset class="hours-ed"><legend>Business hours</legend><p class="small">${esc(note)}</p>${rows}</fieldset>`;
+}
+function servicesWithPrices(raw) {
+  const cat = ((state.flow && state.flow.catalogue) || []).filter((x) => x && x.price);
+  if (R.fmtServices && raw) {
+    const ps = R.pricedServices(raw);
+    const priced = [...ps.priced, ...cat.map((x) => ({ name: x.title, price: x.price }))];
+    return R.fmtServices(ps.names.length ? ps.names : R.split(raw), priced) || raw || '';
+  }
+  return raw || '';
+}
 function whenFields(val) {
-  // Times are the business hours (Front Desk › availability; 9 am – 7 pm until set), every 30 minutes.
-  const H = (state && state.hours) || { start: '09:00', end: '19:00' }, toM = (x) => { const [h, m] = String(x || '').split(':').map(Number); return h * 60 + (m || 0); };
-  const sM = toM(H.start || '09:00'), eM = Math.max(toM(H.end || '19:00'), sM + 30);
+  // Times follow the business hours setting (per-day open and close), every 30 minutes. Never a hidden default.
+  const H = hoursOf(), toM = (x) => { const [h, m] = String(x || '').split(':').map(Number); return h * 60 + (m || 0); };
+  const todayDow = new Date().getDay(); // will be refined per selected date in the form; first paint uses today or first open day
+  const on = hoursOnDay(H, todayDow) || (H.days || []).map((d) => hoursOnDay(H, d)).find(Boolean) || { start: H.start || '10:00', end: H.end || '20:00' };
+  const sM = toM(on.start), eM = Math.max(toM(on.end), sM + 30);
   const pad = (n) => String(n).padStart(2, '0'), ymd = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
   let d, t;
   if (val && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val)) { d = val.slice(0, 10); t = val.slice(11, 16); }
@@ -1907,7 +1956,8 @@ function whenFields(val) {
   }
   let o = ''; for (let m = sM; m + 30 <= eM; m += 30) { const h = Math.floor(m / 60), v = pad(h) + ':' + pad(m % 60); o += `<option value="${v}" ${v === t ? 'selected' : ''}>${(h % 12) || 12}:${pad(m % 60)} ${h < 12 ? 'AM' : 'PM'}</option>`; }
   if (!o.includes('selected')) o = `<option value="${esc(t)}" selected>${esc(t)}</option>` + o;
-  return `<div class="leadgrid"><label>Date<input name="day" type="date" required min="${esc(nowLocal().slice(0, 10))}" value="${esc(d)}"></label><label>Time<select name="time">${o}</select></label></div><p class="small">Times follow your business hours (${esc(H.start)}–${esc(H.end)}). Change them in Front Desk settings.</p>`;
+  const label = H.set ? `Times follow your business hours (${esc(on.start)}–${esc(on.end)}${H.source === 'address' ? ', from your Address' : ''}). Change them in Settings › Business hours.` : `No hours saved yet. Times below are a starting point (${esc(on.start)}–${esc(on.end)}) you can edit in Settings › Business hours.`;
+  return `<div class="leadgrid"><label>Date<input name="day" type="date" required min="${esc(nowLocal().slice(0, 10))}" value="${esc(d)}" data-hours-day></label><label>Time<select name="time">${o}</select></label></div><p class="small">${label}</p>${H.set ? '' : hoursEditorHtml()}`;
 }
 const whenOf = (f) => f.at || (f.day && f.time ? f.day + 'T' + f.time : '');
 // "Hi Website," never: a name that is only a placeholder becomes "there". "book a booking" never: "make a booking".
@@ -2855,6 +2905,9 @@ async function act(name, el) {
     if (name === 'save-business') {
       const fd = new FormData(el), f = Object.fromEntries(fd.entries());
       const body = { biz: f.biz, locations: fd.getAll('locations'), services: f.services, audience: f.audience, offers: f.offers, phone: f.phone, tollFree: f.tollFree, contactEmail: f.contactEmail, frontDeskEmail: f.frontDeskEmail, website: f.website, gstin: f.gstin, address: f.address, upi: f.upi, branches: f.branches };
+            const week = {};
+      for (let d = 0; d < 7; d++) week[d] = fd.get('hopen' + d) ? { start: fd.get('hstart' + d), end: fd.get('hend' + d) } : null;
+      if (Object.keys(week).length) body.bizHours = { week, set: true };
       const chk = R.profile(body, ['biz', 'locations', 'services', 'audience']); if (!chk.ok) throw new Error(chk.message);
       for (const [k, lab] of [['phone', 'Business phone'], ['tollFree', 'Toll-free number']]) if (R.clean(f[k])) { const r = R.phone10(f[k], lab); if (!r.ok) throw new Error(r.message); }
       if (R.clean(f.gstin) && !/^[0-9]{2}[A-Z0-9]{13}$/i.test(R.clean(f.gstin))) throw new Error('A GSTIN has 15 characters and starts with the 2-digit state code.');
@@ -3320,6 +3373,22 @@ root.addEventListener('change', (e) => {
   if (na) { const boxes = [...na.querySelectorAll('input[type=checkbox]:not([data-net-all])')], all = na.querySelector('[data-net-all]'); if (e.target === all) boxes.forEach((b) => { b.checked = all.checked; }); else all.checked = boxes.every((b) => b.checked); }
   const ws = e.target && e.target.closest && e.target.closest('select[data-who]');
   if (ws && ws.form) { const np = ws.form.querySelector('[data-newp]'); if (np) { np.hidden = !!ws.value; if (!ws.value) np.querySelector('input').focus(); } }
+  const hop = e.target && e.target.name && String(e.target.name).match(/^hopen(\d)$/);
+  if (hop) { const d = hop[1], f = e.target.form; if (f) { ['hstart', 'hend'].forEach((n) => { const el = f.querySelector('[name="' + n + d + '"]'); if (el) el.disabled = !e.target.checked; }); } }
+  const hd = e.target && e.target.matches && e.target.matches('input[data-hours-day]');
+  if (hd && e.target.form) {
+    const H = hoursOf(), day = new Date(e.target.value + 'T12:00:00').getDay();
+    const on = hoursOnDay(H, day);
+    const sel = e.target.form.querySelector('select[name=time]');
+    if (sel && on) {
+      const toM = (x) => { const [h, m] = String(x || '').split(':').map(Number); return h * 60 + (m || 0); };
+      const pad = (n) => String(n).padStart(2, '0');
+      const sM = toM(on.start), eM = Math.max(toM(on.end), sM + 30), cur = sel.value;
+      let o = '';
+      for (let m = sM; m + 30 <= eM; m += 30) { const h = Math.floor(m / 60), v = pad(h) + ':' + pad(m % 60); o += `<option value="${v}" ${v === cur ? 'selected' : ''}>${(h % 12) || 12}:${pad(m % 60)} ${h < 12 ? 'AM' : 'PM'}</option>`; }
+      sel.innerHTML = o || sel.innerHTML;
+    }
+  }
   const bs = e.target && e.target.closest && e.target.closest('select[data-business]');
   if (bs && bs.form) { const o = bs.form.querySelector('.biz-other'); if (o) { o.hidden = bs.value !== 'other'; const i = o.querySelector('input'); i.required = bs.value === 'other'; if (!o.hidden) i.focus(); } }
   const ms = e.target && e.target.closest && e.target.closest('select[data-ai-model]');

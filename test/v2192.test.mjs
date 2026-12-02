@@ -94,7 +94,7 @@ test('server: website chat answers with AI, the visitor becomes a person, lead, 
     const ib = (await s.api('/api/clinic/inbox', undefined, tok)).d;
     assert.equal(ib.conversations.length, 1); assert.equal(ib.conversations[0].name, 'Priya Sharma'); assert.equal(ib.conversations[0].leadId, lead.id);
     assert.ok(ib.conversations[0].messages.some((m) => m.dir === 'out' && m.ai), 'AI answers are marked');
-    assert.deepEqual(c.hours, { start: '09:00', end: '19:00', days: [1, 2, 3, 4, 5, 6], set: false });
+    assert.equal(c.hours.start, '09:00'); assert.equal(c.hours.end, '19:00'); assert.equal(c.hours.set, false);
     // a second, anonymous visitor: still a person and a lead (no "not on file")
     await fetch(s.base + '/c/' + t + '/message', { method: 'POST', body: JSON.stringify({ text: 'Do you do facials?', visitor: 'visitor99999' }) });
     const c2 = (await s.api('/api/clinic', undefined, tok)).d;

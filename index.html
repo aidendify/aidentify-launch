@@ -1880,8 +1880,46 @@ function custTable(){
   const q=fl.c.toLowerCase(),L=allCust().filter(c=>(fl.cs==='all'||c.status===fl.cs)&&(!q||(c.name+c.email).toLowerCase().includes(q)));
   return L.length?`<table class="tbl"><thead><tr><th>Customer</th><th>Plan</th><th>Agents</th><th>Tasks run</th><th>Joined</th><th>Last active</th><th>Status</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td><b>${esc(c.name)}</b><br><small class="mu">${esc(c.email)}</small></td><td>${esc(c.plan)}</td><td>${c.agents==null?'-':c.agents}</td><td>${c.tasks==null?'-':c.tasks}</td><td>${dt(c.joined)}</td><td>${ago(c.last)}</td><td><span class="pill ${c.status}">${c.status==='active'?'Active':'Suspended'}</span></td><td><button class="btn gh sm" data-a="cview" data-id="${esc(c.id)}">View</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No customers found.</div>';
 }
+let accQ='',accHits=null,accErr='';
+function accHitsHtml(){
+  if(accErr)return `<p class="err">${esc(accErr)}</p>`;
+  if(accHits===null)return '';
+  if(!accHits.length)return '<p class="muted">No customer matches that email or site.</p>';
+  return `<table class="tbl" style="margin-top:12px"><thead><tr><th>Account</th><th>Websites</th><th></th></tr></thead><tbody>${accHits.map(a=>`<tr>
+    <td><b>${esc(a.name||a.email)}</b><br><small class="mu">${esc(a.email)}</small></td>
+    <td>${(a.sites||[]).length?(a.sites.map(x=>`${esc(x.name||'Site')}${x.slug?` · <code>/s/${esc(x.slug)}</code>`:''} · ${esc(x.status||'')}`).join('<br>')):'No website'}</td>
+    <td><button class="btn danger sm" data-a="accDel" data-email="${esc(a.email)}" data-name="${esc(a.name||a.email)}">Delete account</button></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+async function accFind(){
+  const q=(($('#accQ')&&$('#accQ').value)||accQ||'').trim();accQ=q;accErr='';accHits=null;
+  if(q.length<3){accErr='Type an email or a site address (at least 3 characters).';if($('#accHits'))$('#accHits').innerHTML=accHitsHtml();else renderTab();return}
+  if($('#accHits'))$('#accHits').innerHTML='<p class="muted">Searching…</p>';
+  try{
+    const r=SYNC.token?await SYNC.api('/api/admin/accounts?q='+encodeURIComponent(q)):{accounts:allCust().filter(c=>c.email.includes(q.toLowerCase())||(c.name||'').toLowerCase().includes(q.toLowerCase())).map(c=>({email:c.email,name:c.name,sites:[]}))};
+    accHits=r.accounts||[];
+  }catch(e){accErr=e.message||'Search failed.';accHits=[]}
+  if($('#accHits'))$('#accHits').innerHTML=accHitsHtml();else renderTab();
+}
+function accDel(email,name){
+  const typed={};
+  form('Delete '+name+'?',[['confirm','Type the email to confirm','text']],{},o=>{
+    const conf=String(o.confirm||'').trim().toLowerCase();
+    if(conf!==email){say('Type the exact email to confirm.');return}
+    if(SYNC.token){SYNC.api('/api/admin/accounts/delete',{email,confirm:conf}).then(r=>{accHits=(accHits||[]).filter(a=>a.email!==email);if(users[email])delete users[email];done('Deleted '+name,'Deleted customer '+email+(r.deleted&&r.deleted.sites&&r.deleted.sites.length?' and '+r.deleted.sites.length+' site(s)':''));if($('#accHits'))$('#accHits').innerHTML=accHitsHtml()},x=>say(x.message));return}
+    if(users[email]){delete users[email];saveUsers()}
+    accHits=(accHits||[]).filter(a=>a.email!==email);done('Deleted '+name,'Deleted customer '+email);
+  },'Delete permanently');
+}
 function custHtml(){
-  return `<div class="sec first"><h2>Customers</h2></div><div class="tools"><input id="admQ" type="search" placeholder="Search name or email" aria-label="Search customers" value="${esc(fl.c)}">${['all','active','suspended'].map(v=>`<button class="fpill ${fl.cs===v?'on':''}" data-a="cfilter" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div><div class="card tw" id="admTable">${custTable()}</div>`;
+  return `<div class="sec first"><h2>Customers</h2></div>
+  <div class="card panel" style="margin:0 0 18px;padding:16px 18px">
+    <h3 style="margin:0 0 8px">Delete an account</h3>
+    <p class="muted">Search by email or by a published site address (for example <code>/s/glow-skin-clinic-2</code>). Deleting removes the account and takes its websites offline. Type the email to confirm. This cannot be undone.</p>
+    <div class="tools" style="margin:8px 0 0"><input id="accQ" type="search" placeholder="Email or /s/site-slug" aria-label="Search by email or site slug" value="${esc(accQ||'')}" style="min-width:280px"><button class="btn sm" data-a="accFind">Find</button></div>
+    <div id="accHits">${accHitsHtml()}</div>
+  </div>
+  <div class="tools"><input id="admQ" type="search" placeholder="Search name or email" aria-label="Search customers" value="${esc(fl.c)}">${['all','active','suspended'].map(v=>`<button class="fpill ${fl.cs===v?'on':''}" data-a="cfilter" data-v="${v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div><div class="card tw" id="admTable">${custTable()}</div>`;
 }
 function cview(id){
   const c=allCust().find(x=>x.id===id);if(!c)return;
@@ -1937,6 +1975,8 @@ function adminAct(op,d){
   const cust=()=>allCust().find(x=>x.id===id);
   switch(op){
    case 'cfilter':fl.cs=d.v;renderTab();break;
+   case 'accFind':accFind();break;
+   case 'accDel':accDel(d.email,d.name||d.email);break;
    case 'cview':cview(id);break;
    case 'csusp':{const c=cust();if(!c)break;const to=c.status==='active'?'suspended':'active';
      if(c.real){users[c.email].suspended=to==='suspended';saveUsers()}else c.status=to;
@@ -1947,9 +1987,7 @@ function adminAct(op,d){
      else{audit('Sent password reset to '+c.email);$('#modal').innerHTML='';say('Password reset email sent to '+c.email)}break}
    case 'clogin':{const c=cust();if(!c)break;audit('Viewed account of '+c.email);adminUser=user;user={email:c.email,name:c.name,role:'customer',imp:true};loadData();
      $('#modal').innerHTML='';tab='Dashboard';renderUser();renderStatic();refresh();window.scrollTo(0,0);break}
-   case 'cdel':{const c=cust();if(!c)break;okd('Delete '+c.name+'? This cannot be undone.',()=>{
-     if(c.real&&SYNC.token){SYNC.api('/api/auth/remove',{email:c.email}).then(()=>{delete users[c.email];done('Deleted '+c.name,'Deleted customer '+c.email)},x=>say(x.message));return}
-     if(c.real){delete users[c.email];saveUsers()}else A.customers=A.customers.filter(x=>x!==c);done('Deleted '+c.name,'Deleted customer '+c.email)},'Delete');break}
+   case 'cdel':{const c=cust();if(!c)break;accDel(c.email,c.name||c.email);break}
    case 'qfilter':fl.q=d.v;renderTab();break;
    case 'qmanage':qmanage(rid);break;
    case 'pladd':planForm();break;
@@ -1980,6 +2018,7 @@ document.addEventListener('click',e=>{
   if(!isStaff())return;adminAct(b.dataset.a,b.dataset);
 });
 document.addEventListener('input',e=>{if(e.target.id==='admQ'&&isStaff()){fl.c=e.target.value;$('#admTable').innerHTML=custTable()}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='accQ'&&e.key==='Enter'){e.preventDefault();accFind()}});
 
 /* ---------- voice input + assistant ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

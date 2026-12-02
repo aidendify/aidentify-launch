@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.19.4] - 2026-12-02
+
+- Admin can search a customer by email or published site slug and delete the account (and its websites) after typing the email to confirm. Used to take leftover smoke accounts and their /s/ pages offline.
+- Describe it: when the description names a different business or locality (e.g. "Sunrise Yoga Studio in Jubilee Hills, 6am-8pm daily" on a clinic account in Banjara Hills), every fill path — the contact section, the footer, body copy, and the post-generation pass — uses the description. Hours that were sitting in the profile Address ("Banjara Hills, Hyderabad. Open 10am-8pm Mon-Sat") never appear on that site's address line. A locality in the same city still counts as a different place.
+- Business hours are a real Settings field (per-day open and close). They are prefilled by parsing hours in the Address, Front Desk or a matching site's Contact text, and they are the single source for the booking grid, the website chat and new sites. The booking form never silently uses 09:00–19:00: if hours were inferred, it says so; if nothing is set, it shows an editable starting point. "What time do you open on Sunday?" and "Are you open at 7pm?" are answered from these hours.
+- Saving Settings services or the Catalogue updates the website chat immediately (the catalogue is read live at chat time, not baked in at publish). The Settings Services field keeps prices visible after save, e.g. "Facial - ₹1,500".
+- The dashboard "This week" summary uses the same bookings-this-week count as the new "Bookings this week" tile, so the numbers stay in sync as bookings are added.
+
 ## [2.19.3] - 2026-12-02
 
 - One source of truth for opening hours: the hours the owner set in Front Desk, else the Contact hours of their website, never a default. The website chat, the booking slots and the dashboard all read it, "Can I book Saturday 11am?" gets an honest answer (open or closed, with real nearby times), and with no hours set the chat says the team will confirm timings. Changing hours in Front Desk updates the website's Contact section; publishing a site with hours updates Front Desk.

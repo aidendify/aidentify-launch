@@ -20,7 +20,7 @@ test('hours: parsed from the words an owner writes, formatted back, requested sl
   assert.equal(parseHours('call us anytime'), null);
   assert.equal(fmtHours({ start: '10:00', end: '20:00', days: [1, 2, 3, 4, 5, 6] }), 'Mon–Sat 10 am – 8 pm');
   const h = parseHours('Mon-Sat 10am-8pm');
-  assert.deepEqual(requestedSlot('Can I book Saturday 11am?', h), { day: 'saturday', dayOpen: true, time: '11:00', timeOpen: true });
+  const sat = requestedSlot('Can I book Saturday 11am?', h); assert.equal(sat.day, 'saturday'); assert.equal(sat.dayOpen, true); assert.equal(sat.time, '11:00'); assert.equal(sat.timeOpen, true);
   assert.equal(requestedSlot('Sunday 11am please', h).dayOpen, false);
   assert.equal(requestedSlot('Saturday 9am', h).timeOpen, false);
   assert.equal(ownerSetRow({ start: '09:00', end: '19:00', days: [1, 2, 3, 4, 5, 6] }), false, 'the old default is not the owner’s choice');
@@ -64,7 +64,7 @@ test('server: Saturday 11am, Priya, services and prices, booking the chat lead, 
     const pr = await s.api('/api/clinic/profile', { biz: 'Glow Skin Clinic', city: 'Hyderabad', address: 'Banjara Hills, Hyderabad', services: 'Facial ₹1,500, Chemical peel - 2000, Botox consult' }, tok);
     assert.equal(pr.status, 200, JSON.stringify(pr.d));
     assert.deepEqual(pr.d.flow.catalogue.map((x) => [x.title, x.price]).sort(), [['Chemical peel', 2000], ['Facial', 1500]], 'priced services are in the Catalogue');
-    assert.equal(pr.d.profile.services, 'Facial, Chemical peel, Botox consult');
+    assert.match(pr.d.profile.services, /Facial - ₹1,500/); assert.match(pr.d.profile.services, /Chemical peel - ₹2,000/); assert.match(pr.d.profile.services, /Botox consult/);
     // hours: the owner's Front Desk hours are the one source; the chat and the slots follow
     const av = await s.api('/api/frontdesk/availability', { start: '10:00', end: '20:00', days: [1, 2, 3, 4, 5, 6] }, tok);
     assert.equal(av.status, 200);
