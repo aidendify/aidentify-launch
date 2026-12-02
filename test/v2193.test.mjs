@@ -43,6 +43,8 @@ test('describe it: the description wins over a profile that is a different busin
   assert.equal(pick('Open 7am-9pm daily. A yoga studio in Jubilee Hills').owner.hours, 'Every day 7 am – 9 pm');
   assert.equal(pick('Glow Skin Clinic, a skin clinic in Banjara Hills, Hyderabad').match, true);
   assert.equal(pick('a skin clinic in Hyderabad').match, true);
+  assert.equal(pick('Glow Skin Clinic in Banjara Hills, Hyderabad offering facials').match, true, 'a locality inside the profile city');
+  assert.equal(pick('A yoga studio in Banjara Hills, Hyderabad').match, false, 'same place, other kind of business');
   assert.equal(pick('a dental clinic in Pune').match, false, 'another city');
 });
 
