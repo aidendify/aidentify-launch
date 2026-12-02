@@ -5,6 +5,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.19.2] - 2026-12-02
+
+- Website chat AI is on by default (new and existing business accounts): it answers from the business profile, services and prices, hours and open booking times, offers to book or takes a name and phone, and hands over to a person when unsure. It only replies inside the chat; WhatsApp/SMS/email still need approval. Billed in AI credits; with no credits the visitor gets the polite hand-off line. Owners can turn it off in CRM › Inbox.
+- No invented claims on generated websites: no made-up stats, years, ratings, testimonials, awards, prices, emails, phones or addresses. Only the owner's own data (profile phone, email, city/address, services and prices). Testimonials start as marked placeholders that the editor shows and the published site hides. Sites made earlier are cleaned once on their next publish (a version is kept). The hero no longer shows a fixed "4.9 rating".
+- Website chat and lead-form visitors become real people on file (CRM, bookings, invoices), so Draft message / Draft follow-up work ("Hi Priya", or "Hi there" when no name yet). Names and phones typed in the chat update the contact; "Looking for" is filled from the chat.
+- CRM › Inbox shows the website chats (AI answers marked). CRM › Pipeline shows this business's leads in industry stages (New enquiry, Contacted, Booked, Visited, Follow-up); website leads start in New enquiry.
+- New booking › Who lists people on file and open leads. Booking times follow business hours (default 9 am – 7 pm, Mon–Sat).
+- Services typed with a price ("HydraFacial ₹3000") go into the Catalogue; services without a price ask for one after saving.
+- Onboarding: no fake 9000000000 phone (left blank, never on a site); the quick step takes business name, phone (optional) and services, prefilled from the idea.
+- The "Other" workspace lives at /dashboard (/Other still opens it). /start title is neutral and the sign-in form paints without waiting for a fetch. Lead-form button label fixed ("[object Object]"). The product tour shows once per user. "book a booking" now reads "make a booking".
+
 ## [2.19.1] - 2026-12-01
 
 - Old AaaS pages retired: /waitlist, /early-access and /v1 open sign-up; /white-label opens the Agency plan on /pricing; /v2 opens home. The pricing footer no longer links them.

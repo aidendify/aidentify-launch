@@ -60,7 +60,7 @@ test('front desk: settings cleaning and slot maths', () => {
   assert.equal(F.slotAllowed(avail, [], monday10 + 2 * 3600e3), false, 'after hours');
   assert.equal(F.slotAllowed(avail, [], Date.parse('2026-11-29T04:30:00Z')), false, 'Sunday closed');
   const up = F.upcomingSlots(avail, [{ start: monday10, status: 'booked' }], Date.parse('2026-11-29T00:00:00Z'), 5);
-  assert.equal(up.length, 5); assert.ok(up.every((s) => s.start !== monday10)); assert.match(up[0].label, /\d{2}:\d{2}$/);
+  assert.equal(up.length, 5); assert.ok(up.every((s) => s.start !== monday10)); assert.match(up[0].label, /^\w{3} \d{1,2} \w{3}, \d{1,2}:\d{2} (am|pm)$/);
   assert.equal(F.upcomingSlots({ ...avail, days: [] }, [], Date.now(), 3).length, 0, 'no open days → no slots');
 });
 

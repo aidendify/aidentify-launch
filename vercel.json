@@ -186,11 +186,6 @@
       "permanent": false
     },
     {
-      "source": "/dashboard",
-      "destination": "/clinic",
-      "permanent": false
-    },
-    {
       "source": "/account",
       "destination": "/clinic?screen=settings",
       "permanent": false

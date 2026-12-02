@@ -70,7 +70,7 @@ test('a lead goes from enquiry to won in every industry', { timeout: 240000 }, a
       assert.equal(r.d.clinic.flow.catalogue.find((p) => p.id === lead.matches[0]).title, top, role + ' best match');
       assert.equal(lead.category, 'hot', role); assert.match(lead.next.label, w.send, role);
       r = await flow({ id, action: 'recommend' });
-      assert.equal(r.d.stage, 'recommended', role); assert.ok(r.d.clinic.drafts[0].body.includes(top), role); assert.match(r.d.clinic.drafts[0].body, new RegExp('book a ' + w.meet), role);
+      assert.equal(r.d.stage, 'recommended', role); assert.ok(r.d.clinic.drafts[0].body.includes(top), role); assert.match(r.d.clinic.drafts[0].body, new RegExp('(book an? |make a |place an )' + (w.meet === 'booking' || w.meet === 'order' ? '' : w.meet)), role);
       assert.equal((await flow({ id, action: 'interest', interested: true })).d.stage, 'interested');
       r = await flow({ id, action: 'visit', at: at(3, 11) });
       assert.equal(r.d.stage, 'visit', role + ' ' + r.text); assert.equal(r.d.queued, 2);

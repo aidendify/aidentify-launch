@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIdentify · Clinic team</title>
+<title>AIdentify · Your AI team</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
 <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
@@ -580,6 +580,9 @@ table { min-width:520px; }
 .crm-search{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-weight:500}
 .crm-search input{flex:1;max-width:360px;padding:9px 12px;border:1px solid var(--ai-line-strong,#D4D4E3);border-radius:10px;background:var(--ai-surface,#fff);color:var(--ai-ink,#14142B);font:inherit}
 .crm-search input:focus{outline:2px solid var(--ai-ring,rgba(79,70,229,.35));outline-offset:1px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}.pipe-col{background:var(--soft,#f6f7fb);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}.pipe-col h3{font-size:14px;margin:0 0 8px}.pipe-card{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit}.pipe-card:hover{border-color:var(--brand,#4f46e5)}
+.inbox-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}.inbox-c summary{cursor:pointer}.inbox-log{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:360px;overflow:auto}.im{max-width:80%;display:flex;flex-direction:column}.im span{padding:8px 11px;border-radius:12px;background:#f1f2f6;white-space:pre-wrap}.im.out{align-self:flex-end}.im.out span{background:#e9e7ff}.im small{color:var(--muted,#667);font-size:11px;margin-top:2px}
+@media(max-width:760px){.pipe{grid-template-columns:repeat(5,78vw)}}
 </style>
 </head>
 <body>
@@ -1605,7 +1608,7 @@ function modalHtml() {
     title = cap(bookAct());
     body = `<form class="stack" data-act="add-appt" novalidate>
       ${enq ? `<input type="hidden" name="enquiryId" value="${esc(enq.id)}"><p class="small">From the enquiry by <b>${esc(enq.name)}</b> (${esc(enq.phone)}). They are added to your ${esc(Lb().who || 'people')} and the enquiry is marked booked.</p>`
-        : `<label>Who<select name="patientId" data-who><option value="">New person…</option>${opts(modal.patient || (people[0] && people[0].id))}</select></label>
+        : `<label>Who<select name="patientId" data-who><option value="">New person…</option>${people.length ? `<optgroup label="${esc(cap(Lb().who || 'people'))}">${opts(modal.patient || (people[0] && people[0].id))}</optgroup>` : ''}${(() => { const have = new Set(people.map((p) => String(p.phone || '').slice(-10)).filter(Boolean)); const ls = (state.enquiries || []).filter((e) => !e.patientId && !['booked', 'closed'].includes(e.status) && !(e.phone && have.has(String(e.phone).slice(-10)))); return ls.length ? `<optgroup label="Leads">${ls.slice(0, 50).map((e) => `<option value="e${e.id}">${esc(e.name)}${e.phone ? ' · ' + esc(e.phone) : ''} (lead)</option>`).join('')}</optgroup>` : ''; })()}</select></label>
       <div class="newp" data-newp ${people.length && !modal.newPerson ? 'hidden' : ''}><label>Name<input name="newName" maxlength="60"></label><label>Phone<input name="newPhone" inputmode="numeric" maxlength="16" data-digits10 placeholder="10-digit mobile"></label></div>`}
       ${whenFields('')}
       ${(() => { const cat = ((state.flow && state.flow.catalogue) || []).filter((x) => x.status === 'available'); const all = [...new Set([...svcs, ...cat.map((x) => x.title)])]; const fee = Object.fromEntries(cat.map((x) => [x.title, x.price])); return `<label>Service <span class="small">(pick one, or choose “Other service” and type it)</span><select name="service" data-svc-pick>${all.map((x) => `<option value="${esc(x)}" data-fee="${fee[x] || ''}">${esc(x)}${fee[x] ? ' · ' + inr(fee[x]) : ''}</option>`).join('')}<option value="__other" ${all.length ? '' : 'selected'}>Other service…</option></select></label><label data-svc-other ${all.length ? 'hidden' : ''}>Other service<input name="serviceOther" maxlength="60" placeholder="Type the service, for example ${esc(Lb().service || 'Consultation')}"></label><p class="small">Add it to Settings › Business profile › Services to see it in this list next time.</p>`; })()}
@@ -1711,7 +1714,7 @@ function setBusiness() {
       <b>Business profile</b><p class="small">Used in every draft, post and invoice. Industry: ${esc(state.roleTitle || '')} (set at onboarding).</p>${state.industryLocked ? '' : `<label class="small">Industry (sample business)<select data-act="pick" aria-label="Industry">${((state.packs) || []).map((p) => `<option value="${esc(p.id)}" ${state.role === p.id ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select></label>`}
       <label>Business name<input name="biz" maxlength="${L.biz.max}" value="${esc(state.biz || '')}" required></label>
       <label>Locations <span class="small">(pick from the list; hold Ctrl or ⌘ to select several)</span><select name="locations" multiple size="6">${R.CITIES.map((c) => `<option ${locs.includes(c) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-      <label>Services <span class="small">(comma separated, up to ${L.service.count})</span><input name="services" value="${esc(P.services || '')}" maxlength="900"></label>
+      <label>Services <span class="small">(comma separated, up to ${L.service.count}; add a price like “HydraFacial ₹3000” and it goes into your Catalogue)</span><input name="services" value="${esc(P.services || '')}" maxlength="900"></label>
       <label>Customers you want to reach <span class="small">(comma separated, up to ${L.audience.count})</span><input name="audience" value="${esc(P.audience || '')}" maxlength="700"></label>
       <label>Offers <span class="small">(comma separated; a % or ₹ amount becomes an invoice discount)</span><input name="offers" value="${esc((P.offers && P.offers.length ? P.offers.map((o) => o.label).join(', ') : P.offer) || '')}" maxlength="500"></label>
       <div class="two"><label>Business phone (10 digits)<input name="phone" inputmode="numeric" maxlength="16" placeholder="9876543210" data-digits10 value="${esc(state.phone ? String(state.phone).replace(/\D/g, '').slice(-10) : '')}"></label><label>Toll-free number (10 digits)<input name="tollFree" inputmode="numeric" maxlength="16" placeholder="1800123456" data-digits10 value="${esc(String(P.tollFree || '').replace(/\D/g, '').slice(-10))}"></label></div>
@@ -1872,7 +1875,9 @@ const TOUR = [
 ];
 let tourAt = -1;
 const tourKey = () => 'aaas_tour:' + ((state && state.account) || '');
-function tourDue() { try { return !!(state && state.role) && localStorage.getItem(tourKey()) !== 'done'; } catch (e) { return false; } }
+function tourDue() { try { return !!(state && state.role) && !state.tourDone && localStorage.getItem(tourKey()) !== 'done'; } catch (e) { return false; } }
+// The tour shows once per user: it is marked seen when it opens (on this device and on the account), so a reload never restarts it.
+function tourStart() { tourAt = 0; try { localStorage.setItem(tourKey(), 'done'); } catch (e) {} if (state && !state.tourDone) { state.tourDone = true; api('/api/clinic/tour', {}).catch(() => {}); } }
 function tourEnd() { tourAt = -1; try { localStorage.setItem(tourKey(), 'done'); } catch (e) {} }
 function tourHtml() {
   if (tourAt < 0 || !TOUR[tourAt] || screen === 'website') return ''; // never on top of the website builder
@@ -1886,12 +1891,21 @@ const nowLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60
 // Date and time are two separate fields. The browser's combined date-time picker has no "OK" button and loses a
 // half-finished choice when you click away; a date box and a time list always keep what was picked.
 function whenFields(val) {
+  // Times are the business hours (Front Desk › availability; 9 am – 7 pm until set), every 30 minutes.
+  const H = (state && state.hours) || { start: '09:00', end: '19:00' }, toM = (x) => { const [h, m] = String(x || '').split(':').map(Number); return h * 60 + (m || 0); };
+  const sM = toM(H.start || '09:00'), eM = Math.max(toM(H.end || '19:00'), sM + 30);
+  const pad = (n) => String(n).padStart(2, '0'), ymd = (dt) => dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
   let d, t;
   if (val && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(val)) { d = val.slice(0, 10); t = val.slice(11, 16); }
-  else { const n = new Date(Date.now() + 45 * 60000); let h = n.getHours(), m = n.getMinutes() < 30 ? 30 : 0; if (m === 0) h++; const day = new Date(n); if (h < 7) { h = 10; m = 0; } if (h > 21) { h = 10; m = 0; day.setDate(day.getDate() + 1); } d = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0'); t = String(h).padStart(2, '0') + ':' + (m ? '30' : '00'); }
-  let o = ''; for (let h = 7; h <= 21; h++) for (const m of ['00', '30']) { const v = String(h).padStart(2, '0') + ':' + m; o += `<option value="${v}" ${v === t ? 'selected' : ''}>${(h % 12) || 12}:${m} ${h < 12 ? 'AM' : 'PM'}</option>`; }
+  else {
+    const n = new Date(Date.now() + 45 * 60000), day = new Date(n);
+    let m = Math.ceil((n.getHours() * 60 + n.getMinutes()) / 30) * 30;
+    if (m < sM) m = sM; if (m + 30 > eM) { m = sM; day.setDate(day.getDate() + 1); }
+    d = ymd(day); t = pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  }
+  let o = ''; for (let m = sM; m + 30 <= eM; m += 30) { const h = Math.floor(m / 60), v = pad(h) + ':' + pad(m % 60); o += `<option value="${v}" ${v === t ? 'selected' : ''}>${(h % 12) || 12}:${pad(m % 60)} ${h < 12 ? 'AM' : 'PM'}</option>`; }
   if (!o.includes('selected')) o = `<option value="${esc(t)}" selected>${esc(t)}</option>` + o;
-  return `<div class="leadgrid"><label>Date<input name="day" type="date" required min="${esc(nowLocal().slice(0, 10))}" value="${esc(d)}"></label><label>Time<select name="time">${o}</select></label></div>`;
+  return `<div class="leadgrid"><label>Date<input name="day" type="date" required min="${esc(nowLocal().slice(0, 10))}" value="${esc(d)}"></label><label>Time<select name="time">${o}</select></label></div><p class="small">Times follow your business hours (${esc(H.start)}–${esc(H.end)}). Change them in Front Desk settings.</p>`;
 }
 const whenOf = (f) => f.at || (f.day && f.time ? f.day + 'T' + f.time : '');
 const bookAct = () => Lb().bookAction || ('Book ' + visitWord());
@@ -1968,14 +1982,22 @@ function guessName(p) {
   const v = m ? R.clean(m[1]) : '';
   return v && R.bizName(v).ok ? v : '';
 }
+// Services named in the idea ("… offering laser hair removal, HydraFacial and peels") prefill the quick step.
+function guessServices(p) {
+  const m = String(p || '').match(/\b(?:offer(?:ing|s)?|services?(?:\s+like|\s+such as|:)?|provid(?:e|es|ing)|speciali[sz](?:e|es|ing) in|do(?:ing)?)\s+([^.;!?]+)/i);
+  if (!m) return [];
+  return m[1].replace(/\s+(?:in|at|near|for|from)\s+[\p{Lu}].*$/u, '').split(/,|\band\b|&|\//i).map((x) => R.clean(x).replace(/^(?:a|an|the)\s+/i, '')).filter((x) => x.length >= 3 && x.length <= 40 && R.service(x).ok).slice(0, 6);
+}
 function qsPrompt() { let p = ''; try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {} return p || peekPendingPrompt() || ''; }
 function quickStartView() {
   const p = qsPrompt(), role = inferRole(p), packs = obPacks(), nm = guessName(p) || R.clean((state && state.biz) || '');
   const opt = packs.map((x) => `<option value="${esc(x.id)}" ${x.id === role ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
   return `<div class="qs"><form class="qs-card" data-act="quickstart" novalidate>
     <p class="qs-step">One quick step · you can skip it</p>
-    <h1>What’s your business called?</h1>
+    <h1>Your business, in one step</h1>
     <label>Business name<input name="biz" value="${esc(nm)}" placeholder="e.g. Smile Bright Dental" maxlength="60" autocomplete="organization"></label>
+    <label>Phone <span class="small" style="font-weight:400">(optional, shown on your website)</span><input name="phone" inputmode="tel" maxlength="16" placeholder="10-digit mobile" autocomplete="tel"></label>
+    <label>Services <span class="small" style="font-weight:400">(optional, comma separated; add prices like “Facial ₹1500”)</span><input name="services" value="${esc(guessServices(p).join(', '))}" maxlength="900" placeholder="e.g. Haircut, Facial ₹1500, Bridal makeup"></label>
     ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your website from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts."></textarea></label>`}
     <p class="qs-line">We’ll set your team up as a <select name="role" aria-label="Type of business" style="display:inline-block;width:auto;padding:6px 10px">${opt}</select>${p ? ' based on what you wrote.' : '.'} Everything else has sensible defaults you can change in Settings.</p>
     <div class="qs-acts"><button class="btn ob-go" type="submit">Go to my dashboard <span aria-hidden="true">→</span></button><button class="btn-ghost" type="button" data-act="qs-skip">Skip</button></div>
@@ -1998,10 +2020,13 @@ async function quickStart(form) {
   if (!biz || !R.bizName(biz).ok) { if (form && R.clean(f.biz || '')) { err = R.MSG.biz; render(); return; } biz = 'My Business'; }
   const go = root.querySelector('.qs-card .ob-go'); if (go) { go.disabled = true; go.textContent = 'Setting up your team…'; }
   const body = { biz, role }; if (role === 'other') body.businessType = inferType(prompt);
+  const ph = R.clean(f.phone || ''); if (ph) { const r = R.phone10(ph, 'Phone'); if (!r.ok) { err = r.message; render(); return; } body.phone = ph; }
+  const sv = R.clean(f.services || '') || (form ? '' : guessServices(prompt).join(', ')); if (sv) { const chk = R.profile({ services: sv }, [], role); if (!chk.ok) { if (form) { err = chk.message; render(); return; } } else body.services = sv; }
   const city = R.guessCity ? R.guessCity(prompt) : ''; if (city) body.locations = [city];
   try { await api('/api/clinic/profile', body); } catch (e) { if (form) { err = e.message; render(); return; } }
   err = '';
   state = await api('/api/clinic/role', { role }); syncPath(); ob = null; obDraftClear();
+  if (body.services && /\d/.test(body.services)) { try { state = { ...state, ...(await api('/api/clinic/profile', { services: body.services })) }; } catch (e) { /* prices can be added in the Catalogue */ } }
   if (about && !qsPrompt().trim()) { try { sessionStorage.setItem('launch_prompt', about); } catch (e) {} }
   advanced = true; writeAdvanced(true); botMode = false; screen = 'dash'; setView('advanced'); tourAt = -1; chiefTipNow = false;
   flash((state.roleTitle || 'Your') + ' team is ready.');
@@ -2030,11 +2055,47 @@ function crmFrame(hash) {
   try { localStorage.setItem('aidentify_crm_token', token); } catch (e) {}
   return `<iframe class="crm-embed" title="CRM" src="/crm?embed=1#${hash}" style="width:100%;min-height:72vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>`;
 }
+// CRM › Pipeline: this business's own leads (website chat, lead form, WhatsApp, typed in) in industry stages.
+const PIPE_COLS = () => {
+  const re = FW().kind === 're';
+  return [['new', 'New enquiry', ['new']], ['contacted', 'Contacted', ['qualifying', 'matched', 'nomatch', 'recommended', 'interested']], ['booked', re ? 'Site visit booked' : 'Booked', ['visit']], ['visited', re ? 'Visit done' : 'Visited', ['visited', 'negotiation', 'won']], ['follow', 'Follow-up', ['nurture']]];
+};
+function crmPipeline() {
+  const leads = ((state.flow && state.flow.leads) || []).filter((l) => l.stage !== 'lost');
+  const cols = PIPE_COLS().map(([k, title, stages]) => {
+    const list = leads.filter((l) => stages.includes(l.stage));
+    return `<section class="pipe-col" aria-label="${esc(title)}"><h3>${esc(title)} <span class="small">${list.length}</span></h3>${list.slice(0, 40).map((l) => `<button class="pipe-card" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b>${l.demo ? ' <span class="pill">SAMPLE</span>' : ''}<span class="small">${esc(l.channel || '')}${l.phone ? ' · ' + esc(l.phone) : ''}</span>${l.message ? `<span class="small">“${esc(String(l.message).slice(0, 80))}”</span>` : ''}${l.due ? '<span class="small" style="color:#b42318">Follow-up due</span>' : ''}</button>`).join('') || '<p class="small">None</p>'}</section>`;
+  }).join('');
+  const lost = ((state.flow && state.flow.leads) || []).filter((l) => l.stage === 'lost').length;
+  return `<p class="sub">Every lead of ${esc(state.biz || 'your business')}. Website chats and form enquiries start in <b>New enquiry</b>. Open a card to move it on, ${esc(bookAct().toLowerCase())} or draft a message.</p>
+    <div class="primary-row"><button class="btn" type="button" data-act="modal" data-kind="enquiry">+ New enquiry</button></div>
+    <div class="pipe">${cols}</div>${lost ? `<p class="small">${lost} lost lead${lost === 1 ? '' : 's'} not shown.</p>` : ''}`;
+}
+// CRM › Inbox: website chat conversations (the AI's answers marked), linked to the person on file.
+let inbox = null, inboxBusy = false;
+async function loadInbox() {
+  if (inboxBusy) return; inboxBusy = true;
+  try { inbox = { ...(await api('/api/clinic/inbox')), at: Date.now() }; } catch (e) { inbox = { error: e.message, conversations: [], at: Date.now() }; }
+  inboxBusy = false; if (screen === 'crm' && tabs.crm === 'inbox') render();
+}
+function crmInbox() {
+  if (!inbox) { loadInbox(); return '<p class="small">Loading conversations…</p>'; }
+  if (Date.now() - (inbox.at || 0) > 20000) loadInbox();
+  const list = inbox.conversations || [];
+  const ai = inbox.siteChatAi !== false;
+  const head = `<p class="sub">Chats from your website${ai ? ', answered by your AI assistant (marked AI). It hands over to you when unsure' : '. The AI assistant is off: visitors are told the team will reply'}. Replies by WhatsApp, SMS or email are drafted for your approval.</p>
+    <div class="row-actions"><button class="btn-ghost" type="button" data-act="inbox-refresh">Refresh</button><button class="btn-ghost" type="button" data-act="sitechat-toggle" data-on="${ai ? '0' : '1'}">${ai ? 'Turn website chat AI off' : 'Turn website chat AI on'}</button></div>`;
+  if (inbox.error) return head + `<p class="err">${esc(inbox.error)}</p>`;
+  if (!list.length) return head + '<p class="small">No conversations yet. When someone uses the chat on your website, it shows here.</p>';
+  return head + list.map((c) => `<details class="inbox-c"${c === list[0] ? ' open' : ''}><summary><b>${esc(c.name)}</b> <span class="small">${esc(c.channel)}${c.phone ? ' · ' + esc(c.phone) : ''} · ${esc(when(new Date(c.at).toISOString()))}</span></summary>
+    <div class="inbox-log">${c.messages.map((m) => `<div class="im ${m.dir}"><span>${esc(m.body)}</span><small>${m.dir === 'out' ? (m.ai ? 'AI' : 'Team') : 'Visitor'} · ${esc(when(new Date(m.at).toISOString()))}</small></div>`).join('')}</div>
+    <div class="row-actions">${c.leadId ? `<button class="btn" type="button" data-act="lead-open" data-id="${c.leadId}">Open lead</button><button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-lead="${c.leadId}">Draft message</button>` : c.patientId ? `<button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-patient="${c.patientId}">Draft message</button>` : ''}${c.patientId ? `<button class="btn-ghost" type="button" data-act="modal" data-kind="appointment" data-patient="${c.patientId}">${esc(bookAct())}</button>` : ''}</div></details>`).join('');
+}
 function crm() {
   const tab = tabs.crm || 'people';
   const bar = `<h1>CRM</h1>${tabBar('crm', [['people', 'People'], ['pipeline', 'Pipeline'], ['inbox', 'Inbox'], ['forms', 'Forms']])}`;
-  if (tab === 'pipeline') return bar + crmFrame('board');
-  if (tab === 'inbox') return bar + crmFrame('inbox');
+  if (tab === 'pipeline') return bar + crmPipeline();
+  if (tab === 'inbox') return bar + crmInbox();
   if (tab === 'forms') return bar + crmFrame('bookings');
   const q = crmQ.trim().toLowerCase();
   const all = crmRows(), rows = all.filter((r) => !q || (r.name + ' ' + r.phone + ' ' + r.email + ' ' + r.type).toLowerCase().includes(q));
@@ -2047,7 +2108,7 @@ function crm() {
       ${inv.slice(0, 5).map((i) => `<p class="small">${esc(i.number)} · ${inr(i.total)} · ${esc(i.state)}</p>`).join('')}
       <div class="row-actions"><button class="btn" type="button" data-act="modal" data-kind="appointment" data-patient="${r.id}">${esc(bookAct())}</button><button class="btn-ghost" type="button" data-act="recall" data-id="${r.id}">Draft follow-up</button><button class="btn-ghost" type="button" data-act="review" data-id="${r.id}">Ask for review</button></div>`;
   };
-  return `${bar}<p class="sub">Every ${esc(Lb().whoSingular || 'customer')} and lead of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices and what they owe. Pipeline, inbox and forms are the shared CRM.</p>
+  return `${bar}<p class="sub">Every ${esc(Lb().whoSingular || 'customer')} and lead of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices and what they owe. Website chats are in Inbox; leads by stage in Pipeline.</p>
     <div class="primary-row"><button class="btn big" type="button" data-act="modal" data-kind="enquiry">+ New enquiry</button><button class="btn big" type="button" data-act="modal" data-kind="appointment" data-new="1">+ New ${esc(Lb().whoSingular || 'customer')}</button></div>
     <label class="crm-search">Search<input data-crm-q value="${esc(crmQ)}" placeholder="Name, phone or email" autocomplete="off"></label>
     <p class="small">${rows.length} of ${all.length} contacts</p>
@@ -2595,6 +2656,8 @@ async function act(name, el) {
     if (name === 'me-menu') { meOpen = !meOpen; render(); if (meOpen) { const f = document.querySelector('.me-menu button'); if (f) f.focus(); } return; }
     if (name === 'me-settings') { meOpen = false; if (botMode) { botMode = false; writeBot(false); } advanced = true; writeAdvanced(true); go('settings'); return; }
     if (name === 'wb-view') { wbOpen = (wbBuild && wbBuild.id) || ''; if (wbBuild) { wbBuild.seen = true; saveBuild(); } go('website'); return; }
+    if (name === 'inbox-refresh') { inbox = null; render(); return; }
+    if (name === 'sitechat-toggle') { await api('/api/clinic/sitechat', { on: el.dataset.on === '1' }); flash(el.dataset.on === '1' ? 'Website chat AI is on.' : 'Website chat AI is off. Visitors are told the team will reply.'); inbox = null; await reload(); return; }
     if (name === 'wb-hide') { if (wbBuild) { wbBuild.hidden = true; saveBuild(); } render(); return; }
     if (name === 'wb-retry') { const p = (wbBuild && wbBuild.prompt) || ''; if (p) startSiteBuild(p); return; }
     if (name === 'quickstart' || name === 'qs-skip') { await quickStart(name === 'quickstart' ? el : null); return; }
@@ -2790,7 +2853,10 @@ async function act(name, el) {
       const chk = R.profile(body, ['biz', 'locations', 'services', 'audience']); if (!chk.ok) throw new Error(chk.message);
       for (const [k, lab] of [['phone', 'Business phone'], ['tollFree', 'Toll-free number']]) if (R.clean(f[k])) { const r = R.phone10(f[k], lab); if (!r.ok) throw new Error(r.message); }
       if (R.clean(f.gstin) && !/^[0-9]{2}[A-Z0-9]{13}$/i.test(R.clean(f.gstin))) throw new Error('A GSTIN has 15 characters and starts with the 2-digit state code.');
-      await api('/api/clinic/profile', body); flash('Business profile saved.'); await reload(); return;
+      await api('/api/clinic/profile', body); flash('Business profile saved.'); await reload();
+      // services without a price yet: ask for the prices so they carry into the Catalogue
+      if (hasFlow() && FW().kind !== 're') { const have = new Set(((state.flow && state.flow.catalogue) || []).map((x) => String(x.title).toLowerCase())); const miss = R.split((state.profile || {}).services).filter((x) => !have.has(x.toLowerCase())); if (miss.length) { modal = { kind: 'catfill', list: miss }; render(); } }
+      return;
     }
     if (name === 'go') { if (el.dataset.screen === 'setup') wiz = el.dataset.wiz || 1; botMode = false; advanced = true; writeAdvanced(true); go(el.dataset.screen, el.dataset.tab); return; }
     if (name === 'web-reload') { web = null; render(); return; }
@@ -2857,7 +2923,7 @@ async function act(name, el) {
       }
       const d = await api('/api/auth/login', { email: f.email, password: f.password });
       token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; skipProfile = false; ob = null;
-      await reload(); if (state && state.role) { screen = 'dash'; applyBot(); if (tourDue()) tourAt = 0; render(); } return;
+      await reload(); if (state && state.role) { screen = 'dash'; applyBot(); if (tourDue()) tourStart(); render(); } return;
     }
     if (name === 'demo') {
       const d = await api('/api/clinic/demo', {});
@@ -2933,7 +2999,7 @@ async function act(name, el) {
         state = { ...(state || {}), ...(await api('/api/clinic/profile', body)), packs: (state && state.packs) || meta.packs, plans: (state && state.plans) || meta.plans };
         if (pickRole) {
           state = await api('/api/clinic/role', { role: pickRole }); syncPath(); ob = null; obDraftClear();
-          advanced = true; botMode = false; screen = 'dash'; setView('advanced'); chiefTipNow = true; tourAt = 0;
+          advanced = true; botMode = false; screen = 'dash'; setView('advanced'); chiefTipNow = true; tourStart();
           flash((state.roleTitle || 'Team') + ' team is ready.');
           await consumeLaunchPrompt();
         } else { ob = null; obDraftClear(); }
@@ -2980,6 +3046,7 @@ async function act(name, el) {
       body.at = new Date(f.at).toISOString();
       if (!(body.fee >= 0)) throw new Error('The fee can’t be negative.');
       if (f.enquiryId) body.enquiryId = Number(f.enquiryId);
+      else if (/^e\d+$/.test(f.patientId || '')) body.enquiryId = Number(f.patientId.slice(1));
       else if (f.patientId) body.patientId = Number(f.patientId);
       else {
         const nm = R.clean(f.newName); if (nm.length < 2 || !/\p{L}/u.test(nm)) throw new Error('Enter the person’s name.');
@@ -3284,6 +3351,7 @@ root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches &
   if (location.hash === '#signup') { mode = 'create'; history.replaceState(null, '', location.pathname); }
   if (location.hash === '#forgot') { mode = 'forgot'; token = ''; history.replaceState(null, '', location.pathname); } // this tab shows the form even if another tab is signed in
   if (hash.get('as_reset')) { resetTok = hash.get('as_reset'); mode = 'reset'; token = ''; localStorage.removeItem('aaas_clinic_token'); history.replaceState(null, '', location.pathname); }
+  if (!token) { try { render(); } catch (e) { /* painted again once meta arrives */ } } // the sign-in form is on the page at once, not after a fetch
   try { meta = await (await fetch('/api/clinic/meta')).json(); } catch { /* offline */ }
   if (!token) { const ep = entryPack(); if (ep) { if (location.pathname !== ep.path || location.hash) history.replaceState(null, '', ep.path); document.title = 'AIdentify · ' + ep.title; } else toRoot(); }
   window.addEventListener('message', (e) => {
@@ -3297,7 +3365,7 @@ root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches &
   const qs = new URLSearchParams(location.search);
   if (qs.get('prompt')) { try { sessionStorage.setItem('launch_prompt', qs.get('prompt')); } catch (e) {} }
   if (qs.get('screen') && SCREENS.includes(qs.get('screen'))) { try { sessionStorage.setItem('aaas_view', qs.get('screen')); } catch (e) {} }
-  if (token) { try { await reload(); if (state && state.role) { applyBot(); const built = await consumeLaunchPrompt(); if (!built && tourDue() && !botMode) tourAt = 0; render(); } } catch { token = ''; screen = 'login'; toRoot(); render(); } }
+  if (token) { try { await reload(); if (state && state.role) { applyBot(); const built = await consumeLaunchPrompt(); if (!built && tourDue() && !botMode) tourStart(); render(); } } catch { token = ''; screen = 'login'; toRoot(); render(); } }
   else render();
 })();
 </script>
