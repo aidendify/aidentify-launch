@@ -238,12 +238,12 @@ test('whatsapp qr: owner talks to Chief, customers go to the inbox, groups never
     assert.equal(JSON.stringify(hinted).includes('SUPERSECRET'), false);
     assert.equal(hinted.channels.whatsapp_qr.free, true);
     assert.equal(hinted.channels.whatsapp_qr.linked, true);
-    assert.match(hinted.channels.whatsapp_qr.warning, /Vercel|serverless|persistent/i);
+    assert.doesNotMatch(hinted.channels.whatsapp_qr.warning, /Vercel|serverless/i); // plain wording for customers (QA 8 Dec 2026, item 9)
 
     const B = (await req(offHost, 'POST', '/api/auth/signup', { email: 'qr-b@example.com', name: 'Hosted', password: PW })).d.token;
     const start = await req(offHost, 'POST', '/api/channels/whatsapp-qr/start', {}, B);
     assert.equal(start.status, 503, JSON.stringify(start.d));
-    assert.match(start.d.message, /Vercel|serverless|persistent/i);
+    assert.match(start.d.message, /coming soon/i); assert.doesNotMatch(start.d.message, /Vercel|serverless/i);
     assert.equal((await req(offHost, 'GET', '/api/health')).status, 200);
     assert.equal(offHost.log().includes('wss://web.whatsapp.com'), false);
   } finally {

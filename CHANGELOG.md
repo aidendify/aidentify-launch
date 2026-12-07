@@ -3,6 +3,12 @@
 All notable changes to AaaS are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## 2.20.3 — 8 Dec 2026
+
+- #23: the live "Chief is reading your message" step is written before the records are read, so the who-is-working line shows in about a second (was ~4 s to the first step). Full Chief reply for the Ravi enquiry measured at 8.3–9.0 s on staging (was 24.7 s).
+- Re-test B: a real-estate account keeps a non-property ask ("demo of AI agents for IT security") as Looking for, instead of "Not collected yet".
+- #9: the WhatsApp QR notes no longer mention Vercel or serverless hosts.
+
 ## 2.20.2 — 8 Dec 2026 (fixes found in the staging re-test)
 
 - Re-test A: the quick-start step keeps the typed business name, phone, services and city after an error; names with digits ("S&S Realty 99") are picked up from the idea.

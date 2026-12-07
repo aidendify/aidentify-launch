@@ -243,3 +243,25 @@ test('re-test F: Settings › Integrations has no hosting or env-variable notes 
   assert.doesNotMatch(h, /This server is serverless/); assert.doesNotMatch(h, /WHATSAPP_QR=off/); assert.doesNotMatch(h, /Gmail without Composio/);
   assert.match(h, /WhatsApp connection is coming soon/);
 });
+
+test('item 23: the live run shows who is working before the records are read', { timeout: 60000 }, async () => {
+  const be = fs.readFileSync(new URL('../lib/backend.js', import.meta.url), 'utf8');
+  const i = be.indexOf("is reading your message"), j = be.indexOf('const lctx = await liveContext(st, who.email, secret);');
+  assert.ok(i > 0 && i < j, 'the first step is written before liveContext');
+  const s = await startServer(ENV);
+  try {
+    const tok = await owner(s, 'qa-ttft@example.com');
+    await s.api('/api/workplace/chat', { message: 'hello', run_id: 'rttft1abcdef' }, tok);
+    const r = (await s.api('/api/agents/run?id=rttft1abcdef', undefined, tok)).d.run;
+    assert.ok(r && r.status !== 'running', JSON.stringify(r).slice(0, 200));
+  } finally { await s.stop(); }
+});
+
+test('re-test B: a real-estate account keeps a non-property ask as "Looking for"', async () => {
+  await import('../lib/chief-guard.js');
+  const { readAsked } = await import('../lib/flow.js');
+  const lead = readAsked({ role: 'realestate', profile: {} }, { name: 'Ravi Kumar', message: 'Wants: Demo of AI agents for IT security. Head of IT, Pharma company, Hyderabad. Free: Thursday 3 pm', req: {} });
+  assert.match(String(lead.req.need || ''), /demo of AI agents/i);
+  const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
+  assert.match(h, /bits\.unshift\(r\.need \|\| l\.interest\)/);
+});

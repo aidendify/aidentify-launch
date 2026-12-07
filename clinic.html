@@ -1359,7 +1359,7 @@ function waInboxHtml() {
 }
 // ---------- real estate: the lead pipeline ----------
 const crore = (n) => { const v = Math.round(Number(n) || 0); if (v >= 1e7) return '₹' + String(Number((v / 1e7).toFixed(2))) + ' Cr'; if (v >= 1e5) return '₹' + String(Number((v / 1e5).toFixed(2))) + ' L'; return inr(v); };
-const leadWants = (l) => { const r = l.req || {}; if (!isRE()) return [r.need, r.budget ? crore(r.budget) : ''].filter(Boolean).join(' · ') || 'Not collected yet'; const bits = [r.bhk != null ? (r.bhk ? r.bhk + ' BHK' : 'Plot / commercial') : '', (r.locations || []).join(' / '), r.budget ? crore(r.budget) : '']; return bits.filter(Boolean).join(' · ') || 'Not collected yet'; };
+const leadWants = (l) => { const r = l.req || {}; if (!isRE()) return [r.need, r.budget ? crore(r.budget) : ''].filter(Boolean).join(' · ') || 'Not collected yet'; const bits = [r.bhk != null ? (r.bhk ? r.bhk + ' BHK' : 'Plot / commercial') : '', (r.locations || []).join(' / '), r.budget ? crore(r.budget) : '']; if (!bits[0] && !bits[1] && (r.need || l.interest)) bits.unshift(r.need || l.interest); return bits.filter(Boolean).join(' · ') || 'Not collected yet'; };
 const propOf = (id) => ((state.flow && state.flow.catalogue) || []).find((p) => p.id === Number(id));
 function funnelHtml() {
   const F = state.flow.report.funnel, max = Math.max(1, ...F.map((x) => x[1]));
