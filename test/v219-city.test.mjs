@@ -24,12 +24,12 @@ test('guessCity finds the city in an idea, maps old names, and returns empty whe
   assert.equal(R.guessCity(''), '');
 });
 
-test('quick start sends the guessed city; the dashboard uses it, else Hyderabad', async () => {
+test('quick start sends the guessed city; the dashboard uses it, else asks for one (QA 8 Dec 2026, item 14)', async () => {
   const html = readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
-  assert.match(html, /R\.guessCity\(prompt\)[\s\S]{0,80}body\.locations = \[city\]/);
+  assert.match(html, /R\.guessCity\(prompt\)[\s\S]{0,200}body\.locations = \[city\]/); assert.match(html, /Add your city/);
   const s = await startServer(ENV);
   try {
-    for (const [email, extra, want] of [['blr@example.com', { locations: [R.guessCity('a dental clinic in Indiranagar, Bengaluru')] }, 'Bengaluru'], ['none@example.com', {}, 'Hyderabad']]) {
+    for (const [email, extra, want] of [['blr@example.com', { locations: [R.guessCity('a dental clinic in Indiranagar, Bengaluru')] }, 'Bengaluru'], ['none@example.com', {}, '']]) {
       const tok = (await req(s, 'POST', '/api/auth/signup', { email, name: 'Owner', password: PW })).d.token;
       assert.equal((await req(s, 'POST', '/api/clinic/profile', { biz: 'Smile Bright Dental', role: 'dental', ...extra }, tok)).status, 200);
       const st = (await req(s, 'POST', '/api/clinic/role', { role: 'dental' }, tok)).d;

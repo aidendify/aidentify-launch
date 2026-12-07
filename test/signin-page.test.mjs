@@ -21,9 +21,9 @@ test('sign-in password has an accessible show/hide control', () => {
 test('Google sign-in stays below the email sign-in button and uses the existing OAuth route', () => {
   const src = fs.readFileSync(path.join(ROOT, 'clinic.html'), 'utf8');
   const primary = src.indexOf('<button class="btn" type="submit">${mode===\'create\'?\'Create account\':\'Sign in\'}</button>');
-  const google = src.indexOf('href="/api/auth/google/start?next=clinic"');
+  const google = src.indexOf('href="/api/auth/google/start?next=clinic');
   assert.ok(primary >= 0 && google > primary);
-  assert.match(src, /<a class="btn-ghost google-signin" href="\/api\/auth\/google\/start\?next=clinic"><span class="google-mark" aria-hidden="true">G<\/span>Continue with Google<\/a>/);
+  assert.match(src, /<a class="btn-ghost google-signin" href="\/api\/auth\/google\/start\?next=clinic' \+ \(entryPack\(\) \? '&path=' \+ encodeURIComponent\(entryPack\(\)\.path\) : ''\) \+ '"><span class="google-mark" aria-hidden="true">G<\/span>Continue with Google<\/a>/);
   assert.doesNotMatch(src, /meta\.google\?'<div class="auth-divider"/);
 });
 

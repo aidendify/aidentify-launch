@@ -173,3 +173,32 @@ test('manual enquiry: “What they asked” fills the requirements, budget and r
     assert.ok(L.score > 0 && L.category !== 'cold', `scored from the text: ${L.category} ${L.score}`);
   } finally { await s.stop(); }
 });
+
+test('qa-dec8: quick start keeps the industry from the sign-up link', () => {
+  const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
+  assert.match(h, /\(ep && ep\.id\)/);
+  assert.match(h, /role = p \? inferRole\(p\) : \(\(ep0 && ep0\.id\)/);
+});
+
+test('qa-dec8 #5: workflow sends wait for approval unless the owner chose auto', async () => {
+  const { decideOutbound } = await import('../lib/workflows.js');
+  for (const type of ['send_email', 'send_whatsapp', 'send_sms']) assert.equal(decideOutbound({ type }, { recipient: 'a@b.co', leadPhone: '919876543210' }).action, 'queue');
+  const orch = fs.readFileSync(new URL('../lib/orchestrator.js', import.meta.url), 'utf8');
+  assert.match(orch, /Adding a lead never sends anything/);
+});
+
+test('qa-dec8 #10 #11 #14 #15: advanced model list, small-business apps first, no guessed city, Google returns to the industry page', async () => {
+  const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
+  assert.match(h, /Optional, advanced/); assert.match(h, /data-all-models/); assert.match(h, /let allModels = false/);
+  assert.match(h, /Add your city/); assert.match(h, /name="city"/);
+  assert.match(h, /google\/start\?next=clinic' \+ \(entryPack\(\)/);
+  const ix = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(ix, /Apps for your business/); assert.match(ix, /wpApBrowse/); assert.doesNotMatch(ix, /COMPOSIO_API_KEY<\/b>/);
+  const { composioApps, SMB_APPS } = await import('../lib/composio.js');
+  const cat = ['gmail', 'vercel', 'serpapi', 'whatsapp', 'razorpay', 'firecrawl'].map((slug, i) => ({ slug, name: slug, description: '', categories: [], rank: i, tools: 1 }));
+  const r = await composioApps({ load: async () => cat });
+  assert.deepEqual(r.smb.map((a) => a.slug), ['gmail', 'whatsapp', 'razorpay']);
+  assert.ok(!SMB_APPS.includes('vercel'));
+  const ax = fs.readFileSync(new URL('../lib/authx.js', import.meta.url), 'utf8');
+  assert.match(ax, /st8\.path/); assert.doesNotMatch(ax, /GOOGLE_CLIENT_SECRET to \.env/);
+});

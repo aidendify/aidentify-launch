@@ -747,7 +747,7 @@ function loginView() {
     ${notice?`<p class="small" role="status">${esc(notice)}</p>`:''}
     <button class="btn" type="submit">${mode==='create'?'Create account':'Sign in'}</button>
     ${mode==='create'?'<p class="small legal-note">By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>':''}
-    ${meta.google ? '<div class="auth-divider" aria-hidden="true">or</div><a class="btn-ghost google-signin" href="/api/auth/google/start?next=clinic"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</a>' : ''}
+    ${meta.google ? '<div class="auth-divider" aria-hidden="true">or</div><a class="btn-ghost google-signin" href="/api/auth/google/start?next=clinic' + (entryPack() ? '&path=' + encodeURIComponent(entryPack().path) : '') + '"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</a>' : ''}
     ${meta.demoLogin?'<button class="btn-ghost" type="button" data-act="demo">Explore the sample business</button><p class="small">Local or staging only. Opens a sample owner account. No password is shown.</p>':''}
   </form><p class="small auth-legal" style="text-align:center;margin-top:12px"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/data-deletion">Delete data</a></p></div>`}`;
 }
@@ -769,6 +769,7 @@ function aiKeyFields(ctx, opts = {}) {
   const model = own ? (k.model || '') : '';
   return `<label>AI provider<select name="provider" data-ai-provider>${provs.map((p) => `<option value="${esc(p.id)}" ${p.id === cur.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
     <label>Model<select name="model" data-ai-model>${modelOptions(cur, model)}</select></label>
+    <label class="small" style="font-weight:400"><input type="checkbox" data-all-models ${allModels ? 'checked' : ''}> Advanced: show every model on your key</label>
     <label class="ai-region" ${cur.regions ? '' : 'hidden'}>AWS region<select name="region" data-ai-region>${regionOptions(cur, own && k.provider === cur.id ? k.region : '')}</select></label>
     <label class="model-other" ${modelIsOther(cur, model) ? '' : 'hidden'}>Model id<input name="modelOther" value="${esc(modelIsOther(cur, model) ? model : '')}" placeholder="Exact model id from the provider" autocomplete="off" spellcheck="false"></label>
     <p class="small ai-load-msg" role="status" hidden></p>
@@ -778,11 +779,14 @@ function aiKeyFields(ctx, opts = {}) {
 const liveModels = {}; // provider id -> models loaded from the provider this session
 function modelList(p) { return liveModels[p.id] || p.models || []; }
 function modelIsOther(p, m) { return !!m && !modelList(p).includes(m); }
+let allModels = false; // QA Dec 8 #10: the full list of hundreds of model ids sits behind the Advanced tick
 function modelOptions(p, sel) {
-  const list = modelList(p), def = p.defaultModel || list[0] || '';
+  const full = modelList(p), def = p.defaultModel || full[0] || '';
+  let list = allModels ? full : (p.models || full).slice(0, 12);
+  if (sel && !list.includes(sel) && full.includes(sel)) list = [sel].concat(list);
   const other = modelIsOther(p, sel);
   return `<option value="" ${!sel ? 'selected' : ''}>Provider default${def ? ' (' + esc(def) + ')' : ''}</option>`
-    + `<optgroup label="${liveModels[p.id] ? 'All models on your key (' + list.length + ')' : 'Popular models'}">${list.map((m) => `<option value="${esc(m)}" ${m === sel ? 'selected' : ''}>${esc(m)}</option>`).join('')}</optgroup>`
+    + `<optgroup label="${allModels && liveModels[p.id] ? 'All models on your key (' + list.length + ')' : 'Popular models'}">${list.map((m) => `<option value="${esc(m)}" ${m === sel ? 'selected' : ''}>${esc(m)}</option>`).join('')}</optgroup>`
     + `<option value="__other" ${other ? 'selected' : ''}>Other… (type a model id)</option>`;
 }
 // Amazon Bedrock runs in one AWS region (where your models are enabled); other providers have none
@@ -977,7 +981,7 @@ function profileView() {
   ];
   const form = `<form class="ob-form" data-act="profile" novalidate>
     ${roleStep}
-    ${step('biz', { q: `What’s the name of your ${esc(typeName.toLowerCase())}?`, sub: `This is how your posts and messages sign off. ${L.biz.min}–${L.biz.max} letters. Numbers and symbols are not allowed.`,
+    ${step('biz', { q: `What’s the name of your ${esc(typeName.toLowerCase())}?`, sub: `This is how your posts and messages sign off. ${L.biz.min}–${L.biz.max} characters; numbers and & . - ’ are fine.`,
       html: `<div class="ob-iw${nm.ok ? ' valid' : ''}" data-iw="biz"><input class="ob-input" name="biz" maxlength="${L.biz.max}" value="${esc(ob.biz)}" placeholder="Type the name here…" autocomplete="organization" aria-describedby="obBizHelp"><span class="ob-okic" aria-hidden="true">✓</span></div>
         <p class="ob-meta" id="obBizHelp"><span class="ob-count" data-count="biz">${String(ob.biz || '').length}/${L.biz.max}</span></p>${obErr('biz')}<p class="ob-cheer" data-cheer="biz" aria-live="polite">${esc(obCheer('biz'))}</p>` })}
     ${step('city', { q: `Where does <em>${esc(nameFor)}</em> work?`, sub: 'Search and pick every city you serve. Not in the list? Type the place and choose “Other”. Tap a selected city again to remove it.',
@@ -1266,7 +1270,7 @@ function dash() {
   const bar = (label, n, cls) => `<div><span>${esc(label)}</span><i class="${cls || ''}" style="width:${Math.round((n / max) * 100)}%"></i><b>${inr(n)}</b></div>`;
   const tile = (k, v, hint, scr, tab) => `<button class="tile" type="button" data-act="go" data-screen="${scr}" data-tab="${tab || ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</button>`;
   const visits = cap(plural(visitWord()));
-  return `<h1>Dashboard</h1><p class="sub">${hello()}. ${esc(state.biz)} · ${esc(state.city)} · ${esc(state.roleTitle || '')}${state.sample ? ' <span class="pill">SAMPLE rows included</span>' : ''}</p>
+  return `<h1>Dashboard</h1><p class="sub">${hello()}. ${esc(state.biz)} · ${state.city ? esc(state.city) : '<a href="#" data-act="nav" data-v="settings">Add your city</a>'} · ${esc(state.roleTitle || '')}${state.sample ? ' <span class="pill">SAMPLE rows included</span>' : ''}</p>
     <div class="kpis" data-tour="kpis">
       ${tile('Revenue this month', inr(s.revenue || 0), 'Invoices marked paid', 'billing')}
       ${tile('Payments due', inr(chief.paymentsDueInr || 0), (chief.paymentsDue || unpaid.length) + ' unpaid invoices', 'billing')}
@@ -1550,7 +1554,7 @@ function scheduledPosts() {
     return `<div class="small" style="margin-top:6px"><b>${u.status === 'published' ? '✓ Published' : u.status === 'manual' ? 'Ready for you to post on X' : u.status === 'partial' ? 'Partly published' : 'Not published'}</b> · ${esc(when(new Date(u.at).toISOString()))}${(u.per || []).map((x) => `<div>${x.ok ? '✓' : x.manual ? '→' : '✗'} ${esc(x.manual ? 'X: not connected through the X API, so post it yourself (free) with Post on X below.' : (x.line || x.network))}</div>`).join('')}${(u.links || []).map((l) => `<div><a class="link" href="${esc(l)}" target="_blank" rel="noopener">${esc(l)}</a></div>`).join('')}${!(u.per || []).some((x) => x.line) && u.answer ? `<div style="white-space:pre-line">${esc(u.answer)}</div>` : ''}</div>`; };
   return `<h2>Approved posts</h2>${list.map((p) => `<article class="draft"><b>${esc(when(p.at))}</b> ${pill(p.status === 'published' ? 'published' : 'scheduled')} <span class="small">${esc((p.platforms || []).join(', '))}</span><p style="white-space:pre-line">${esc(String(p.text || '').slice(0, 600))}</p>
     ${res(p)}<div class="row-actions">${xShare(p)}${p.publish && p.publish.status === 'publishing' ? '' : `<button class="btn${p.publish && p.publish.status === 'published' ? '-ghost' : ''}" type="button" data-act="post-publish" data-id="${p.id}">${p.publish ? (p.publish.status === 'published' ? 'Publish again' : 'Try again') : 'Publish now'}</button>`}</div></article>`).join('')}
-    <p class="small">Approved posts go out by themselves: right away, or on their date. Connect the accounts first in Settings › Integrations (Composio).</p>`;
+    <p class="small">Approved posts go out by themselves: right away, or on their date. Connect the accounts first in Settings › Integrations.</p>`;
 }
 // X for free: X's API charges per post, so without an X app the owner posts it in one tap (text ready, picture saved)
 function postPic(p) { return String(p.image || p.media || '').trim() || (String(p.text || '').match(/(https?:\/\/[^\s?]*\.(?:png|jpe?g|webp)|\/api\/media\/[a-f0-9]{32}\.(?:png|jpg|webp))/i) || [])[0] || ''; }
@@ -1763,10 +1767,10 @@ const aiIncluded = () => !!(meta && meta.credits) && !((state && state.aiKey && 
 function setAi() {
   const k = state.aiKey || { source: 'none' };
   if (aiIncluded()) return `<div class="card stack" style="padding:14px"><b>AI</b><p class="small" role="status"><span class="pill approved">Included</span> AI is included in your plan and paid with credits. You don’t need an API key. See <button class="linkbtn" type="button" data-act="tab" data-screen="settings" data-tab="credits">Settings › AI credits</button> for your balance.</p>
-    <details><summary class="small">Use your own AI key instead (optional)</summary><form class="stack" data-act="ai-key" style="margin-top:8px">${aiKeyFields('settings')}<div><button class="btn" type="submit">Test & save</button></div></form></details></div>`;
+    <details><summary class="small">Use your own AI key instead (optional, advanced)</summary><form class="stack" data-act="ai-key" style="margin-top:8px">${aiKeyFields('settings')}<div><button class="btn" type="submit">Test & save</button></div></form></details></div>`;
   const using = k.source === 'own' ? `Connected: your own ${k.name} key (${k.hint}). Model: ${k.model}. ${k.label || ''}` : (k.label || 'No AI key yet. Agent calls stay off until you save one.');
   return `<form class="card stack" data-act="ai-key" style="padding:14px">
-      <b>AI & API key</b>
+      <b>AI & API key <span class="pill">Optional, advanced</span></b>
       <p class="small" role="status"><span class="pill ${k.source === 'own' ? 'approved' : 'pending'}">${k.source === 'own' ? 'Connected' : k.source === 'demo' ? 'Demo key' : 'Not connected'}</span> ${esc(using)}</p>
       ${aiKeyFields('settings')}
       <div><button class="btn" type="submit">Test & save</button>${k.source === 'own' ? ' <button class="btn-danger" type="button" data-act="ai-key-del">Remove key</button>' : ''}</div>
@@ -1776,7 +1780,7 @@ function setAi() {
 const INTEGRATIONS = [
   ['gmail', 'Gmail', 'Send approved follow-ups and invoices from your own mailbox.'],
   ['gcal', 'Google Calendar', 'Put bookings on your calendar.'],
-  ['cx:facebook', 'Facebook Page', 'Connect a Facebook Page. Personal profiles can’t be posted to by any tool (Meta’s rule). Posts are published as your Page. Facebook shows a small “Published by Composio” line only to Page admins, not to your followers; to show your own app name instead, add your own Meta app in Composio › Auth Configs › Facebook.'],
+  ['cx:facebook', 'Facebook Page', 'Connect a Facebook Page. Personal profiles can’t be posted to by any tool (Meta’s rule). Posts are published as your Page.'],
   ['cx:instagram', 'Instagram', 'Needs an Instagram Business or Creator account linked to a Facebook Page. Posts go through the official API.'],
   ['cx:linkedin', 'LinkedIn', 'Posts text and a picture as yourself, and checks the picture is on the post. Posting as your company Page needs LinkedIn’s approval first.'],
   ['cx:twitter', 'X (Twitter)', 'Posts with the picture, replies to comments and finds business posts. X charges per post and per read. Free alternative: Post on X (free) on Social Media.'],
@@ -1866,7 +1870,7 @@ function setIntegrations() {
       <form class="stack" data-act="gmail-pw" novalidate style="margin-top:10px"><p class="small">1. Turn on 2-Step Verification for your Google account. 2. Open <a class="link" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>, create an app password named “AIdentify”. 3. Paste it here. Approved emails then go out from this Gmail.</p>
         <div class="two"><label>Gmail address<input name="user" type="email" maxlength="120" placeholder="you@gmail.com" autocomplete="off"></label><label>App password (16 letters)<input name="pass" type="password" maxlength="40" autocomplete="new-password" placeholder="abcd efgh ijkl mnop"></label></div>
         ${integMsg.gmailpw ? `<div class="small ${integMsg.gmailpw.err ? 'bad' : ''}" role="status">${esc(integMsg.gmailpw.t)}</div>` : ''}<div class="row-actions"><button class="btn" type="submit">Connect Gmail</button></div></form></details>`}
-    <p class="small">Social accounts sign in through one managed connector (Composio), the same path for Facebook, Instagram, LinkedIn and X. <button class="btn-ghost" type="button" data-act="integ-refresh">Refresh status</button></p>`;
+    <p class="small">Social accounts sign in through one secure connection, the same way for Facebook, Instagram, LinkedIn and X. <button class="btn-ghost" type="button" data-act="integ-refresh">Refresh status</button></p>`;
 }
 // WhatsApp: the free QR link is the main way in. The paid official API is only for bulk marketing.
 function waCard() {
@@ -2100,12 +2104,13 @@ function guessServices(p) {
 }
 function qsPrompt() { let p = ''; try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {} return p || peekPendingPrompt() || ''; }
 function quickStartView() {
-  const p = qsPrompt(), role = inferRole(p), packs = obPacks(), nm = guessName(p) || R.clean((state && state.biz) || '');
+  const p = qsPrompt(), ep0 = entryPack(), role = p ? inferRole(p) : ((ep0 && ep0.id) || 'other'), packs = obPacks(), nm = guessName(p) || R.clean((state && state.biz) || '');
   const opt = packs.map((x) => `<option value="${esc(x.id)}" ${x.id === role ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
   return `<div class="qs"><form class="qs-card" data-act="quickstart" novalidate>
     <p class="qs-step">One quick step · you can skip it</p>
     <h1>Your business, in one step</h1>
     <label>Business name<input name="biz" value="${esc(nm)}" placeholder="e.g. Smile Bright Dental" maxlength="60" autocomplete="organization"></label>
+    <label>City <span class="small" style="font-weight:400">(optional${p && R.guessCity && R.guessCity(p) ? ', guessed from your idea, change it if wrong' : ''})</span><input name="city" value="${esc((R.guessCity && R.guessCity(p)) || (state && state.city) || '')}" maxlength="60" placeholder="e.g. Pune" autocomplete="address-level2"></label>
     <label>Phone <span class="small" style="font-weight:400">(optional, shown on your website)</span><input name="phone" inputmode="tel" maxlength="16" placeholder="10-digit mobile" autocomplete="tel"></label>
     <label>Services <span class="small" style="font-weight:400">(optional, comma separated; add prices like “Facial ₹1500”)</span><input name="services" value="${esc(guessServices(p).join(', '))}" maxlength="900" placeholder="e.g. Haircut, Facial ₹1500, Bridal makeup"></label>
     ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your website from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts."></textarea></label>`}
@@ -2125,14 +2130,16 @@ async function quickStart(form) {
   const f = form ? Object.fromEntries(new FormData(form).entries()) : {};
   const about = R.clean(f.about || '');
   const prompt = qsPrompt() || about;
-  const role = f.role || inferRole(prompt); // 'other' = Local business
+  // QA Dec 8: the industry picked on the sign-up link (e.g. /Realestate) is kept when no idea was typed.
+  const ep = entryPack();
+  const role = f.role || (prompt ? inferRole(prompt) : '') || (ep && ep.id) || 'other'; // 'other' = Local business
   let biz = R.clean(f.biz || '') || guessName(prompt);
   if (!biz || !R.bizName(biz).ok) { if (form && R.clean(f.biz || '')) { err = R.MSG.biz; render(); return; } biz = 'My Business'; }
   const go = root.querySelector('.qs-card .ob-go'); if (go) { go.disabled = true; go.textContent = 'Setting up your team…'; }
   const body = { biz, role }; if (role === 'other') body.businessType = inferType(prompt);
   const ph = R.clean(f.phone || ''); if (ph) { const r = R.phone10(ph, 'Phone'); if (!r.ok) { err = r.message; render(); return; } body.phone = ph; }
   const sv = R.clean(f.services || '') || (form ? '' : guessServices(prompt).join(', ')); if (sv) { const chk = R.profile({ services: sv }, [], role); if (!chk.ok) { if (form) { err = chk.message; render(); return; } } else body.services = sv; }
-  const city = R.guessCity ? R.guessCity(prompt) : ''; if (city) body.locations = [city];
+  const city = form ? R.clean(f.city || '') : (R.guessCity ? R.guessCity(prompt) : ''); if (city) { const lc = R.location ? R.location(city) : { ok: true }; if (!lc.ok && form) { err = lc.message; render(); return; } if (lc.ok) body.locations = [city]; }
   try { await api('/api/clinic/profile', body); } catch (e) { if (form) { err = e.message; render(); return; } }
   err = '';
   state = await api('/api/clinic/role', { role }); syncPath(); ob = null; obDraftClear();
@@ -3450,6 +3457,7 @@ root.addEventListener('change', (e) => {
     const msg = sel.form.querySelector('.ai-load-msg'); if (msg) msg.hidden = true;
     autoLoadModels(sel.form);
   }
+  if (e.target && e.target.matches && e.target.matches('input[data-all-models]') && e.target.form) { allModels = e.target.checked; const f0 = e.target.form, ps0 = f0.querySelector('select[data-ai-provider]'), ms0 = f0.querySelector('select[data-ai-model]'); const p0 = aiProviders().find((x) => x.id === (ps0 && ps0.value)) || {}; if (ms0) ms0.innerHTML = modelOptions(p0, ms0.value === '__other' ? '' : ms0.value); }
   const rgs = e.target && e.target.closest && e.target.closest('select[data-ai-region]');
   if (rgs && rgs.form) autoLoadModels(rgs.form);
   const na = e.target && e.target.matches && e.target.closest('[data-nets]');

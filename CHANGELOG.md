@@ -3,6 +3,16 @@
 All notable changes to AaaS are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## 2.20.1 — 8 Dec 2026 (QA pass follow-up)
+
+- #5: checked that adding a lead sends nothing. The only automatic sends are workflow steps the owner explicitly sets to auto (default: wait for approval). Test added.
+- #10: Settings › AI & API key is labelled "Optional, advanced"; the full model list sits behind an "Advanced: show every model" tick (12 popular models by default).
+- #11: Bot Mode › Apps opens on a short list of small-business apps (Gmail, Google Calendar, Google Sheets, Instagram, Facebook, WhatsApp, Razorpay…) with "Browse all apps" behind it. No env-var note for customers.
+- #14: real accounts no longer get the sample pack's city (Hyderabad). The quick-start step shows a City field (prefilled only from the owner's own words) and the dashboard shows "Add your city" until one is set.
+- #15: "Continue with Google" carries the industry page it was pressed on (e.g. /Realestate) and returns there; the quick start keeps that industry instead of "Small business".
+- #9 leftovers: removed "Composio › Auth Configs" and "(Composio)" wording from customer screens; the Google-not-configured message no longer names env vars.
+- Business-name hint now says numbers and & . - ’ are fine.
+
 ## [Unreleased]
 
 ## [2.20.0] - 2026-12-08

@@ -118,7 +118,7 @@ test('#6 mobile numbers are exactly 10 digits everywhere', async () => {
 
 test('#3 #7 Integrations explain the Facebook label and how to connect X', () => {
   const app = fs.readFileSync(ROOT + '/clinic.html', 'utf8');
-  assert.match(app, /Published by Composio” line only to Page admins/);
+  assert.doesNotMatch(app, /Composio › Auth Configs/); // developer note removed from customer screens (QA 8 Dec 2026, item 9)
   assert.match(app, /developer\.x\.com/); assert.match(app, /X_CLIENT_ID and X_CLIENT_SECRET/);
   assert.ok(NO_SHARED_APP.has('twitter'));
 });

@@ -3909,7 +3909,7 @@ function wpCnRow(x){const st=wpCnState(x.id),on=!!st;
     ?(wpCnSrv&&wpCnSrv.on.get(x.id)&&wpCnSrv.on.get(x.id).status==='error'?`<span class="wp-conntag err" title="${esc(wpCnSrv.on.get(x.id).error||'')}" style="color:#c0392b">Reconnect needed</span>`:`<span class="wp-conntag ${st}"><i class="wp-cdot ${st}"></i>${st==='on'?'Connected':'Signed in'}</span>`)
     :`<button type="button" class="wp-pill" data-act="wpCnOpen" data-k="${esc(x.id)}" aria-label="Add ${esc(x.name)}">Add</button>`}</div>`}
 // ---------- Apps page (open-dot style): every Composio app, with tools, triggers and managed sign-in ----------
-const wpAp={tab:'all',q:'',cat:'',sort:'popular',items:[],next:null,total:0,count:0,cats:[],popular:[],connected:0,busy:false,err:'',on:null,open:null,info:null,tq:'',msg:null,seq:0};
+const wpAp={tab:'all',q:'',cat:'',smb:[],browse:false,sort:'popular',items:[],next:null,total:0,count:0,cats:[],popular:[],connected:0,busy:false,err:'',on:null,open:null,info:null,tq:'',msg:null,seq:0};
 const AP_SHIELD='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Managed sign-in"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 const AP_TOOL='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
 const apLogo=a=>`<span class="ap-logo">${a.logo?`<img src="${esc(a.logo)}" alt="" loading="lazy" onerror="this.outerHTML='<b>${esc((a.name||'?')[0].toUpperCase())}</b>'">`:`<b>${esc((a.name||'?')[0].toUpperCase())}</b>`}</span>`;
@@ -3931,23 +3931,28 @@ function wpAppsOpen(){if(miniMode){try{parent.postMessage({type:'aaas-mini',full
 async function wpApLoad(more){if(!SYNC.token){wpAp.on=false;wpApPaint();return}const my=++wpAp.seq;if(more&&(wpAp.busy||wpAp.next==null))return;wpAp.busy=true;if(more)wpApPaintMore();
   const u=new URLSearchParams({q:wpAp.q,category:wpAp.cat,sort:wpAp.sort,tab:wpAp.tab,offset:more?wpAp.next:0,limit:48});
   try{const r=await SYNC.api('/api/connectors/apps?'+u);if(my!==wpAp.seq&&!more)return;
-    Object.assign(wpAp,{on:r.on,account:r.account||{on:false},total:r.total,count:r.count,cats:r.categories||[],popular:r.popular||[],instant:r.instant||[],instantCount:r.instantCount||0,connected:r.connected||0,next:r.next,err:'',items:more?wpAp.items.concat(r.items||[]):(r.items||[])})}
+    Object.assign(wpAp,{on:r.on,account:r.account||{on:false},total:r.total,count:r.count,cats:r.categories||[],popular:r.popular||[],smb:r.smb||[],instant:r.instant||[],instantCount:r.instantCount||0,connected:r.connected||0,next:r.next,err:'',items:more?wpAp.items.concat(r.items||[]):(r.items||[])})}
   catch(e){wpAp.err=e.message||'Couldn’t load apps.'}
   wpAp.busy=false;wpApPaint()}
 function wpApPaintMore(){const m=$('#apMore');if(m)m.textContent='Loading more…'}
 function wpApPaint(){const main=$('#apMain'),side=$('#apSide'),tabs=$('#apTabs');if(!main)return;
   if(wpAp.on===false){tabs.innerHTML='';side.innerHTML='';
     const B=wpCnAll().filter(x=>!x.custom&&!x.cx);
-    main.innerHTML=`<div class="ap-note">${SYNC.token?'Set <b>COMPOSIO_API_KEY</b> on the server to browse and connect about 1,500 apps with managed sign-in (no OAuth apps to register). Until then, these built-in connectors are available.':'Sign in to connect apps.'}</div><h2 class="ap-h">Connectors <small>${B.length}</small></h2><div class="ap-grid">${B.map(x=>`<button type="button" class="ap-card" data-act="wpApOld" data-k="${esc(x.id)}">${wpLogo(x,30,wpCnState(x.id))}<div><div class="ap-nm"><span>${esc(x.name)}</span></div><div class="ap-meta">${esc(x.cat)}</div></div>${wpCnState(x.id)?'<span class="ap-act">1 Active</span>':''}</button>`).join('')}</div>`;return}
+    main.innerHTML=`<div class="ap-note">${SYNC.token?'More apps are coming soon. For now, these built-in connectors are available.':'Sign in to connect apps.'}</div><h2 class="ap-h">Connectors <small>${B.length}</small></h2><div class="ap-grid">${B.map(x=>`<button type="button" class="ap-card" data-act="wpApOld" data-k="${esc(x.id)}">${wpLogo(x,30,wpCnState(x.id))}<div><div class="ap-nm"><span>${esc(x.name)}</span></div><div class="ap-meta">${esc(x.cat)}</div></div>${wpCnState(x.id)?'<span class="ap-act">1 Active</span>':''}</button>`).join('')}</div>`;return}
   tabs.innerHTML=[['all','All',wpAp.total],['connected','Connected',wpAp.connected],['instant','Instant',wpAp.instantCount]].map(([k,l,n])=>`<button type="button" role="tab" class="${wpAp.tab===k?'on':''}" aria-selected="${wpAp.tab===k}" data-act="wpApTab" data-t="${k}">${l} <i>${apNum(n)}</i></button>`).join('');
   side.innerHTML=`<div class="ap-box"><b>Filter &amp; Sort</b><div class="ap-sort"><span>Sort</span><select id="apSort" aria-label="Sort apps"><option value="popular"${wpAp.sort==='popular'?' selected':''}>Popular</option><option value="az"${wpAp.sort==='az'?' selected':''}>A–Z</option><option value="tools"${wpAp.sort==='tools'?' selected':''}>Most tools</option></select></div></div>
     <div class="ap-box"><b>Categories</b><div class="ap-cats"><button type="button" class="${wpAp.cat?'':'on'}" data-act="wpApCat" data-c="">${ic('grid',14)} All apps <i>${apNum(wpAp.total)}</i></button>${wpAp.cats.map(c=>`<button type="button" class="${wpAp.cat===c.name?'on':''}" data-act="wpApCat" data-c="${esc(c.name)}"><span>${esc(c.name)}</span><i>${apNum(c.count)}</i></button>`).join('')}</div></div>
-    <a class="ap-ext" href="https://composio.dev/toolkits" target="_blank" rel="noopener">Browse on composio.dev <span aria-hidden="true">↗</span></a>`;
+`;
   const so=$('#apSort');so.onchange=()=>{wpAp.sort=so.value;wpApLoad()};
   if(wpAp.err&&!wpAp.items.length){main.innerHTML=`<div class="ap-empty">${esc(wpAp.err)}<br><br><button type="button" class="btn gh sm" data-act="wpApRetry">Try again</button></div>`;return}
   const plain=wpAp.tab==='all'&&!wpAp.q&&!wpAp.cat,ac=wpAp.account||{};
   if(ac.on)side.insertAdjacentHTML('afterbegin',`<div class="ap-box"><b>Composio account</b><div class="ap-acct">${ac.signedIn?`<p><i class="ap-ok"></i>Signed in. Apps you connect live in your Composio account.</p><div class="acts l"><button type="button" class="btn gh sm" data-act="wpApSync">Refresh apps</button><button type="button" class="btn gh sm" data-act="wpApOut">Sign out</button></div>`:`<p>Sign in with your own Composio account to connect apps. Free, and no API key needed.</p><button type="button" class="btn dk sm" data-act="wpApSignIn">Sign in to Composio</button>`}</div></div>`);
   const title=wpAp.tab==='connected'?'Connected':wpAp.tab==='instant'?'Instant apps':wpAp.cat||(wpAp.q?'Results':'All apps');
+  // QA Dec 8 #11: the plain view shows a short list of small-business apps; the full catalogue sits behind "Browse all apps".
+  if(plain&&!wpAp.browse&&wpAp.smb.length){main.innerHTML=(ac.on&&!ac.signedIn?`<div class="ap-banner"><div><b>Connect your apps</b><span>Sign in once (free). Then press Connect on any app.</span></div><button type="button" class="btn dk" data-act="wpApSignIn">Sign in</button></div>`:'')
+    +`<h2 class="ap-h">Apps for your business <small>${wpAp.smb.length}</small></h2><div class="ap-grid">${wpAp.smb.map(apCard).join('')}</div>`
+    +`<div class="ap-more"><button type="button" class="btn gh sm" data-act="wpApBrowse">Browse all apps (${apNum(wpAp.total)})</button></div>`;
+    if(wpAp.open)wpApDrPaint();return}
   main.innerHTML=(ac.on&&!ac.signedIn?`<div class="ap-banner"><div><b>Connect your apps through Composio</b><span>Sign in once with your Composio account (free, no API key). Then press Connect on any app and sign in to it on Composio’s page.</span></div><button type="button" class="btn dk" data-act="wpApSignIn">Sign in to Composio</button></div>`:'')+(plain&&wpAp.popular.length?`<h2 class="ap-h">Popular</h2><div class="ap-grid">${wpAp.popular.map(apCard).join('')}</div>`:'')+(plain&&(wpAp.instant||[]).length?`<div class="ap-hrow"><h2 class="ap-h"><i class="ap-bolt">${AP_BOLT}</i> Instant Apps <span class="ap-new">New</span></h2><button type="button" class="link" data-act="wpApTab" data-t="instant">View all →</button></div><p class="ap-sub">Work right away through Composio: no sign-in to the app, no key of your own.</p><div class="ap-grid">${wpAp.instant.map(apCard).join('')}</div>`:'')
     +(plain?wpApOwnHtml():'')
     +`<h2 class="ap-h">${esc(title)} <small>${apNum(wpAp.count)}</small></h2>`
@@ -5079,6 +5084,7 @@ function wpAct(act,t,ev){
   else if(act==='wpCnAdd')wpCnAdd(t.dataset.k);
   else if(act==='wpApps')wpAppsOpen();else if(act==='wpWa')wpWaOpen();else if(act==='wpWaStart')wpWaStart();else if(act==='wpWaOff')wpWaOff();
   else if(act==='wpApTab'){wpAp.tab=t.dataset.t;wpApLoad()}
+  else if(act==='wpApBrowse'){wpAp.browse=true;wpApPaint()}
   else if(act==='wpApCat'){wpAp.cat=t.dataset.c;wpAp.tab='all';wpApLoad();const mm=$('#apMain');mm&&mm.scrollTo({top:0})}
   else if(act==='wpApInfo')wpApInfo(t.dataset.s);
   else if(act==='wpApClose')wpApClose();
