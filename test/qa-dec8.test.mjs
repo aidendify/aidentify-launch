@@ -212,3 +212,28 @@ test('qa-dec8 A: quick start keeps typed values after an error; names with digit
   const guessName = new Function('R', src + '; return guessName;')(R);
   assert.equal(guessName('S&S Realty 99 is a real estate brokerage in Pune'), 'S&S Realty 99');
 });
+
+test('re-test C/E: draft_message puts one draft in Approvals (chat card + page in sync); placeholders refused; "add a lead" never hits the records fast path', { timeout: 120000 }, async () => {
+  const s = await startServer(ENV);
+  try {
+    const tok = await owner(s, 'qa-c@example.com');
+    const chat = (m) => s.api('/api/workplace/chat', { message: m }, tok);
+    await chat('Add Ravi. ' + mock('add_lead', { name: 'Ravi Kumar', phone: '+91 90000 00002' }));
+    const bad = await chat('Draft a WhatsApp confirmation to Ravi. ' + mock('draft_message', { name: 'Ravi Kumar', channel: 'whatsapp', text: 'Hi Ravi, your visit is on [visit date].' }));
+    assert.ok(!(bad.d.approvals || []).length, 'placeholder draft is not queued');
+    let c = (await s.api('/api/clinic', undefined, tok)).d;
+    assert.ok(!c.pending.some((p) => /Ravi/.test(p.title || '')));
+    const ok = await chat('Draft a WhatsApp confirmation to Ravi. ' + mock('draft_message', { name: 'Ravi Kumar', channel: 'whatsapp', text: 'Hi Ravi, this confirms your demo on Thursday at 3 pm. Owner' }));
+    const card = (ok.d.approvals || []).find((a) => a.status === 'pending'); assert.ok(card, JSON.stringify(ok.d).slice(0, 400));
+    c = (await s.api('/api/clinic', undefined, tok)).d;
+    const row = c.pending.find((p) => p.approvalId === card.id); assert.ok(row, 'draft is on the Approvals page');
+    assert.equal(c.pending.filter((p) => p.approvalId === card.id).length, 1, 'exactly one row');
+    // deny in the chat card → gone from the page
+    assert.equal((await s.api('/api/agents/approval', { id: card.id, decision: 'reject' }, tok)).status, 200);
+    c = (await s.api('/api/clinic', undefined, tok)).d;
+    assert.ok(!c.pending.some((p) => p.approvalId === card.id));
+    // E: a bad phone is a failure, never answered from the records fast path
+    const e = await chat('New enquiry: Sita Rao, phone 12345. Add her as a lead.');
+    assert.notEqual(e.d.mode, 'records');
+  } finally { await s.stop(); }
+});
