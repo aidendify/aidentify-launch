@@ -97,7 +97,7 @@ test('server: yoga prompt on a clinic account, hours from Address, live catalogu
     await s.api('/api/clinic/appointments', { newName: 'Ravi', newPhone: '9000022222', service: 'Facial', fee: 1500, at: day + 'T12:00:00+05:30' }, tok);
     const c = (await s.api('/api/clinic', undefined, tok)).d;
     assert.equal(c.stats.bookingsWeek, 2);
-    assert.match(c.summary.text, /2 bookings this week/, c.summary.text);
+    assert.match(c.summary.text, /2 consults this week/, c.summary.text); // the industry's own word (QA 8 Dec 2026, item 18)
     assert.equal(c.summary.bookingsWeek, 2);
   } finally { await s.stop(); }
 });

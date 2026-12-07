@@ -113,7 +113,7 @@ test('server: a yoga draft does not change account hours or the clinic site chat
     // writing the stale summary through insights/refresh isn't easy without poking storage; check the presented text
     const c = (await s.api('/api/clinic', undefined, tok)).d;
     assert.equal(c.stats.bookingsWeek, 2);
-    assert.match(c.summary.text, /2 bookings this week/, c.summary.text);
+    assert.match(c.summary.text, /2 consults this week/, c.summary.text); // the industry's own word (QA 8 Dec 2026, item 18)
     assert.doesNotMatch(c.summary.text, /had 0 bookings/, c.summary.text);
     assert.doesNotMatch(c.summary.text, /\\.\\.\\.|…/, c.summary.text);
     assert.match(c.summary.text, /[.!]$/, c.summary.text.trim());

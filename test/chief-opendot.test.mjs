@@ -39,7 +39,7 @@ test('rule matching: words of the rule must appear in the action', () => {
   assert.equal(ok('delete anything', 'add a follow-up (CLICKUP_CREATE_TASK)'), false);
 });
 
-test('Chief: rules decide allow / ask / never; Always allow adds a rule; options, skills and connect cards', async () => {
+test('Chief: rules decide allow / ask / never; no Always allow, auto-approve only by explicit opt-in; options, skills and connect cards', async () => {
   const { srv, exec, links } = fakeComposio();
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const s = await startServer({ RATE_LIMIT: 'off', AI_PROVIDER: 'mock', AI_MOCK: 'on', COMPOSIO_API_KEY: 'k', COMPOSIO_BASE_URL: 'http://127.0.0.1:' + srv.address().port + '/api/v3.1' });
@@ -72,12 +72,18 @@ test('Chief: rules decide allow / ask / never; Always allow adds a rule; options
     assert.match(card.ruleAction, /create a follow-up task \(CLICKUP_CREATE_TASK\)/);
     assert.ok(!exec.some((e) => e.slug === 'CLICKUP_CREATE_TASK'));
 
-    // 3. Always allow → runs now and adds an allow rule
+    // 3. "Always allow" was removed (QA 8 Dec 2026, item 6): a stale { always: true } just approves this one, no rule
     const ok = await s.api('/api/agents/approval', { id: card.id, decision: 'approve', always: true }, tok);
     assert.equal(ok.status, 200, JSON.stringify(ok.d));
     assert.equal(ok.d.approval.status, 'done');
-    assert.equal(ok.d.rule.decision, 'allow');
+    assert.ok(!ok.d.rule, 'no rule from a card');
     assert.equal(exec.filter((e) => e.slug === 'CLICKUP_CREATE_TASK').length, 1);
+    assert.deepEqual((await s.api('/api/agents/rules', undefined, tok)).d.rules.map((r) => r.decision), ['never']);
+    // auto-approve is off by default: an allow rule needs the explicit Settings opt-in
+    const noOpt = await s.api('/api/agents/rules', { action: card.ruleAction, decision: 'allow' }, tok);
+    assert.equal(noOpt.status, 400); assert.match(noOpt.d.message || JSON.stringify(noOpt.d), /off by default/i);
+    const optIn = await s.api('/api/agents/rules', { action: card.ruleAction, decision: 'allow', optIn: true }, tok);
+    assert.equal(optIn.status, 200, JSON.stringify(optIn.d)); assert.equal(optIn.d.rule.optIn, true);
     const rules = (await s.api('/api/agents/rules', undefined, tok)).d.rules;
     assert.deepEqual(rules.map((r) => r.decision).sort(), ['allow', 'never']);
 

@@ -15,6 +15,7 @@ for (const p of PAGES) {
 for (const p of ASSETS) { if (p === 'pricing.js') fs.writeFileSync(`${OUT}/${p}`, applyPriceTokens(fs.readFileSync(p, 'utf8'))); else fs.copyFileSync(p, `${OUT}/${p}`); }
 // favicon at the site root too (browsers ask for /favicon.ico and /apple-touch-icon.png without reading the page)
 for (const f of ['favicon.ico', 'apple-touch-icon.png']) fs.copyFileSync(`brand/${f}`, `${OUT}/${f}`);
+fs.copyFileSync('lib/chief-guard.js', `${OUT}/chief-guard.js`); // Chief's reply/lead/draft checks, shared by the pages and the server
 fs.copyFileSync('lib/onboarding-rules.js', `${OUT}/onboarding-rules.js`); // the onboarding page loads the same rules the server enforces
 // one clinic page per industry (/Realestate, /Institute, …), generated from the packs so new packs get a URL too
 const { PACK_PATHS, LEGACY_PACK_PATHS } = await import('../lib/clinic-packs.js');

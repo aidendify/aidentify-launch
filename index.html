@@ -904,6 +904,7 @@ html[data-brand="1"] .btn.dk,html[data-brand="1"] .go,html[data-brand="1"] .ms-a
 </style>
 
 <script>document.body.classList.add("locked")</script>
+<script src="/chief-guard.js"></script>
 
 <canvas id="nn" class="nn" aria-hidden="true" inert></canvas><div class="bggrid" aria-hidden="true"></div>
 <header class="topbar">
@@ -1041,7 +1042,7 @@ const $=s=>document.querySelector(s);
 const now=Date.now(),min=m=>now-m*60000;
 let nid=4,tab='Dashboard',menu=null,q='',runningId=null;
 const botMode=/(?:[?&])bot=1(?:&|$)/.test(location.search)||/(?:^|#|&)bot=1(?:&|$)/.test(location.hash);
-// clinic mini Chief: the same Chief of Staff orchestrator, chat only, sized for a small floating panel
+// clinic mini Chief: the same Chief orchestrator, chat only, sized for a small floating panel
 const miniMode=botMode&&/(?:[?&])mini=1(?:&|$)/.test(location.search);
 // Admin inside the owner dashboard (clinic.html Admin tab): one admin page, no top bar or menu of its own
 const embedMode=!botMode&&/(?:[?&])embed=admin(?:&|$)/.test(location.search);
@@ -1165,7 +1166,7 @@ function renderTab(){
   else if(tab==='Workflows')h=`<div class="sec first"><h2>Workflows</h2><p class="muted">Describe what should happen, in one sentence. You read it back in plain words before it runs. Anything that sends, posts or pays waits in Approvals.</p></div><div id="wfPage"><p class="muted">Loading…</p></div>`+(tasks.length?`<h3 class="sh">Scheduled tasks</h3><ul class="rows">${tasks.map(t=>`<li><div><b>${esc(t.p)}</b><small>${esc(t.a)}${t.w?' · '+new Date(t.w).toLocaleString():''}</small></div><span class="pill ${tPill(t)}">${tLabel(t)}</span><time>${ago(t.at)}</time>${t.out||t.err?`<button class="btn dk sm" data-act="tview" data-rid="${t.id}">View result</button>`:''}<button class="btn gh sm" data-act="trerun" data-rid="${t.id}">Run again</button><button class="btn gh sm dnb" data-act="tdel" data-rid="${t.id}">Delete</button></li>`).join('')}</ul>`:'');
   else if(tab==='Suggestions')h=`<div class="sec first"><h2>Suggestions</h2><p class="muted">Once a week, this account’s own timeline is read and turned into a few plain suggestions. Apply saves a draft or a change you still confirm. Nothing is sent.</p></div><div id="cosPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Playbooks')h=`<div class="sec first"><h2>Playbooks</h2><p class="muted">A playbook packages workflows, agent notes, pipeline stages, fields and email templates. Preview first. Install only after you confirm. Nothing is turned on or sent.</p></div><div id="pbPage"><p class="muted">Loading…</p></div>`;
-  else if(tab==='Inbox')h=`<div class="sec first"><h2>Inbox</h2><p class="muted">WhatsApp, SMS, email, Telegram and Slack for this account. Your own Telegram and Slack messages go to the Chief of Staff. Customer replies wait in Approvals. WhatsApp connects free by QR code; customer messages land in Front Desk › Enquiries.</p></div><div id="inbPage"><p class="muted">Loading…</p></div>`;
+  else if(tab==='Inbox')h=`<div class="sec first"><h2>Inbox</h2><p class="muted">WhatsApp, SMS, email, Telegram and Slack for this account. Your own Telegram and Slack messages go to the Chief. Customer replies wait in Approvals. WhatsApp connects free by QR code; customer messages land in Front Desk › Enquiries.</p></div><div id="inbPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Front desk')h=`<div class="sec first"><h2>Front desk</h2><p class="muted">Answers WhatsApp, Telegram, Slack and the website chat from your business profile and FAQs. Replies wait for approval unless you turn on auto within limits. Full auto is not available. A message from a visitor cannot change that.</p></div><div id="fdPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Agency')h=`<div class="sec first"><h2>Agency</h2><p class="muted">Client workspaces stay separate from each other and from other agencies. Mail to a client’s contacts sends only from the Gmail that client connects. Nothing on this page takes a payment.</p></div><div id="agPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Requests'||tab==='Quotes'){loadReqs();loadA();const team=isTeam();const L=reqs.filter(r=>team||r.by===user.email);
@@ -1199,16 +1200,20 @@ const liveUrl=a=>a&&typeof PKG!=='undefined'&&PKG[a.kind]&&PKG[a.kind].live||'';
 function openLive(a){const u=liveUrl(a);a.n++;log(a.kind,a.name+' opened',u);refresh();
   let w=null;try{w=window.open(u,'_blank')}catch(e){}
   if(w){try{w.opener=null}catch(e){}say('Opening '+a.name+'…')}else location.href=u}
-function runTask(p,agent,when){
+function runTask(p,agent,when,every){
   p=p.trim();if(!p){say('Describe what the agent should do');return false}
   const a=agent||pick(p);if(!a){say('No active agent available. Resume an agent first.');return false}
   if(!when&&liveUrl(a)){openLive(a);return true}
   if(!when&&a.kind==='changeslip'){slipRun(a,parseSlip(p));return true}
   if(!when&&TOOLS[a.kind]){toolRun(a,parseTool(a.kind,p));return true}
   if(!when){runAgent(a,p);return true}
-  log(a.kind,a.name+' scheduled work',p.slice(0,60)+' · '+new Date(when).toLocaleString());
-  tasks.unshift({id:Date.now(),p,a:a.name,aid:a.id,kind:a.kind,s:'scheduled',w:when,at:Date.now()});
-  say('Work scheduled');refresh();return true;
+  // QA 8 Dec 2026 (item 25): a schedule can repeat daily or weekly; signed in, it becomes a real routine on the server
+  const ev=Number(every)||0,rep=ev===1?' · every day':ev===7?' · every week':'';
+  if(new Date(when).getTime()<Date.now()-60e3){say('That time has already passed. Pick a time in the future.');return false}
+  log(a.kind,a.name+' scheduled work',p.slice(0,60)+' · '+new Date(when).toLocaleString()+rep);
+  const tk={id:Date.now(),p,a:a.name,aid:a.id,kind:a.kind,s:'scheduled',w:when,every:ev,at:Date.now()};tasks.unshift(tk);
+  if(typeof SYNC!=='undefined'&&SYNC.token)SYNC.api('/api/routines',{run_at:new Date(when).toISOString(),title:p.slice(0,60),prompt:p,aid:a.id,repeat_every_days:ev,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata'}).then(r=>{tk.rid=r&&r.routine&&r.routine.id;saveData&&saveData()}).catch(e=>say('Couldn’t save the schedule: '+(e.message||e)));
+  say('Work scheduled'+rep);refresh();return true;
 }
 function modal(title,body,onSubmit,label){
   $('#modal').innerHTML=`<div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-label="${title}"><header><h2>${title}</h2><button class="ib" data-act="close" aria-label="Close">${ic('close')}</button></header><form id="mf">${body}<div class="acts"><button type="button" class="btn gh" data-act="close">Cancel</button><button class="btn dk">${label||title.split(' · ')[0]}</button></div></form></div></div>`;
@@ -1217,8 +1222,8 @@ function modal(title,body,onSubmit,label){
   const f=$('#mf').querySelector('input,textarea');f&&f.focus();
 }
 const askTask=(sched,agent,init='')=>modal(sched?'Schedule work':'Run a task'+(agent?' · '+agent.name:''),
-  `<label>Task<textarea name="p" required rows="3" placeholder="What should the agent do?">${esc(init)}</textarea></label>${sched?'<label>When<input type="datetime-local" name="w" required></label>':''}`,
-  f=>runTask(f.get('p'),agent,sched?f.get('w'):null));
+  `<label>Task<textarea name="p" required rows="3" placeholder="What should the agent do?">${esc(init)}</textarea></label>${sched?'<label>When<input type="datetime-local" name="w" required></label><label>Repeat<select name="every"><option value="0">Once</option><option value="1">Every day</option><option value="7">Every week</option></select></label>':''}`,
+  f=>runTask(f.get('p'),agent,sched?f.get('w'):null,sched?f.get('every'):0));
 function newAgent(){modal('Create agent',`<label>Name<input name="n" required placeholder="e.g. Sales Outreach Agent"></label>
  <label>Type<select name="k"><option value="research">Research</option><option value="browser">Browser</option><option value="finance">Finance</option><option value="support">Support</option><option value="social">Social media</option><option value="changeslip">Change slips</option><option value="formfirst">Form replies</option><option value="afterjob">Review requests</option><option value="nudge">Follow-up emails</option><option value="openping">Quote tracking</option><option value="partping">Parts tracking</option></select></label>
  <label>What does it do?<textarea name="d" rows="3" placeholder="Describe the agent’s job in a sentence."></textarea></label>`,f=>{
@@ -1644,6 +1649,13 @@ $('#authForm').onsubmit=async e=>{
     const hp=new URLSearchParams(location.hash.slice(1));
     // one dashboard: /app on its own opens the owner dashboard (admins get the Admin section there). Only Bot Mode (?bot=1) and the Admin tab (?embed=admin) use this page.
     if(!botMode&&!embedMode){location.replace('/start'+location.hash);return}
+    // QA 8 Dec 2026 (item 17): inside the owner app the session comes from the parent page by postMessage, never from the URL
+    if((botMode||embedMode)&&window.parent!==window&&!hp.get('as_auth')){
+      const got=await new Promise(res=>{let done=false;const on=e=>{if(e.origin!==location.origin||e.source!==window.parent||!e.data||e.data.type!=='aid-auth'||!e.data.token)return;done=true;window.removeEventListener('message',on);res(e.data)};
+        window.addEventListener('message',on);try{window.parent.postMessage({type:'aid-auth-req'},location.origin)}catch(x){}setTimeout(()=>{if(!done){window.removeEventListener('message',on);res(null)}},5000)});
+      if(got){try{const t=got.token,em=String(got.em||'').toLowerCase();await SYNC.auth(t);const me=await SYNC.api('/api/auth/me');await authDone({token:t,user:me.user},em||String((me.user&&me.user.email)||'').toLowerCase(),true);return}
+        catch(x){LS.del('as_tok');showAuth();err('Your session has ended. Sign in again.');return}}
+    }
     // one sign-in page for the whole app: "/" (sign in, create account, forgot/reset password). Bot Mode frames sign in by token.
     if(!botMode&&!hp.get('as_auth')&&(/^#(signup|forgot)$/.test(location.hash)||hp.get('as_reset')||hp.get('as_autherr')||!LS.get('as_tok'))){location.replace('/start'+location.hash);return}
     if(/^#(signup|forgot)$/.test(location.hash)&&!LS.get('as_tok')){const m=location.hash==='#signup'?'up':'fp';history.replaceState(null,'',location.pathname+location.search);showAuth();setMode(m);return}
@@ -2117,7 +2129,7 @@ function loadData(){
   let d=null;try{d=JSON.parse(ST.get('as_data:'+user.email)||'null')}catch(e){}
   wp=(d&&d.wp&&Array.isArray(d.wp.convs))?d.wp:{convs:[],cur:null};
   if(d&&d.agents){agents=d.agents;feed=d.feed||[];tasks=d.tasks||[];nid=d.nid||4}
-  else{agents=[];feed=[];tasks=[];nid=4}   // a new workspace starts empty: add agents from Plugins or ask Chief of Staff to build one
+  else{agents=[];feed=[];tasks=[];nid=4}   // a new workspace starts empty: add agents from Plugins or ask Chief to build one
   agents=agents.filter(a=>!a._new);agents.forEach(norm);tasks.forEach(t=>{t.id=t.id||t.at;if(t.s==='running'){t.s='failed';t.err='This run was interrupted.'}});
   seeded=d&&Array.isArray(d.seeded)?d.seeded:[];const fresh=k=>!agents.some(a=>a.kind===k)&&!seeded.includes(k);
   void fresh; // starter agents are no longer added automatically; they are in Plugins → Agents
@@ -2696,7 +2708,7 @@ function showOnboard(){
   let el=document.getElementById('onboard');if(!el){el=document.createElement('div');el.id='onboard';document.body.appendChild(el)}
   const opts=Object.entries(VERTICALS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('');
   el.className='ov';
-  el.innerHTML=`<form class="modal onboard" id="obForm"><h2 style="margin:0 0 6px">Tell Chief of Staff about the business</h2><p class="muted" style="margin:0 0 12px">One hosted workspace. Customers get a link. They do not install anything.</p>
+  el.innerHTML=`<form class="modal onboard" id="obForm"><h2 style="margin:0 0 6px">Tell Chief about the business</h2><p class="muted" style="margin:0 0 12px">One hosted workspace. Customers get a link. They do not install anything.</p>
    <label>What kind of business?<select name="vertical" id="obVertical" required><option value="" selected disabled>Select your business type</option>${opts}</select></label>
    <label>Business name<input name="business" required maxlength="80" placeholder="e.g. Glow Skin Clinic, Banjara Hills"></label>
    <label>City<input name="city" required maxlength="60" placeholder="e.g. Bengaluru"></label>
@@ -2772,11 +2784,15 @@ formfirst:{plural:'Leads',noun:'lead',runTitle:'New lead',custBtn:'Open qualify 
  make(o,a){
   let d={name:o.name,email:o.email,phone:o.phone,message:o.message,source:o.source};
   if((o.json||'').trim()){try{const j=JSON.parse(o.json),g=(...k)=>{for(const x of k){const key=Object.keys(j).find(y=>y.toLowerCase()===x);if(key&&j[key])return String(j[key])}return ''};d={name:g('name','full_name'),email:g('email'),phone:g('phone'),message:g('message','body'),source:g('source')}}catch(e){return{err:'The pasted JSON isn’t valid.'}}}
-  d.name=(d.name||'').trim();d.email=(d.email||'').trim();
-  if(!d.name||!validEmail(d.email))return{err:'A lead needs a name and a valid email.'};
-  if(a.recs.some(x=>x.email.toLowerCase()===d.email.toLowerCase()&&(x.message||'')===(d.message||'').trim()))return{err:'This lead was already added (same email and message).'};
+  d.name=String(d.name||'').trim();d.email=String(d.email||'').trim();d.phone=String(d.phone||'').trim();
+  // same fields as "+ New enquiry": a name and a phone (or an email); a typed email must be valid (QA 8 Dec, item 1)
+  if(!d.name||(!d.email&&!d.phone))return{err:'A lead needs a name and a phone number (email is optional).'};
+  if(d.email&&!validEmail(d.email))return{err:'“'+d.email+'” isn’t a valid email address.'};
+  if(d.phone&&window.ChiefGuard){const p=ChiefGuard.normPhoneIN(d.phone);if(!p&&d.phone.replace(/\D/g,'').length<7)return{err:'“'+d.phone+'” isn’t a valid phone number.'};if(p)d.phone=p}
+  const lc=v=>String(v||'').toLowerCase(),dg=v=>String(v||'').replace(/\D/g,'').slice(-10);
+  if(a.recs.some(x=>((d.email&&lc(x.email)===lc(d.email))||(d.phone&&dg(x.phone)&&dg(x.phone)===dg(d.phone)))&&String(x.message||'')===String(d.message||'').trim()))return{err:'This lead is already on file (same contact and message). No duplicate was made.'};
   a.biz=o.biz.trim();a.from=o.from.trim();a.q1=o.q1.trim();a.q2=o.q2.trim();
-  return[{name:d.name,email:d.email,phone:(d.phone||'').trim(),message:(d.message||'').trim(),source:(d.source||'').trim(),biz:a.biz,from:a.from||'Your name',q1:a.q1,q2:a.q2,status:'ready'}];
+  return[{name:d.name,email:d.email,phone:(d.phone||'').trim(),message:(d.message||'').trim(),source:window.ChiefGuard?ChiefGuard.mapLeadSource(d.source):(d.source||'').trim(),biz:a.biz,from:a.from||'Your name',q1:a.q1,q2:a.q2,status:'ready'}];
  },
  line:it=>[it.name,it.message||it.email],
  status:it=>({ready:['pending','Reply ready'],sent:['active','Reply sent'],qualified:['active','Qualified'+(it.sum&&it.sum.score?' · '+it.sum.score:'')],skipped:['','Skipped']}[it.status]),
@@ -3080,7 +3096,7 @@ function wpSearch(q,k=8,only){
 const wpDate=t=>t?new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
 function wpPrompt(q,src,hist){
   const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
-  return `You are Chief of Staff, the orchestrator inside AIdentify. You run the user's agents, create new agents and teach them. Use the numbered sources below: the knowledge bases (playbooks, templates), completed run results and records of the user's own agents.
+  return `You are Chief, the orchestrator inside AIdentify. You run the user's agents, create new agents and teach them. Use the numbered sources below: the knowledge bases (playbooks, templates), completed run results and records of the user's own agents.
 Rules:
 - If the user asks you to DO something (draft, reply, plan, list, summarise), deliver it now using the matching agent's playbook and templates; use clearly marked [placeholders] for missing details and end with one line asking for them. Never answer with only a list of what you need.
 - Do not add source numbers, [n] markers, [KB: …] tags or a sources list; just write the answer.
@@ -3127,7 +3143,9 @@ function wpTrim(){ // keep the saved workspace small enough to sync
 function wpSources(m){return ((m.src||[]).length?`<div class="wp-src" aria-label="Sources">${m.src.map((s,i)=>`<button type="button" class="wp-chip" data-act="wpSrc" data-m="${m.id}" data-n="${i}" title="${esc(s.agent+' · '+s.kind+' · '+s.title)}"><b>${i+1}</b>${(()=>{if(/^Live/.test(s.kind||'')){const x=wpCnAll().find(c=>c.name===s.agent);return x?wpLogo(x,14):''}const ag=agents.find(x=>x.name===s.agent);return ag?wpAva(ag,18):''})()}${esc(TXT.dropEnd(s.agent,'Agent'))} · ${esc(s.title.slice(0,38))}</button>`).join('')}</div>`:'')+(m.live&&m.live.errors&&m.live.errors.length?`<div class="wp-liveerr">${ic('plug',13)} Couldn’t read ${m.live.errors.map(e=>esc(e.name+', '+e.error)).join(', ')}</div>`:'')}
 function wpBody(m){
   if(m.r==='u')return `<div class="wp-txt">${esc(m.t).replace(/\n/g,'<br>')}</div>${(m.files||[]).length?`<div class="wp-files">${m.files.map(n=>`<span class="wp-file">${ic('doc',13)} ${esc(n)}</span>`).join('')}</div>`:''}`;
-  if(m.st==='thinking'&&!m.t)return '<div class="wp-typing" aria-label="Thinking"><i></i><i></i><i></i></div>'+(m.live&&m.live.length?'<ul class="wp-live">'+m.live.slice(-4).map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'<small class="wp-live">'+(Date.now()-m.at>4000?'Working on it…':'Thinking…')+'</small>');
+  // QA 8 Dec 2026 (item 23): say who is working right now (Chief, or the agent Chief asked)
+  if(m.st==='thinking'&&!m.t){const lastAg=(m.live||[]).filter(x=>x.k==='agent').pop(),who=lastAg?String(lastAg.t||'').replace(/^Asked\s+/,''):(wpConv()?.ag?.name||'Chief');
+    return '<p class="wp-who small" aria-live="polite" style="margin:0 0 4px">'+esc(who)+' is working…</p><div class="wp-typing" aria-label="Thinking"><i></i><i></i><i></i></div>'+(m.live&&m.live.length?'<ul class="wp-live">'+m.live.slice(-4).map(x=>'<li>'+esc(x.t)+'</li>').join('')+'</ul>':'<small class="wp-live">'+(Date.now()-m.at>4000?'Working on it…':'Thinking…')+'</small>');}
   const html=md(String(m.t||'').replace(/<<(?:DO|SAVE):[\s\S]*?(?:>>|$)/g,'').replace(/\s?\[KB:[^\]]*\]/g,'').replace(/\s?\[(\d{1,2})(?:\s*[,–-]\s*\d{1,2})*\](?!\()/g,''));
   return `<div class="wp-txt">${html}</div>`;
 }
@@ -3136,7 +3154,7 @@ function wpExtras(m){
   const st=(m.steps||[]).filter(x=>x.k!=='search');
   const rt=st.filter(x=>x.k==='routine'),other=st.filter(x=>x.k!=='routine');
   const steps=st.length?`<div class="wp-steps">${rt.length?`<span class="wp-step">Created routines ${rt.map(x=>`<b>${ic('clock',12)} ${esc(x.t)}</b>`).join(' and ')}</span>`:''}${other.map(x=>`<span class="wp-step">${ic(WP_STEP_IC[x.k]||'spark',12)} ${esc(x.t)}</span>${x.shot?`<img class="wp-shot" alt="Browser page" src="${esc(x.shot)}">`:''}`).join('')}</div>`:'';
-  const ap=(m.appr||[]).map(a=>`<div class="wp-appr ${a.status}" id="ap-${esc(a.id)}"><div><small>${esc(a.status==='pending'?'Waiting for you: Approval':a.status==='done'?'Approved · done':a.status==='declined'?'Declined':'Couldn’t complete')}</small><b>${esc(a.summary)}</b>${a.body?`<details class="wp-mail"${a.status==='pending'?' open':''}><summary>${a.kind==='social'?'Post to '+esc(a.to):'Email to '+esc(a.to)}</summary><p>${a.kind==='social'?'<b>When:</b> '+esc(String(a.subject||'').replace(/^Post · /,'')):'<b>Subject:</b> '+esc(a.subject)}</p><pre>${esc(a.body)}</pre>${(a.images||[]).length?`<div class="wp-apimgs">${a.images.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Image in this post" loading="lazy" referrerpolicy="no-referrer"></a>`).join('')}</div>`:''}</details>`:''}${a.shot?`<img class="wp-shot" alt="Page after the approved step" src="${esc(a.shot)}">`:''}${a.auto?`<span class="wp-rulenote">${ic('check',12)} Allowed by your rule: ${esc(a.rule||a.ruleAction)}</span>`:a.rule&&a.status==='pending'?`<span class="wp-rulenote ask">Your rule: ask first when it wants to ${esc(a.rule)}</span>`:''}${a.result?`<em>${esc(a.result)}</em>`:''}</div>${a.status==='pending'?`<div class="wp-apb"><button type="button" class="btn gh sm" data-act="wpAppr" data-id="${esc(a.id)}" data-m="${m.id}" data-d="decline">Deny</button><button type="button" class="btn dk sm" data-act="wpAppr" data-id="${esc(a.id)}" data-m="${m.id}" data-d="approve">Approve</button><button type="button" class="btn gh sm wp-always" data-act="wpAppr" data-id="${esc(a.id)}" data-m="${m.id}" data-d="approve" data-always="1" title="Approve, and add a rule: always allow when it wants to ${esc(a.ruleAction||a.summary)}">Always allow</button></div>`:''}</div>`).join('');
+  const ap=(m.appr||[]).map(a=>`<div class="wp-appr ${a.status}" id="ap-${esc(a.id)}"><div><small>${esc(a.status==='pending'?'Waiting for you: Approval':a.status==='done'?'Approved · done':a.status==='declined'?'Declined':'Couldn’t complete')}</small><b>${esc(a.summary)}</b>${a.body?`<details class="wp-mail"${a.status==='pending'?' open':''}><summary>${a.kind==='social'?'Post to '+esc(a.to):'Email to '+esc(a.to)}</summary><p>${a.kind==='social'?'<b>When:</b> '+esc(String(a.subject||'').replace(/^Post · /,'')):'<b>Subject:</b> '+esc(a.subject)}</p><pre>${esc(a.body)}</pre>${(a.images||[]).length?`<div class="wp-apimgs">${a.images.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Image in this post" loading="lazy" referrerpolicy="no-referrer"></a>`).join('')}</div>`:''}</details>`:''}${a.shot?`<img class="wp-shot" alt="Page after the approved step" src="${esc(a.shot)}">`:''}${a.auto?`<span class="wp-rulenote">${ic('check',12)} Allowed by your rule: ${esc(a.rule||a.ruleAction)}</span>`:a.rule&&a.status==='pending'?`<span class="wp-rulenote ask">Your rule: ask first when it wants to ${esc(a.rule)}</span>`:''}${a.result?`<em>${esc(a.result)}</em>`:''}</div>${a.status==='pending'?`<div class="wp-apb"><button type="button" class="btn gh sm" data-act="wpAppr" data-id="${esc(a.id)}" data-m="${m.id}" data-d="decline">Deny</button>${window.ChiefGuard&&ChiefGuard.hasPlaceholder([a.summary,a.body,a.request].join(' '))?`<span class="wp-rulenote ask">This draft still has a [placeholder]. Edit it on the Approvals page before approving.</span>`:`<button type="button" class="btn dk sm" data-act="wpAppr" data-id="${esc(a.id)}" data-m="${m.id}" data-d="approve">Approve</button>`}</div>`:''}</div>`).join('');
   const cx=m.cx?`<div class="wp-cxcard ${m.cx.done?'done':''}"><div class="wp-cxh">${wpLogo({id:m.cx.id,img:'https://logos.composio.dev/api/'+encodeURIComponent(m.cx.slug),icon:'plug',hue:'#6d5dfc'},22)}<div><b>Connect ${esc(m.cx.name)}</b><small>${esc(m.cx.why||('Chief needs your '+m.cx.name+' to continue.'))} You sign in with ${esc(m.cx.name)} directly; Chief never sees your password.</small></div></div>${m.cx.done?`<small class="wp-cxok">${ic('check',12)} ${m.cx.done==='skip'?'Skipped':'Connected'}</small>`:`<div class="wp-apb"><button type="button" class="btn gh sm" data-act="wpCxSkip" data-m="${m.id}">Not now</button><button type="button" class="btn dk sm" data-act="wpCxGo" data-m="${m.id}">Connect ${esc(m.cx.name)}</button></div>`}</div>`:'';
   const q=m.q&&m.qDone?`<div class="wp-qcard done"><b>${esc(m.q.q)}</b><small>${ic('check',12)} Answered</small></div>`:m.q?`<form class="wp-qcard" data-m="${m.id}" onsubmit="return wpQSubmit(event,${m.id})"><b>${esc(m.q.q)}</b>${(m.q.opts||[]).length?`<div class="wp-qopts">${m.q.opts.map(o=>`<button type="button" class="chip" data-act="wpQOpt" data-m="${m.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}<label><input name="a" placeholder="${esc(m.q.ph||'Type your answer…')}" aria-label="${esc(m.q.q)}" autocomplete="off"><button class="ib" aria-label="Send answer">${ic('check',16)}</button></label></form>`:'';
   return steps+appCards(m)+ap+cx+q}
@@ -3144,6 +3162,8 @@ function wpQSubmit(e,id){e.preventDefault();const v=String(new FormData(e.target
 // Approval cards follow the server: a card decided here, in the owner app's Approvals page, or by a rule never
 // stays "Waiting for you". Runs after a decision and whenever this screen is replaced by the server copy.
 const wpApprDone={};
+// QA 8 Dec 2026 (item 3): a card decided on the Approvals page (or another tab) updates here within seconds
+setInterval(()=>{try{if(document.hidden||!SYNC.token)return;const c=wpConv(),open=m=>(m.appr||[]).some(a=>a.status==='pending');if((c&&(c.msgs||[]).some(open))||agents.some(a=>a.chat&&Array.isArray(a.chat.msgs)&&a.chat.msgs.some(open)))wpApprSync()}catch(e){}},6000);
 async function wpApprSync(){
   if(!SYNC.token)return;
   let items=[];try{items=(await SYNC.api('/api/agents/approvals?limit=200')).items||[]}catch(e){return}
@@ -3161,7 +3181,7 @@ async function wpApprove(t){
   if(!a){say('This request is no longer open. Refresh the page to see the current list.');return}
   t.closest('.wp-apb').querySelectorAll('button').forEach(b=>b.disabled=true);
   let ok=false;
-  try{window.__apprAt=Date.now();const r=await SYNC.api('/api/agents/approval',{id:a.id,decision:t.dataset.d,always:!!t.dataset.always});Object.assign(a,{status:r.approval.status,result:r.approval.result,shot:r.approval.shot||a.shot||''});ok=true;window.__apprAt=Date.now();
+  try{window.__apprAt=Date.now();const r=await SYNC.api('/api/agents/approval',{id:a.id,decision:t.dataset.d});Object.assign(a,{status:r.approval.status,result:r.approval.result,shot:r.approval.shot||a.shot||''});ok=true;window.__apprAt=Date.now();
     wpApprDone[a.id]={status:a.status,result:a.result||'',shot:a.shot||''};
     if(r.rule){a.rule=r.rule.action;a.ruleNew=1}
     say(r.busy?'Already working on it.':a.status==='done'?'Approved: '+a.summary+(r.rule?'. Rule saved: this kind of action is now always allowed':''):a.status==='declined'?'Denied. It will not be sent or posted.':'Couldn’t complete: '+(a.result||''));log('research',(a.status==='done'?'Approved: ':a.status==='declined'?'Denied: ':'Failed: ')+a.summary,a.result||'')}
@@ -3191,7 +3211,7 @@ function wpMsgFind(id){const c=wpConv();return c?c.msgs.find(x=>x.id===+id):null
 async function wpCopyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 const wpPlain=t=>String(t||'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#+\s*/gm,'').trim();
 async function wpMsgShare(m){const text=wpPlain(m.t);
-  if(navigator.share){try{await navigator.share({title:m.r==='u'?'Prompt':'Reply from '+(wpConv()?.ag?.name||'Chief of Staff'),text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({title:m.r==='u'?'Prompt':'Reply from '+(wpConv()?.ag?.name||'Chief'),text});return}catch(e){if(e&&e.name==='AbortError')return}}
   say(await wpCopyText(text)?'Copied, ready to paste and share':'Couldn’t copy; select the text instead')}
 function wpMsgEditStart(id){if(wpRun){say('Wait for the current answer to finish, or stop it first.');return}const m=wpMsgFind(id);if(!m)return;wpEditId=m.id;const el=$('#wpm-'+m.id);if(!el)return;el.outerHTML=wpMsg(m);
   const f=$('#wpm-'+m.id+' form.wp-edit'),ta=f&&f.querySelector('textarea');if(!f)return;
@@ -3207,7 +3227,7 @@ function wpMsg(m){
   const note=m.r==='a'&&m.mode==='extractive'?'<div class="wp-note">Saved passages only (AI not connected here).</div>':'';
   const mag=m.ag!=null?agents.find(x=>x.id===m.ag):null;
   if(m.r==='u'&&wpEditId===m.id)return `<div class="wp-m me editing" id="wpm-${m.id}"><form class="wp-edit" data-m="${m.id}"><textarea name="t" rows="3" aria-label="Edit your message">${esc(m.t)}</textarea><div class="wp-edit-b"><button type="button" class="btn gh sm" data-act="wpMsgEditX">Cancel</button><button type="submit" class="btn dk sm">Send</button></div></form></div>`;
-  return `<div class="wp-m ${m.r==='u'?'me':'bot'}" id="wpm-${m.id}">${m.r==='a'?(mag?`<span class="wp-mface">${wpAva(mag,28)}</span>`:`<span class="wp-av" aria-hidden="true">${ic('orbit',14)}</span>`):''}<div class="wp-mcol"><div class="wp-bub">${m.r==='a'?`<div class="wp-who">${esc(mag?mag.name:'Chief of Staff')}</div>`:''}<div class="wp-b">${wpBody(m)}</div>${m.st!=='thinking'?wpExtras(m):''}${note}${err}</div>${wpMsgActs(m)}</div></div>`;
+  return `<div class="wp-m ${m.r==='u'?'me':'bot'}" id="wpm-${m.id}">${m.r==='a'?(mag?`<span class="wp-mface">${wpAva(mag,28)}</span>`:`<span class="wp-av" aria-hidden="true">${ic('orbit',14)}</span>`):''}<div class="wp-mcol"><div class="wp-bub">${m.r==='a'?`<div class="wp-who">${esc(mag?mag.name:'Chief')}</div>`:''}<div class="wp-b">${wpBody(m)}</div>${m.st!=='thinking'?wpExtras(m):''}${note}${err}</div>${wpMsgActs(m)}</div></div>`;
 }
 function wpAgentState(a){
   const kb=(a.kb||[]).length,runs=tasks.filter(t=>t.aid===a.id&&t.out&&t.s==='completed').length,recs=(a.recs||[]).length+(a.slips||[]).length+(a.bp?a.bp.entities.reduce((m,e)=>m+((a.db||{})[e.key]||[]).length,0):0),n=kb+runs+recs;
@@ -3252,14 +3272,14 @@ function wpHtml(){
   const pcAid=va?String(va.id):'assistant',pcName=va?va.name:'Chief',pcCan=SYNC.token&&(!va||va.kind==='research'||va.kind==='browser'||(Array.isArray(va.tools)&&va.tools.includes('browser')));
   const pane=pcCan&&wpPane==='computer'?'computer':'chat';
   const tabs=pcCan?`<div class="wp-ptabs" role="tablist" aria-label="View"><button type="button" class="ib${pane==='chat'?' on':''}" role="tab" aria-selected="${pane==='chat'}" data-act="wpPane" data-p="chat" title="Chat" aria-label="Chat">${ic('chat',17)}</button><button type="button" class="ib${pane==='computer'?' on':''}" role="tab" aria-selected="${pane==='computer'}" data-act="wpPane" data-p="computer" title="${esc(pcName)}’s computer" aria-label="${esc(pcName)}’s computer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button></div>`:'';
-  const main=`<section class="wp-main" aria-label="${va?esc(va.name)+' chat':'Chief of Staff'}">
+  const main=`<section class="wp-main" aria-label="${va?esc(va.name)+' chat':'Chief'}">
     <header class="wp-hd"><button type="button" class="ib wp-tog" data-act="wpSide" aria-label="Show agents and conversations">${ic('menu',20)}</button>${va?`<span class="wp-mface">${wpAva(va,30)}</span><div class="wp-hdt"><b>${esc(va.name)}</b><small>${esc(wpLabel(va)||'Agent')} · ${esc(wpAgentState(va).txt)}</small></div><div class="wp-hda"><button type="button" class="ib" data-act="wpClear" data-id="${va.id}" aria-label="Clear chat history" title="Clear chat history">${ic('trash',16)}</button><button type="button" class="ib" data-act="wpAgent" data-id="${va.id}" aria-label="Agent settings" title="Settings">${ic('gear',18)}</button><button type="button" class="ib" data-act="wpHome" aria-label="Close ${esc(va.name)}" title="Close">${ic('close',16)}</button></div>`
-     :`<span class="wp-av" aria-hidden="true">${ic('orbit',14)}</span><div class="wp-hdt"><b>${esc(cv&&cv.title||'Chief of Staff')}</b><small>Chief of Staff · orchestrating ${shown.length} agent${shown.length===1?'':'s'} · ${ready} with saved data · <span id="wpLiveTxt">${wpLiveTxt()}</span></small></div>`}${wpPc.control&&wpPc.aid===pcAid?'<span class="wp-paused">Paused</span>':''}${tabs}</header>
+     :`<span class="wp-av" aria-hidden="true">${ic('orbit',14)}</span><div class="wp-hdt"><b>${esc(cv&&cv.title||'Chief')}</b><small>Chief · orchestrating ${shown.length} agent${shown.length===1?'':'s'} · ${ready} with saved data · <span id="wpLiveTxt">${wpLiveTxt()}</span></small></div>`}${wpPc.control&&wpPc.aid===pcAid?'<span class="wp-paused">Paused</span>':''}${tabs}</header>
     ${pane==='computer'?wpPcHtml(pcAid,pcName):`<div class="wp-log" id="wpLog" aria-live="polite">${msgs}</div>
     <button type="button" class="wp-jump" id="wpJump" hidden aria-label="Jump to the latest message">↓ Latest</button>
     <div class="wp-attbar" id="wpAttBar">${wpAttHtml()}</div>
     <form class="wp-comp" id="wpForm"><button type="button" class="ib wp-add" data-act="wpCompPlus" aria-label="Attach files or add knowledge" title="Attach files" aria-haspopup="menu">${ic('plus',18)}</button><input type="file" id="wpAttIn" multiple hidden accept=".txt,.md,.csv,.json,.html,.htm,.xml,.log,.tsv,.yaml,.yml,.js,.ts,.py,.sql,.pdf,text/*,application/json,application/pdf,image/png,image/jpeg,image/webp,image/gif">
-      <textarea id="wpIn" rows="1" placeholder="${va?'Message '+esc(va.name)+'…':'Ask Chief of Staff: run your agents, create a new agent, add knowledge…'}" aria-label="${va?'Message '+esc(va.name):'Message the Workplace Assistant'}"></textarea>
+      <textarea id="wpIn" rows="1" placeholder="${va?'Message '+esc(va.name)+'…':'Ask Chief: run your agents, create a new agent, add knowledge…'}" aria-label="${va?'Message '+esc(va.name):'Message the Workplace Assistant'}"></textarea>
       <button type="button" class="mic" id="wpMic" aria-label="Dictate">${ic('mic',16)}</button>
       <button class="go" id="wpGo" aria-label="Send">${ic('up',18)}</button></form>
     <p class="wp-hint">Enter to send · Shift+Enter for a new line · ${va?esc(va.name)+' works from its knowledge base':'Ask across all your agents'}</p>`}
@@ -3427,7 +3447,7 @@ function freeChannelCards(ch){
   const tg=ch.telegram||{}, sl=ch.slack||{}, qr=ch.whatsapp_qr||{};
   const warn=esc(qr.warning||'Free and unofficial (works like WhatsApp Web). Only messages you approve are sent, one person at a time, with a daily cap. Never groups or broadcasts. Needs a server that stays running.');
   const qrState=!qr.enabled?'Off until WHATSAPP_QR=on on a server that stays running.':!qr.persistent?'This host is serverless. WhatsApp QR will not run here.':qr.linked?'Connected · number ending '+esc(String(qr.hint||'').replace(/\D/g,''))+'. Message yourself to talk to Chief. Customer messages go to Front Desk › Enquiries.':qr.status==='qr'?'Waiting for you to scan the code on your phone.':'Not connected.';
-  const tgLine=tg.connected?'Connected'+(tg.username?' · @'+esc(tg.username):'')+' · token '+esc(tg.hint||'')+(tg.owner_linked?' · you are linked':' · send the link code to the bot')+(tg.customers?' · customers can reach the front desk':' · owner only'):'Paste the token from BotFather. No per-message fee. Your messages go to the Chief of Staff.';
+  const tgLine=tg.connected?'Connected'+(tg.username?' · @'+esc(tg.username):'')+' · token '+esc(tg.hint||'')+(tg.owner_linked?' · you are linked':' · send the link code to the bot')+(tg.customers?' · customers can reach the front desk':' · owner only'):'Paste the token from BotFather. No per-message fee. Your messages go to the Chief.';
   const slLine=sl.connected?'Connected'+(sl.team_id?' · '+esc(sl.team_id):'')+' · token '+esc(sl.hint||'')+(sl.owner_linked?' · you are linked':' · DM the link code')+(sl.customers?' · customers can reach the front desk':' · your DMs and mentions go to the Chief'):'Paste a bot token and the signing secret. DMs and mentions from you go to the Chief.';
   return '<div class="two"><section class="card panel"><h3>Telegram</h3><p class="muted">'+tgLine+'</p><form id="inbTg"><label>Bot token<input name="bot_token" type="password" autocomplete="off"'+(tg.connected?'':' required')+'></label><label>Your Telegram user id <span class="muted">(optional)</span><input name="owner_user_id" inputmode="numeric" autocomplete="off" placeholder="123456789"></label><label><input type="checkbox" name="customers"'+(tg.customers?' checked':'')+'> Let customers reach the front desk</label><button class="btn dk sm">Save Telegram</button></form>'+(tg.connected?'<button type="button" class="btn gh sm" id="inbTgOff">Disconnect Telegram</button>':'')+'</section><section class="card panel"><h3>Slack</h3><p class="muted">'+slLine+'</p><form id="inbSl"><label>Bot token<input name="bot_token" type="password" autocomplete="off"'+(sl.connected?'':' required')+'></label><label>Signing secret<input name="signing_secret" type="password" autocomplete="off"'+(sl.connected?'':' required')+'></label><label>Your Slack member id <span class="muted">(optional)</span><input name="owner_user_id" autocomplete="off" placeholder="U0123456789"></label><label><input type="checkbox" name="customers"'+(sl.customers?' checked':'')+'> Let customers reach the front desk</label><button class="btn dk sm">Save Slack</button></form>'+(sl.connected?'<button type="button" class="btn gh sm" id="inbSlOff">Disconnect Slack</button>':'')+'</section></div><section class="card panel" id="inbQr"><h3>WhatsApp <span class="pill">Free · QR</span></h3><p class="rnote" role="note"><b>Unofficial.</b> '+warn+'</p><p class="muted">'+qrState+'</p>'+(qr.qr_image?'<p><img alt="WhatsApp link QR code" width="220" height="220" src="'+esc(qr.qr_image)+'"></p>':'')+'<p><button type="button" class="btn dk sm" id="inbQrStart">Show QR</button> <button type="button" class="btn gh sm" id="inbQrRefresh">Refresh</button>'+(qr.linked?' <button type="button" class="btn gh sm" id="inbQrOff">Disconnect</button>':'')+'</p></section>';
 }
@@ -3694,7 +3714,7 @@ async function wpSend(text,retryOf,opt){opt=opt||{};
       const r=await SYNC.api('/api/workplace/chat',{run_id:rid,message:full,history:wpHistWithImages(c,hist),agent_id:ag?ag.id:undefined,tz,app:(ag?appSpec(ag):appSpecAll()).slice(0,9000),apps:wpAppsAll()});
       pol.on=false;delete m.live;if(wpLive&&wpLive.m===m){wpLive.steps=r.steps||wpLive.steps;wpLiveFollow(true);wpLive.end=Date.now();wpPcActPaint()}m.src=r.sources||[];m.t=r.answer||'';m.mode=r.mode;m.live=r.live||null;
       if(ag&&r.kb&&r.kb.length)kbAddDocs(ag,r.kb,'learned');
-      m.acts=r.acts||[];m.steps=r.steps||[];m.appr=(r.approvals||[]).map(a=>({id:a.id,app:a.app,summary:a.summary,status:a.status,kind:a.kind||'',shot:a.shot||'',result:a.result||'',auto:!!a.auto,rule:a.rule||'',ruleAction:a.ruleAction||'',...(a.kind==='email'||a.kind==='social'?{to:a.to,subject:a.subject,body:a.body,images:a.images||[]}:{})}));m.q=r.question||null;m.cx=r.connect||null;if(r.computer){wpPane='computer';setTimeout(()=>{renderTab()},60)}
+      m.acts=r.acts||[];m.outcomes=r.outcomes||[];m.ran=r.ran||0;m.steps=r.steps||[];m.appr=(r.approvals||[]).map(a=>({id:a.id,app:a.app,summary:a.summary,status:a.status,kind:a.kind||'',shot:a.shot||'',result:a.result||'',auto:!!a.auto,rule:a.rule||'',ruleAction:a.ruleAction||'',...(a.kind==='email'||a.kind==='social'?{to:a.to,subject:a.subject,body:a.body,images:a.images||[]}:{})}));m.q=r.question||null;m.cx=r.connect||null;if(r.computer){wpPane='computer';setTimeout(()=>{renderTab()},60)}
       if(ag&&m.steps.some(x=>x.k==='mem'||x.k==='routine'))wpOrchCache.delete(ag.id);
     }else{
       m.src=wpSearch(text,8,ag?ag.id:undefined).map(s=>({agent:s.agent,kind:s.kind,title:s.title,at:s.at,text:s.text.slice(0,1400)}));
@@ -3714,7 +3734,10 @@ async function wpSend(text,retryOf,opt){opt=opt||{};
       }
     }
     if(ag&&m.t&&m.mode!=='agent'){const k=kbTakeSaves(m.t);if(k.saves.length){m.t=k.text;if(kbAddDocs(ag,k.saves,'learned'))m.steps=(m.steps||[]).concat(k.saves.map(x=>({k:'kb',t:'Added to knowledge: '+x.title})))}}
-    if(m.t&&m.mode!=='empty'&&m.mode!=='extractive'){const k=appTake(m.t);if(k.acts.length){m.t=k.text||'Done.';m.acts=(m.acts||[]).concat(appRun(ag,k.acts))}}
+    if(m.t&&m.mode!=='empty'&&m.mode!=='extractive'){const k=appTake(m.t);let ran=[];if(k.acts.length){m.t=k.text||'';ran=appRun(ag,k.acts);m.acts=(m.acts||[]).concat(ran)}
+      // QA 8 Dec 2026 (item 2): Chief's words must match the results: no success claim without a confirmed record
+      if(window.ChiefGuard&&m.mode!=='records'){const outs=(m.outcomes||[]).concat(ran.map(x=>x.err?{ok:false,verb:'do',what:(x.ag?x.ag+': ':'')+'that step',err:x.err}:{ok:!!(x.rid!=null||x.cid),kind:'record',what:x.t,id:x.rid!=null?x.rid:null,t:x.t}));
+        if(outs.length||ChiefGuard.hasSuccessWord(m.t))m.t=ChiefGuard.guardReply(m.t,outs,{trusted:(Number(m.ran)||0)+ran.filter(x=>!x.err).length>0})}}
     if((m.acts||[]).length){try{await ffPush(m);await ffAfter(m)}catch(e){}}
     m.st='done';
     // work done in an agent's chat counts as a completed run, so the Workplace Assistant and Analytics can see it
@@ -3764,8 +3787,8 @@ function wpRowHtml(a){const l=wpLast(a),s=wpAgentState(a);return `<div class="wp
      <span class="wp-rowt"><span class="wp-rowh"><b>${esc(TXT.dropEnd(a.name,'Agent'))}</b>${wpLabel(a)?`<span class="wp-tag">${esc(wpLabel(a))}</span>`:''}<time>${wpWhen(l.at)}</time></span><small>${esc(String(l.txt||'').replace(/\s+/g,' ').slice(0,80))}</small></span></button><button type="button" class="ib wp-rmore" data-act="wpRm" data-id="${a.id}" aria-label="More options for ${esc(a.name)}" aria-haspopup="menu" title="More">${ic('dots',16)}</button></div>`}
 function wpAgentsHtml(q){
   const A=agents.filter(a=>!a.hidden&&(!q||(a.name+' '+a.d+' '+wpLabel(a)).toLowerCase().includes(q)));
-  const chiefTile=`<button type="button" class="wp-pin wp-chief${wpView==null?' sel':''}" data-act="wpHome" title="Chief of Staff · runs every agent, creates new ones, teaches them"><span class="wp-ring"><span class="wp-chiefav" aria-hidden="true">${ic('orbit',22)}</span><i class="wp-dot ok"></i></span><b>Chief of Staff</b><span class="wp-tag">Orchestrator</span></button>`;
-  if(!A.length)return (q?'':`<div class="wp-pins">${chiefTile}</div>`)+`<div class="wp-empty">${agents.length?'No agents match.':'No agents yet. <button type="button" class="link" data-act="wpMkt">Add one from Plugins</button> or ask Chief of Staff to build one for you.'}</div>`;
+  const chiefTile=`<button type="button" class="wp-pin wp-chief${wpView==null?' sel':''}" data-act="wpHome" title="Chief · runs every agent, creates new ones, teaches them"><span class="wp-ring"><span class="wp-chiefav" aria-hidden="true">${ic('orbit',22)}</span><i class="wp-dot ok"></i></span><b>Chief</b><span class="wp-tag">Orchestrator</span></button>`;
+  if(!A.length)return (q?'':`<div class="wp-pins">${chiefTile}</div>`)+`<div class="wp-empty">${agents.length?'No agents match.':'No agents yet. <button type="button" class="link" data-act="wpMkt">Add one from Plugins</button> or ask Chief to build one for you.'}</div>`;
   const pins=q?[]:wpPinned().slice(0,2);
   const pinHtml=!q?`<div class="wp-pins">${chiefTile}${pins.map(a=>`<button type="button" class="wp-pin${wpView===a.id?' sel':''}" data-act="wpChat" data-id="${a.id}" title="Chat with ${esc(a.name)}"><span class="wp-ring">${wpAva(a,58)}<i class="wp-dot ${wpAgentState(a).cls}"></i></span><b>${esc(TXT.dropEnd(a.name,'Agent'))}</b>${wpLabel(a)?`<span class="wp-tag">${esc(wpLabel(a))}</span>`:''}</button>`).join('')}</div>`:'';
   const groups=WP_GROUPS.map(([g,name])=>{const L=A.filter(a=>wpGroup(a)===g);if(!L.length)return '';const shut=!q&&wpFold[g];
@@ -4139,7 +4162,7 @@ function kbTakeSaves(text){const saves=[];const out=TXT.markers(text,'SAVE',(t,c
    against the same records the app screens use and shows a result card. Works in preview and on a server. */
 const APP_ACT={
  formfirst:{app:'FormFirst',ops:{
-  add_lead:'{name, email, phone?, message, source?} log a new website lead. The app writes the instant first reply by name and the two-question qualify link',
+  add_lead:'{name, phone, email?, message, source?} log a new lead (name + phone is enough). The app DRAFTS a first reply by name with the two-question qualify link; nothing is sent until the owner marks it sent',
   qualify:'{lead, q1a, q2a, intent, urgency: High|Medium|Low, score: Hot|Warm|Cold, next} record the lead\'s answers to the two questions plus your one-screen summary',
   mark:'{lead, status: new|contacted|closed} set your status on the lead (sent = contacted, skipped = closed)',
   questions:'{q1, q2, biz?} change the two qualifying questions (and business name) used for new leads',
@@ -4169,6 +4192,7 @@ function appRecLine(a,it){
 }
 // what the agent can do in its app + its current records (goes into the prompt)
 function appSpec(a){
+  if(a&&a.clinicKey)return ''; // owner-app agents: leads, bookings and invoices go through Chief's server tools (add_lead …), never a local copy
   if(a&&a.bp)return bpSpec(a);
   const S=a&&APP_ACT[a.kind];if(!S)return '';
   const L=appList(a),T=TOOLS[a.kind],pl=T?T.plural.toLowerCase():'slips';
@@ -4185,18 +4209,18 @@ Your ${pl} right now (newest first): ${L.length?' ('+L.length+' total)\n'+L.slic
 }
 // the Workplace Assistant can act through any agent: <<DO: Agent name.action || {...}>>
 function appSpecAll(){
-  const L=agents.filter(a=>APP_ACT[a.kind]||a.bp);
-  const chief=`\nCHIEF ACTIONS (you are Chief of Staff, the orchestrator). End your reply with one line per action:
+  const L=agents.filter(a=>(APP_ACT[a.kind]||a.bp)&&!a.clinicKey&&!a.hidden);
+  const chief=`\nCHIEF ACTIONS (you are Chief, the team lead). End your reply with one line per action:
 - Create a new agent when the user asks for one, or when work needs a specialist no current agent covers: <<DO: Chief.create_agent || {"name":"Short Name Agent","requirements":"everything it must do: its records, fields, statuses, rules, thresholds, messages, in the user's words, as complete as possible"}>>. It gets its own records app and a written knowledge base automatically (about a minute).
 - Teach an agent lasting knowledge (prices, policies, processes, templates, supplier lists): <<DO: Chief.add_knowledge || {"agent":"Agent name","title":"Short title","text":"the full text to remember"}>>.
-Do not ask the user to install or deploy FormFirst, AfterJob, Nudge, OpenPing, PartPing or ChangeSlip. Those workflows already live in AIdentify; share the customer link. Your agents now: ${agents.filter(a=>!a._new).map(a=>a.name+(a.label?' ('+a.label+')':'')+': '+String(a.d||'').replace(/\s+/g,' ').slice(0,90)+' · '+(a.kb||[]).length+' knowledge docs').join('; ')}\n`;
+Do not ask the user to install or deploy FormFirst, AfterJob, Nudge, OpenPing, PartPing or ChangeSlip. Those workflows already live in AIdentify; share the customer link. Your agents now: ${agents.filter(a=>!a._new&&!a.hidden).map(a=>a.name+(a.label?' ('+a.label+')':'')+': '+String(a.d||'').replace(/\s+/g,' ').slice(0,90)+' · '+(a.kb||[]).length+' knowledge docs').join('; ')}\n`;
   if(!L.length)return chief;
   return chief+`\nACTING THROUGH YOUR AGENTS
 You can do work in the agents' apps for the user. End your reply with one line per action: <<DO: Agent name.action || {"key":"value"}>>. Use only real details from the user, never placeholders; ask in one line if a required detail is missing.
 ${L.map(a=>a.bp?`- ${a.name}: add/update/status/archive {entity: ${a.bp.entities.map(e=>e.key).join('|')}, record?, ...fields} (${bpStats(a).join('; ')})`:`- ${a.name}: ${Object.entries(APP_ACT[a.kind].ops).map(([k,v])=>k+' '+v.split('}')[0]+'}').join('; ')}`).join('\n')}\n`;
 }
 // each agent's own app spec, so the Workplace Assistant's delegated agents can create real records (not just notes)
-function wpAppsAll(){const o={};let n=0;for(const a of agents){if(!(APP_ACT[a.kind]||a.bp))continue;const t=String(appSpec(a)||'').slice(0,7000);if(!t||n+t.length>60000)continue;o[a.id]=t;n+=t.length}return o}
+function wpAppsAll(){const o={};let n=0;for(const a of agents){if(!(APP_ACT[a.kind]||a.bp)||a.clinicKey)continue;const t=String(appSpec(a)||'').slice(0,7000);if(!t||n+t.length>60000)continue;o[a.id]=t;n+=t.length}return o}
 function appTake(text){
   const acts=[];let s=String(text||''),out='',i=0;
   while(true){
@@ -4305,7 +4329,8 @@ function appRun(ag,acts){
     if(!a||op.includes('.')){const d=op.lastIndexOf('.'),nm=d>0?op.slice(0,d).trim().toLowerCase():String(x.args.agent||'').toLowerCase();op=d>0?op.slice(d+1).trim():op;
       a=agents.find(y=>y.name.toLowerCase()===nm)||agents.find(y=>nm&&y.name.toLowerCase().includes(nm))||ag||agents.find(y=>APP_ACT[y.kind]&&APP_ACT[y.kind].ops[op])||(x.args.entity&&agents.find(y=>y.bp&&bpEnt(y,x.args.entity)))}
     if(!a){out.push({err:'No agent can do “'+op+'”.'});continue}
-    let r;try{r=appDo(a,op,x.args||{})}catch(e){r={err:'Couldn’t do that: '+(e.message||e)}}
+    let r;try{r=appDo(a,op,x.args||{})}catch(e){r={err:'Couldn’t do that: '+(window.ChiefGuard?ChiefGuard.cleanErr(e):(e.message||e))}}
+    if(r&&r.err&&window.ChiefGuard)r.err=ChiefGuard.cleanErr(r.err)||r.err;
     if(r.err&&r.ent&&r.rec){out.push({aid:a.id,ag:a.name,err:r.err,t:'',bpk:r.ent.key,rid:r.rec.id});continue}
     out.push({aid:a.id,ag:a.name,formTitle:r.formTitle||'',t:r.t||'',sub:r.sub||'',err:r.err||'',rid:r.rec?r.rec.id:r.slip?r.slip.id:null,bpk:r.ent?r.ent.key:'',slip:!!r.slip,copy:r.copy||null});
   }
@@ -4317,13 +4342,13 @@ const chiefFind=q=>{q=String(q||'').trim().toLowerCase();if(!q)return null;const
   return agents.find(x=>n(x)===q)||agents.find(x=>n(x)===q+' agent')||agents.find(x=>TXT.dropEnd(n(x),'agent')===TXT.dropEnd(q,'agent'))||agents.find(x=>n(x).includes(TXT.dropEnd(q,'agent')))||null};
 function chiefCreate(args){
   const req=String(args.requirements||args.description||args.what||'').trim(),nm=String(args.name||'').trim().slice(0,60);
-  if(req.length<15)return{chief:'agent',err:'Tell Chief of Staff what the new agent should do (a sentence or the full requirements).'};
+  if(req.length<15)return{chief:'agent',err:'Tell Chief what the new agent should do (a sentence or the full requirements).'};
   if(nm&&chiefFind(nm))return{chief:'agent',err:'An agent called “'+nm+'” already exists.'};
   const cid='c'+Date.now()+secureRandomInt(1e3);
   (async()=>{let D;try{D=await bpDesign((nm?'Agent name: '+nm+'\n':'')+req)}catch(e){chiefDone(cid,{err:'Couldn’t design the agent: '+(e.message||e)});return}
     const a=norm({id:nid++,name:nm||D.name,label:D.label,kind:D.kind,status:'active',d:D.d||req.slice(0,300),n:0,r:null,group:'work',avatar:{seed:'chief:'+Date.now().toString(36)}});
     a.custom=true;a.bp=D.bp;a.db={};a.kb=kbDocs(D.docs,'generated');a.kbSeeded=true;agents.push(a);
-    log(a.kind,a.name+' created by Chief of Staff','Built from: '+req.slice(0,120));
+    log(a.kind,a.name+' created by Chief','Built from: '+req.slice(0,120));
     chiefDone(cid,{aid:a.id,pending:false,t:'Agent created: '+a.name,sub:a.bp.app+' · '+a.bp.entities.map(e=>e.plural).join(', ')+' · '+a.kb.length+' knowledge docs ('+a.kb.map(k=>k.title).slice(0,4).join(', ')+')'});
     say(a.name+' is ready');refresh()})();
   return{chief:'agent',cid,pending:true,t:'Building '+(nm||'a new agent')+'…',sub:'Designing its records, rules and knowledge base from your requirements (about a minute).'}}
@@ -4336,8 +4361,10 @@ function chiefKnow(args){
 function appCards(m){
   if(!(m.acts||[]).length)return '';
   return `<div class="wp-acts">${m.acts.map(x=>{
+    if(x.invoice){const v=x.invoice;return `<div class="wp-act wp-inv">${ic('check',14)}<div><small>Billing &amp; Invoicing · not sent to the customer</small><b>Invoice ${esc(v.number)} · ${esc(v.name)}</b><em>Amount: ₹${esc(Number(v.total||0).toLocaleString('en-IN'))}${v.upi?' · UPI: '+esc(v.upi):''}</em>${v.upiLink?`<div class="code"><code>${esc(v.upiLink)}</code><button type="button" data-act="copy" data-t="${esc(v.upiLink)}">Copy UPI link</button></div>`:''}</div></div>`}
+    if(x.own)return `<div class="wp-act">${ic('check',14)}<div><b>${esc(x.t)}</b>${x.sub?`<em>${esc(String(x.sub).slice(0,300))}</em>`:''}</div></div>`;
     if(x.chief){const a=x.aid!=null?agents.find(y=>y.id===x.aid):null;
-      return `<div class="wp-act${x.err?' bad':''}">${ic(x.err?'close':x.pending?'spark':'check',14)}<div><small>Chief of Staff · ${x.chief==='agent'?'New agent':'Knowledge'}</small><b>${esc(x.err||x.t)}</b>${!x.err&&x.sub?`<em>${esc(String(x.sub).slice(0,300))}</em>`:''}${a?`<span class="wp-actb"><button class="btn gh sm" data-act="wpRmChat" data-id="${a.id}">Open ${esc(a.name)}</button><button class="btn gh sm" data-act="wpAgent" data-id="${a.id}">Settings</button></span>`:''}</div></div>`}
+      return `<div class="wp-act${x.err?' bad':''}">${ic(x.err?'close':x.pending?'spark':'check',14)}<div><small>Chief · ${x.chief==='agent'?'New agent':'Knowledge'}</small><b>${esc(x.err||x.t)}</b>${!x.err&&x.sub?`<em>${esc(String(x.sub).slice(0,300))}</em>`:''}${a?`<span class="wp-actb"><button class="btn gh sm" data-act="wpRmChat" data-id="${a.id}">Open ${esc(a.name)}</button><button class="btn gh sm" data-act="wpAgent" data-id="${a.id}">Settings</button></span>`:''}</div></div>`}
     if(x.err&&!x.bpk)return `<div class="wp-act bad">${ic('close',14)}<div><b>${esc(x.err)}</b></div></div>`;
     if(x.live){const cp=(x.copy||[]).map(c=>`<p class="wp-actl">${esc(c[0])}</p><div class="code"><code>${esc(c[1])}</code><button type="button" data-act="copy" data-t="${esc(c[1])}">Copy</button></div>`).join('');
       return `<div class="wp-act">${ic('check',14)}<div><small>${esc(x.ag||'')} · in ${esc(x.live)}</small><b>${esc(x.t)}</b>${x.sub?`<em>${esc(String(x.sub).slice(0,300))}</em>`:''}${cp}<span class="wp-actb">${x.link?`<a class="btn gh sm" href="${esc(x.link)}" target="_blank" rel="noopener">Open share link</a>`:''}${x.open?`<a class="btn gh sm" href="${esc(x.open)}" target="_blank" rel="noopener">Open in ${esc(x.live)}</a>`:''}</span></div></div>`}
@@ -4469,7 +4496,7 @@ async function wpInbox(){if(!SYNC.token||isStaff())return;let r;try{r=await SYNC
     const msg={id:Date.now()+secureRandomInt(1e6),r:'a',t:it.t,st:'done',at:it.at,src:it.src||[],mode:'agent',ag:a?a.id:undefined,steps:[{k:'ran',t:'Ran routine: '+it.routine}],appr:(it.approvals||[]).map(x=>({id:x.id,app:x.app,summary:x.summary,status:x.status}))};
     if(a&&it.kb&&it.kb.length)kbAddDocs(a,it.kb,'learned');
     if(a){a.chat=a.chat&&Array.isArray(a.chat.msgs)?a.chat:{msgs:[],at:0};a.chat.msgs.push(msg);a.chat.at=it.at;if(a.notify!==false)say(a.name+': '+it.routine);log(a.kind,a.name+' ran a routine',it.routine)}
-    else{const c={id:Date.now()+secureRandomInt(1e3),title:'Routine: '+it.routine,at:it.at,msgs:[msg]};wp.convs.unshift(c);say('Chief of Stafft: '+it.routine);log('research','Routine ran',it.routine)}
+    else{const c={id:Date.now()+secureRandomInt(1e3),title:'Routine: '+it.routine,at:it.at,msgs:[msg]};wp.convs.unshift(c);say('Chief: '+it.routine);log('research','Routine ran',it.routine)}
     if(a)wpOrchCache.delete(a.id)}
   saveData();try{await SYNC.api('/api/agents/inbox/ack',{ids:items.map(x=>x.id)})}catch(e){}
   if(tab==='My Workplace')renderTab()}
@@ -4651,6 +4678,7 @@ function bpClean(f,v){
   if(f.type==='email'&&!validEmail(v))throw new Error(f.label+' “'+v+'” isn’t a valid email.');
   if(f.type==='phone'){const d=v.replace(/[^\d+]/g,'');if(d.replace(/\D/g,'').length<7)throw new Error(f.label+' “'+v+'” doesn’t look like a phone number.');return d}
   if(f.type==='number'||f.type==='money'){const n=Number.parseFloat(v.replace(/[^\d.-]/g,''));if(!Number.isFinite(n))throw new Error(f.label+' must be a number.');return n}
+  if(f.type==='select'&&f.k==='source'&&window.ChiefGuard&&f.opts&&f.opts.includes('Other')){const m=ChiefGuard.mapLeadSource(v);return f.opts.includes(m)?m:'Other'}
   if(f.type==='select'&&f.opts&&f.opts.length){const o=f.opts.find(x=>x.toLowerCase()===v.toLowerCase())||f.opts.find(x=>x.toLowerCase().startsWith(v.toLowerCase()));if(!o)throw new Error(f.label+' must be one of: '+f.opts.join(', ')+'.');return o}
   if(f.type==='yesno')return /^(y|yes|true|1)$/i.test(v)?'Yes':'No';
   if(f.type==='date'){const d=new Date(v);if(!Number.isNaN(d.getTime()))return d.toISOString().slice(0,10)}
@@ -4838,12 +4866,12 @@ async function wpAttAdd(files){
 // Approval rules: "When Chief wants to … → Allow / Ask first / Never"
 let wpRulesData={rules:[],skills:[]};
 async function wpRulesLoad(){if(!SYNC.token)return;try{const [r,k]=await Promise.all([SYNC.api('/api/agents/rules'),SYNC.api('/api/agents/skills')]);wpRulesData={rules:r.rules||[],skills:k.skills||[]}}catch(e){say(e.message)}wpRulesPaint()}
-function wpRulesHtml(){const R=wpRulesData.rules,K=wpRulesData.skills,lab={allow:'Allow automatically',ask:'Ask first',never:'Never'};
+function wpRulesHtml(){const R=wpRulesData.rules,K=wpRulesData.skills,lab={allow:'Allow automatically',ask:'Ask first',never:'Never'},labOf=r=>r.decision==='allow'&&!r.optIn?'Ask first (old “Always allow”: turn on in Settings › Auto-approve)':lab[r.decision];
   return `<p class="muted" style="margin:0 0 10px">Chief and your agents check these before any action that changes something outside AIdentify (apps, email, posts, browser steps). No matching rule: reading runs, changing asks you first. When rules disagree, Never wins, then Ask first.</p>
-  <form id="wpRuleForm" class="wp-ruleform"><span>When Chief wants to</span><input name="action" required maxlength="200" placeholder="send an email to a customer" aria-label="Action"><select name="decision" aria-label="Decision"><option value="ask">Ask first</option><option value="allow">Allow automatically</option><option value="never">Never</option></select><button class="btn dk sm">Add rule</button></form>
-  <div class="wp-rules">${R.length?R.map(r=>`<div class="wp-rule ${r.decision}"><span>When Chief wants to <b>${esc(r.action)}</b></span><i>${lab[r.decision]}</i><button type="button" class="ib" data-act="wpRuleDel" data-id="${esc(r.id)}" aria-label="Remove rule">${ic('trash',14)}</button></div>`).join(''):'<div class="empty">No rules yet. “Always allow” on an approval card adds one too.</div>'}</div>`}
+  <form id="wpRuleForm" class="wp-ruleform"><span>When Chief wants to</span><input name="action" required maxlength="200" placeholder="send an email to a customer" aria-label="Action"><select name="decision" aria-label="Decision"><option value="ask">Ask first</option><option value="allow">Allow automatically (off by default)</option><option value="never">Never</option></select><label class="muted" style="flex-basis:100%;font-size:12px"><input type="checkbox" name="optin" value="1"> For “Allow automatically”: I understand it will go out without asking me first.</label><button class="btn dk sm">Add rule</button></form>
+  <div class="wp-rules">${R.length?R.map(r=>`<div class="wp-rule ${r.decision}"><span>When Chief wants to <b>${esc(r.action)}</b></span><i>${labOf(r)}</i><button type="button" class="ib" data-act="wpRuleDel" data-id="${esc(r.id)}" aria-label="Remove rule">${ic('trash',14)}</button></div>`).join(''):'<div class="empty">No rules yet. Auto-approve is off by default: everything that goes out waits for your OK.</div>'}</div>`}
 function wpRulesPaint(){const b=$('#wpRulesBody');if(!b)return;b.innerHTML=wpRulesHtml();const f=$('#wpRuleForm');
-  if(f)f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f).entries());try{const r=await SYNC.api('/api/agents/rules',{action:v.action,decision:v.decision});wpRulesData.rules=r.rules||[];wpRulesPaint();say('Rule added')}catch(er){say(er.message)}}}
+  if(f)f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f).entries());if(v.decision==='allow'&&!v.optin){say('Tick the box to turn on auto-approve. It stays off until you do.');return}try{const r=await SYNC.api('/api/agents/rules',{action:v.action,decision:v.decision,optIn:v.decision==='allow'&&!!v.optin});wpRulesData.rules=r.rules||[];wpRulesPaint();say('Rule added')}catch(er){say(er.message)}}}
 function wpRulesOpen(){wpRmClose();if(!SYNC.token){say('Sign in to set rules.');return}
   $('#modal').innerHTML=`<div class="ov" id="ov"><div class="modal wp-rulesm" role="dialog" aria-modal="true" aria-label="Approval rules"><header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2>Approval rules</h2><button type="button" class="ib" data-act="close" aria-label="Close">${ic('close')}</button></header><div id="wpRulesBody"><div class="empty">Loading…</div></div></div></div>`;
   wpRulesLoad()}

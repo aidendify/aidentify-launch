@@ -122,6 +122,9 @@ async function serve(req, res) {
     if (req.method === 'GET' && (url.pathname === '/settings' || url.pathname === '/settings.html')) { // admin settings (Hermes-style)
       return send(res, 200, await fs.readFile(path.join(dir, 'settings.html')), 'text/html; charset=utf-8');
     }
+    if (req.method === 'GET' && url.pathname === '/chief-guard.js') { // reply / lead / draft checks shared by the pages and the server
+      return send(res, 200, await fs.readFile(path.join(dir, 'lib', 'chief-guard.js')), 'text/javascript; charset=utf-8');
+    }
     if (req.method === 'GET' && url.pathname === '/onboarding-rules.js') { // field rules shared by the page and the server
       return send(res, 200, await fs.readFile(path.join(dir, 'lib', 'onboarding-rules.js')), 'text/javascript; charset=utf-8');
     }

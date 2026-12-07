@@ -39,9 +39,9 @@ test('Approve / Deny / Always allow in Chief decide the same draft in the owner 
     st = (await req(s, 'GET', '/api/clinic', undefined, tok)).d;
     assert.equal(st.posts.find((p) => p.id === b.id).status, 'rejected');
     assert.ok(!st.pending.some((d) => d.approvalId === b.approvalId));
-    // Always allow: approved, and the rule is saved
+    // a stale "Always allow" ({ always: true }) only approves this one; no rule is saved (QA 8 Dec 2026, item 6)
     r = await req(s, 'POST', '/api/agents/approval', { id: c.approvalId, decision: 'approve', always: true }, tok);
-    assert.equal(r.d.approval.status, 'done'); assert.ok(r.d.rule && r.d.rule.decision === 'allow', JSON.stringify(r.d.rule));
+    assert.equal(r.d.approval.status, 'done'); assert.ok(!r.d.rule, JSON.stringify(r.d.rule));
     st = (await req(s, 'GET', '/api/clinic', undefined, tok)).d;
     assert.equal(st.posts.find((p) => p.id === c.id).status, 'scheduled');
     assert.equal(st.pending.length, 0, 'nothing is left pending');
