@@ -590,6 +590,7 @@ table { min-width:520px; }
 .inbox-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}.inbox-c summary{cursor:pointer}.inbox-log{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:360px;overflow:auto}.im{max-width:80%;display:flex;flex-direction:column}.im span{padding:8px 11px;border-radius:12px;background:#f1f2f6;white-space:pre-wrap}.im.out{align-self:flex-end}.im.out span{background:#e9e7ff}.im small{color:var(--muted,#667);font-size:11px;margin-top:2px}
 @media(max-width:760px){.pipe{grid-template-columns:repeat(5,78vw)}}
 </style>
+<link rel="stylesheet" href="/dashboard-theme.css">
 </head>
 <body>
 <div id="root"></div>
@@ -2504,15 +2505,27 @@ const phOf = (d) => !!(window.ChiefGuard && ChiefGuard.hasPlaceholder([d.title, 
 const phWarn = (d) => (phOf(d) ? '<p class="err" role="alert">This draft still has a [placeholder]. Replace it with the real detail (or delete that phrase), save the edit, then approve.</p>' : '');
 // QA 8 Dec 2026 (item 22): Indian numbers read as +91 90000 00001 (stored digits stay the same)
 function ph(v) { const raw = String(v == null ? '' : v); if (!raw) return ''; const f = window.ChiefGuard ? ChiefGuard.fmtPhoneIN(raw) : ''; return f || raw; }
+// Approval card header: which channel, who it goes to (COS-20). Display only.
+function apprMeta(d) {
+  const t = d.dest || {}, k = String(d.kind || ''), title = String(d.title || '');
+  const isPost = k === 'post' || k === 'social' || /^social post/i.test(title);
+  const ch = isPost ? ['post', '✦', 'Social post'] : (t.channel === 'email' || k === 'email') ? ['mail', '✉', 'Email'] : (t.channel === 'whatsapp' || d.waLink || k === 'weekly' || k === 'reminder') ? ['wa', '◔', 'WhatsApp'] : ['', '•', d.ext ? 'Action' : 'Message'];
+  const p = d.patientId && (state.patients || []).find((x) => String(x.id) === String(d.patientId));
+  const who = d.internal || k === 'weekly' ? 'you' : isPost ? (title.match(/\(([^)]+)\)\s*$/) || [])[1] || '' : (t.name || (p && p.name) || t.email || t.to || (t.phone ? ph(t.phone) : ''));
+  return { cls: ch[0], icon: ch[1], channel: ch[2], who: who ? (isPost ? 'on ' : 'to ') + who : '' };
+}
 function draftCard(d) {
   const link = String(d.waLink || '').startsWith('https://wa.me/') ? d.waLink : '';
-  return `<article class="draft"><b>${esc(d.title)}</b> ${pill(d.status)} ${d.demo?'<span class="pill">DEMO</span>':''}
-    <p>${esc(d.body)}</p>
-    ${destLine(d)}
-    ${d.waStatus?`<p class="small">WhatsApp ${esc(d.waStatus)}${d.waProvider?' · '+esc(d.waProvider):''}.</p>`:''}
-    ${(link || (d.dest && d.dest.email)) && d.status !== 'rejected' ? `<p class="small">Send it yourself: ${link?`<a class="link" href="${esc(link)}" target="_blank" rel="noopener">WhatsApp link</a>`:''}${link && d.dest && d.dest.email ? ' · ' : ''}${d.dest && d.dest.email ? `<a class="link" href="mailto:${esc(d.dest.email)}?subject=${encodeURIComponent((d.title || 'A message').replace(/ for .*$/, '') + ' from ' + (state.biz || ''))}&body=${encodeURIComponent(d.body)}">Email link</a>` : ''}</p>` : ''}
-    ${d.status==='pending'?`${phWarn(d)}<form data-act="${d.ext ? 'edit-appr' : 'edit-draft'}" class="draft-edit"><input type="hidden" name="id" value="${esc(String(d.ext ? d.approvalId : d.id))}">${d.ext && d.editable === false ? '' : `<textarea name="body" class="grow" rows="${Math.min(18, Math.max(4, String(d.body || '').split('\n').length + 1))}" aria-label="Edit before approving">${esc(d.body)}</textarea>`}<div class="row-actions" style="margin-top:8px"><button class="btn-ghost" type="submit">Save edit</button>${phOf(d) ? '' : `<button class="btn" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="approve">Approve</button>`}<button class="btn-danger" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="reject">Reject</button></div></form>`:''}
-    ${d.result?`<p class="small">${esc(d.result)}</p>`:''}
+  const m = apprMeta(d), pending = d.status === 'pending', editable = !(d.ext && d.editable === false);
+  const words = String(d.body || '').trim().split(/\s+/).filter(Boolean).length;
+  return `<article class="draft appr ${esc(d.status || '')}">
+    <header class="appr-head"><span class="appr-ch ${m.cls}" aria-hidden="true">${m.icon}</span><div class="appr-ttl"><b>${esc(d.title)}</b><span class="appr-to">${esc(m.channel)}${m.who ? ' · ' + esc(m.who) : ''}</span></div><div class="appr-pills">${pill(d.status)} ${d.demo?'<span class="pill">DEMO</span>':''}</div></header>
+    <div class="appr-body">
+    ${pending ? phWarn(d) : ''}
+    ${pending && editable ? '' : `<div class="appr-lbl">Message</div><p class="appr-msg">${esc(d.body)}</p>`}
+    ${pending?`<form data-act="${d.ext ? 'edit-appr' : 'edit-draft'}" class="draft-edit"><input type="hidden" name="id" value="${esc(String(d.ext ? d.approvalId : d.id))}">${editable ? `<label class="appr-lbl" for="ab-${esc(String(d.id))}">Message you are approving <span>${words} ${words === 1 ? 'word' : 'words'}</span></label><textarea id="ab-${esc(String(d.id))}" name="body" class="grow" rows="${Math.min(18, Math.max(4, String(d.body || '').split('\n').length + 1))}" aria-label="Edit before approving">${esc(d.body)}</textarea>` : ''}<div class="row-actions appr-acts" style="margin-top:8px">${editable ? '<button class="btn-ghost appr-edit" type="button" data-act="appr-edit">Edit</button>' : ''}<button class="btn-ghost appr-save" type="submit">Save edit</button><span class="sp"></span><button class="btn-danger" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="reject">Reject</button>${phOf(d) ? '' : `<button class="btn" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="approve">Approve</button>`}</div></form>`:''}
+    </div>
+    <div class="appr-foot">${destLine(d)}${d.waStatus?`<p class="small">WhatsApp ${esc(d.waStatus)}${d.waProvider?' · '+esc(d.waProvider):''}.</p>`:''}${(link || (d.dest && d.dest.email)) && d.status !== 'rejected' ? `<p class="small">Send it yourself: ${link?`<a class="link" href="${esc(link)}" target="_blank" rel="noopener">WhatsApp link</a>`:''}${link && d.dest && d.dest.email ? ' · ' : ''}${d.dest && d.dest.email ? `<a class="link" href="mailto:${esc(d.dest.email)}?subject=${encodeURIComponent((d.title || 'A message').replace(/ for .*$/, '') + ' from ' + (state.biz || ''))}&body=${encodeURIComponent(d.body)}">Email link</a>` : ''}</p>` : ''}${d.result?`<p class="small">${esc(d.result)}</p>`:''}</div>
   </article>`;
 }
 // ---- festival calendar (Google "Holidays in India", or the built-in list) ----
@@ -2737,7 +2750,7 @@ function render() {
   if (obKeep) obRestore(obKeep);
   const navEl = root.querySelector('.side'); if (navEl) navEl.scrollTop = navTop;
   if (root.querySelector('select[data-ai-model]')) setTimeout(primeModels, 0);
-  syncMini(); syncBot();
+  syncMini(); syncBot(); growAll();
   if (tourAt >= 0) { const b = root.querySelector(`.nav [data-tour="${TOUR[tourAt][0]}"]`); if (b) b.classList.add('tour-on'); }
   const mf = root.querySelector('.modal input:not([type=hidden]), .modal select'); if (mf && !root.contains(document.activeElement)) mf.focus();
   placeWb();
@@ -2818,6 +2831,7 @@ async function act(name, el) {
     if (name === 'tab') { tabs[el.dataset.screen] = el.dataset.tab; modal = null; try { history.replaceState({ screen, tab: el.dataset.tab }, '', homePath()); } catch (e) {} render(); return; }
     if (name === 'modal') { modal = { kind: el.dataset.kind, lead: el.dataset.kind === 'msg' ? el.dataset.lead || '' : undefined, edit: el.dataset.edit || '', inv: el.dataset.inv || '', amount: el.dataset.amount || '', enquiry: el.dataset.enquiry || '', appt: el.dataset.appt || '', patient: el.dataset.patient || '', newPerson: !!el.dataset.new, date: el.dataset.date || '', name: el.dataset.name || '' };
       if (modal.kind === 'festival' && (state.posts || []).some((p) => p.festival === modal.name && dayKey(p.at) === modal.date && p.status !== 'rejected')) { modal = null; flash(el.dataset.name + ' posts are already drafted. They are in Approvals.'); render(); return; } if (modal.kind === 'invoice' && !(state.patients || []).length) { modal = null; throw new Error('Add a person first: book them from Front Desk.'); } render(); if (modal.kind === 'pay') { const m = modal; const r = await fetch('/api/clinic/invoices/' + m.inv + '/pay', { headers: { authorization: 'Bearer ' + token } }); const d = await r.json().catch(() => ({})); if (!r.ok) { modal = null; throw new Error((d.error && d.error.message) || d.message || 'That invoice did not open.'); } if (modal === m) { m.pay = d; render(); } } return; }
+    if (name === 'appr-edit') { const ta = el.closest('form') && el.closest('form').querySelector('textarea.grow'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
     if (name === 'modal-close') { modal = null; render(); return; }
     if (name === 'x-share') {
       // X's share link can't carry a picture: put the picture on the clipboard (PNG), then open X with the text
@@ -3529,7 +3543,10 @@ root.addEventListener('paste', (e) => { if (e.target && e.target.name === 'key' 
 root.addEventListener('submit', (e) => { const f = e.target.closest('form[data-act]'); if (!f) return; e.preventDefault(); window.__submitter = e.submitter || null; act(f.dataset.act, f); });
 root.addEventListener('change', (e) => { const t = e.target; if (t && t.dataset && t.dataset.change) act(t.dataset.change, t); });
 root.addEventListener('input', (e) => { if (e.target.id === 'chatIn') chatDraft = e.target.value; });
-root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('textarea.grow') && !CSS.supports('field-sizing', 'content')) { t.style.height = 'auto'; t.style.height = Math.min(window.innerHeight * 0.7, t.scrollHeight + 4) + 'px'; } });
+root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('textarea.grow')) { const f = t.closest('form.draft-edit'); if (f) f.classList.toggle('dirty', t.value !== t.defaultValue); if (!CSS.supports('field-sizing', 'content')) growBox(t); } });
+// Approval message boxes show the whole message (no inner scroll) where field-sizing is missing (Safari/Firefox).
+function growBox(t) { t.style.height = 'auto'; t.style.height = (t.closest('.appr') ? t.scrollHeight + 2 : Math.min(window.innerHeight * 0.7, t.scrollHeight + 4)) + 'px'; }
+function growAll() { if (!CSS.supports('field-sizing', 'content')) root.querySelectorAll('.appr textarea.grow').forEach(growBox); }
 root.addEventListener('change', (e) => { const t = e.target; if (t && t.matches && t.matches('[data-svc-pick]')) { const fm = t.closest('form'), o = fm.querySelector('[data-svc-other]'); if (o) o.hidden = t.value !== '__other'; const fee = t.selectedOptions[0] && t.selectedOptions[0].dataset.fee, fi = fm.querySelector('input[name=fee]'); if (fee && fi) fi.value = fee; if (t.value === '__other') { const i = fm.querySelector('input[name=serviceOther]'); if (i) i.focus(); } } });
 root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('[data-digits10]')) { let d = t.value.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); d = d.slice(0, 10); if (d !== t.value) t.value = d; } });
 (async () => {
