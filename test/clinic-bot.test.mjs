@@ -16,7 +16,9 @@ test('chat is the default and Bot Mode opens the main workplace', () => {
   assert.match(clinic, /setView\('bot'\)/);
   assert.match(clinic, /f\.id = 'botFrame'/); // v2.8: one persistent frame outside #root, so a re-render never reloads Bot Mode
   assert.doesNotMatch(clinic, /<iframe class="bot-frame"/);
-  assert.match(clinic, /'\/app\?bot=1#as_auth='/);
+  assert.match(clinic, /function botSrc\(\) \{ return '\/app\?bot=1'; \}/); // QA 8 Dec 2026 (item 17): no token or email in the frame URL
+  assert.doesNotMatch(clinic, /#as_auth=' \+/);
+  assert.match(clinic, /type: 'aid-auth'/);
   assert.match(clinic, /data-act="bot-mode"/);
   assert.doesNotMatch(clinic, /homePath\(\) \+ '#/);
   assert.match(clinic, /sessionStorage.setItem\('aaas_view'/);
@@ -27,7 +29,7 @@ test('chat is the default and Bot Mode opens the main workplace', () => {
   assert.match(clinic, /setView\('advanced'\)/);
   assert.match(clinic, /data-act="chief-mini"/);
   assert.match(clinic, /class="robot"/);
-  assert.match(clinic, /'\/app\?bot=1&mini=1#'/);
+  assert.match(clinic, /'\/app\?bot=1&mini=1'/);
   assert.match(read('index.html'), /body\.bot-mini \.wp-side/);
   assert.match(clinic, /aria-label="Chief"/);
   assert.match(clinic, /data-act="decide"/);

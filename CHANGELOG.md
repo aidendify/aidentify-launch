@@ -5,6 +5,24 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.20.0] - 2026-12-08
+
+QA pass of 8 Dec 2026.
+
+- Chief can add a lead with the same fields as "+ New enquiry": name and phone (any Indian format), email optional, role, company, interest and the requested time. The source defaults to Other and free text such as "came by referral" maps to an allowed value. The same phone again updates that lead, never a duplicate. Chief can also book a meeting and create a real invoice with the UPI ID from Settings (or asks for it). Errors come back as short sentences, never raw JavaScript errors.
+- Chief's reply is checked against what actually happened before it is shown: no "saved / booked / done / sent / added" unless that action returned a record. Failures are named, with "Nothing else was changed". Another agent's work is only reported when its own result confirms it.
+- One approvals queue: drafts from Chief, Bot Mode and any agent show on the Approvals page and in its badge. Deciding in either place updates the other within seconds.
+- Drafts with [placeholders] can't be approved (warning shown). Chief fills names and contacts from the account, never invents phone numbers or emails, and checks hashtags against place names.
+- "Always allow" is gone from approval cards. Auto-approve is off by default and is switched on per action in Settings › Auto-approve, with an explicit tick.
+- Settings: no developer notes or env names for customers; with AI included there is no key step, no model names and no dollar costs, and Usage tells one story.
+- Onboarding: business names may contain digits and & . - ' ; a service from another industry is a soft warning, not a block; tapping a chip no longer moves the layout.
+- Bot Mode and the admin frame get the session by postMessage from the owner app: no token or email in any frame URL.
+- Industry wording: no dental terms (recall, no-shows) on other industries, no "Bookings booked today" or "every lead and lead".
+- One name: Chief. Agent counts come from the same visible list everywhere.
+- Social wording matches the real behaviour: nothing is published until you approve; approved posts go out through the connected account on their date.
+- Manual enquiries read requirements, budget and the requested time from "What they asked"; follow-up drafts use the lead's details. Phone numbers show as +91 90000 00001.
+- Chief shows who is working while it thinks. Approvals edit box is full width and grows. Scheduled work can repeat daily or weekly.
+
 ## [2.19.5] - 2026-12-02
 
 - A website draft's hours stay on that draft. They are never written to Settings, Front Desk, the booking grid or the chat on another site. Account hours change only when the owner edits them in Settings or Front Desk. Chat on a published site answers from that site's Contact hours.

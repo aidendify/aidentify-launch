@@ -33,7 +33,7 @@ test('/api/agents/status + /api/agents/run: sign-in required, per customer, chat
     const c = await s.api('/api/workplace/chat', { message: 'hello there', run_id: 'run-test-1' }, A);
     assert.equal(c.status, 200, JSON.stringify(c.d));
     const st = (await s.api('/api/agents/status', undefined, A)).d;
-    assert.equal(st.agents[0].name, 'Chief of Staff'); assert.ok(st.agents[0].last, 'last run recorded');
+    assert.equal(st.agents[0].name, 'Chief'); assert.ok(st.agents[0].last, 'last run recorded');
     assert.ok((await s.api('/api/agents/run?id=run-test-1', undefined, A)).d.run);
     assert.equal((await s.api('/api/agents/run?id=run-test-1', undefined, B)).d.run, null); // other customer can't see it
     assert.equal((await s.api('/api/agents/status', undefined, B)).d.agents[0].last, null);

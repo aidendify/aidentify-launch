@@ -10,12 +10,13 @@ const R = globalThis.OBRules;
 const PW = 'Tr1ckyHorse#Blue92';
 
 test('ONB-2.1 business name: 2–60 letters only; numbers, emails and symbols refused', () => {
-  for (const bad of ['', 'A', '5475676', '12 34', 'siva123@gmail.com', '@@@###', 'x'.repeat(61), 'Smile <b>', '24 Seven Dental', 'Dental 2', "Rao's Clinic (Kukatpally)"])
+  for (const bad of ['', 'A', '5475676', '12 34', 'siva123@gmail.com', '@@@###', 'x'.repeat(61), 'Smile <b>'])
     assert.equal(R.bizName(bad).ok, false, bad);
-  for (const good of ['Smile Dental', 'Seven Dental & Co.', "Rao's Clinic", '  Pixel   Growth  '])
+  // QA 8 Dec 2026 (item 13): real business names with digits and & . - ' are accepted
+  for (const good of ['Smile Dental', 'Seven Dental & Co.', "Rao's Clinic", '  Pixel   Growth  ', '24 Seven Dental', 'Dental 2', "Rao's Clinic (Kukatpally)", '24/7 Fitness', 'R&R Dental', 'Studio 9', 'A-1 Interiors', 'Srinivasa Realty'])
     assert.equal(R.bizName(good).ok, true, good);
   assert.equal(R.bizName('  Pixel   Growth  ').value, 'Pixel Growth', 'trims and collapses spaces');
-  assert.match(R.bizName('1').message, /Numbers and symbols are not allowed/);
+  assert.match(R.bizName('1').message, /Enter your business name/);
 });
 
 test('ONB-3.1 location: a city from the list, or a real place typed under Other', () => {
@@ -43,8 +44,9 @@ test('v2.10 typed entries must be real words and fit the industry', () => {
   assert.equal(R.service('RCT review', 'dental').ok, true, 'short capital abbreviations are fine');
   assert.equal(R.offer('Free haircut', 'institute').ok, false);
   assert.equal(R.offer('Free demo class', 'institute').ok, true);
-  assert.equal(R.canAdd('services', [], 'Facial', 'institute').ok, false);
-  assert.equal(R.profile({ services: ['Facial'] }, [], 'institute').ok, false);
+  // QA 8 Dec 2026 (item 12): in onboarding a service from another industry is a soft warning, not a block
+  { const r = R.canAdd('services', [], 'Facial', 'institute'); assert.equal(r.ok, true); assert.match(r.warn, /doesn’t fit a coaching institute/); }
+  assert.equal(R.profile({ services: ['Facial'] }, [], 'institute').ok, true, 'the profile keeps it (soft warning only)');
 });
 
 test('ONB-4.1 / 5.1 services and audiences: real text only, limits and duplicates', () => {
@@ -104,7 +106,7 @@ test('server re-validates the profile, books from an enquiry and applies an offe
     assert.equal(meta.packs[0].id, 'marketing');
     const up = await s.api('/api/auth/signup', { email: 'agency@example.com', name: 'Agency Owner', password: PW });
     assert.equal(up.status, 200, JSON.stringify(up.d)); const tok = up.d.token;
-    for (const [body, field] of [[{ biz: '24 Seven Dental' }, 'biz'], [{ services: 'asdfgh' }, 'services'], [{ services: 'Haircut', role: 'marketing' }, 'services'], [{ locations: ['sdfgsdfg'] }, 'locations'], [{ biz: '5475676' }, 'biz'], [{ biz: 'siva123@gmail.com' }, 'biz'], [{ city: 'siva123@gmail.com' }, 'locations'], [{ locations: ['12345'] }, 'locations'], [{ services: '12345' }, 'services'], [{ audience: '99999' }, 'audience'], [{ phone: 'abc' }, 'phone'], [{ contactEmail: 'nope' }, 'contactEmail']]) {
+    for (const [body, field] of [[{ services: 'asdfgh' }, 'services'], [{ locations: ['sdfgsdfg'] }, 'locations'], [{ biz: '5475676' }, 'biz'], [{ biz: 'siva123@gmail.com' }, 'biz'], [{ city: 'siva123@gmail.com' }, 'locations'], [{ locations: ['12345'] }, 'locations'], [{ services: '12345' }, 'services'], [{ audience: '99999' }, 'audience'], [{ phone: 'abc' }, 'phone'], [{ contactEmail: 'nope' }, 'contactEmail']]) {
       const r = await s.api('/api/clinic/profile', body, tok);
       assert.equal(r.status, 400, JSON.stringify(body)); assert.ok(r.d.fields && r.d.fields[field], 'field error for ' + field + ': ' + JSON.stringify(r.d));
     }

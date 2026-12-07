@@ -131,6 +131,7 @@ select[aria-busy="true"] { cursor:progress; }
 @media (max-width:720px) { .cal { gap:3px; } .cal-cell { min-height:64px; padding:4px; } .cal-w { font-size:10px; } .fest { font-size:10px; padding:2px 4px; } .cal-cell .post { display:none; } .cal-src { margin-left:0; width:100%; } }
 .post { font-size:12px; background:var(--soft); border-radius:8px; padding:6px; margin-top:6px; }
 .draft { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; }
+.draft-edit textarea.grow { display:block; width:100%; box-sizing:border-box; min-height:110px; resize:vertical; field-sizing:content; line-height:1.45; }
 .draft p { margin:6px 0; white-space:pre-wrap; }
 .rules { margin-top:16px; }
 .auth { min-height:100vh; display:grid; place-items:center; padding:24px; }
@@ -364,6 +365,11 @@ table { min-width:520px; }
 .ob-chip { border:1px solid var(--line-strong); background:var(--card); color:var(--ink); border-radius:999px; padding:7px 13px; font-size:13.5px; cursor:pointer; transition:all .15s; }
 .ob-chip:hover, .ob-chip:focus-visible { border-color:var(--primary); color:var(--primary); background:var(--soft); }
 .ob-chip.used { background:var(--green-bg); border-color:#a9dcc5; color:var(--green); }
+/* QA 8 Dec 2026 (item 16): tapping a chip never moves the layout: the mark has a fixed width, the picked list has
+   reserved room (it scrolls instead of growing) and the error line keeps its space */
+.ob-chip .ob-ck { display:inline-block; width:1em; text-align:center; }
+.ob-form .ob-tags[data-tags="services"], .ob-form .ob-tags[data-tags="offers"], .ob-form .ob-tags[data-tags="audience"] { min-height:96px; max-height:96px; overflow-y:auto; align-content:flex-start; }
+.ob-form .ob-err[hidden] { display:block; visibility:hidden; min-height:1.3em; }
 .ob-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
 .ob-card { position:relative; display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--card); border:1.5px solid var(--line); border-radius:14px; cursor:pointer; transition:transform .15s, border-color .15s, box-shadow .15s; }
 .ob-card:hover { border-color:#a99ff5; transform:translateY(-1px); box-shadow:0 6px 18px rgba(79,70,229,.08); }
@@ -588,6 +594,7 @@ table { min-width:520px; }
 <body>
 <div id="root"></div>
 <script src="/onboarding-rules.js"></script>
+<script src="/chief-guard.js"></script>
 <script>
 const rnd01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; // decoration only (confetti), from the browser's secure generator
 // "/" is the one sign-in page (sign in, create account, forgot and reset password). Only the Bot Mode frame goes to /app.
@@ -607,7 +614,7 @@ const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 const when = (iso) => { const t = Date.parse(iso); if (!t) return ''; return new Date(t).toLocaleString('en-IN', { timeZone:'Asia/Kolkata', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); };
 const dayKey = (iso) => { const t = Date.parse(iso); if (!t) return ''; return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(t)); };
 const hello = () => { const h = Number(new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Kolkata', hour:'numeric', hourCycle:'h23' }).format(new Date())); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
-const PILL = { new:'New', booked:'Booked', closed:'Closed', completed:'Completed', noshow:'No-show', cancelled:'Cancelled', pending:'Waiting', approved:'Approved', rejected:'Skipped', scheduled:'On calendar', draft:'Draft', queued:'Queued', paid:'Paid', unpaid:'Unpaid', overdue:'Overdue' };
+const PILL = { new:'New', booked:'Booked', closed:'Closed', completed:'Completed', noshow:'Missed', cancelled:'Cancelled', pending:'Waiting', approved:'Approved', rejected:'Skipped', scheduled:'On calendar', draft:'Draft', queued:'Queued', paid:'Paid', unpaid:'Unpaid', overdue:'Overdue' };
 const pill = (s) => `<span class="pill ${esc(s)}">${esc(PILL[s] || s || '')}</span>`;
 const SCREENS = ['website','credits','crm','skills','guide','dash','front','recall','reviews','social','insights','billing','approvals','connections','pricing','usage','privacy','visit','settings','setup'];
 
@@ -839,7 +846,7 @@ const obHas = (field, v) => (ob[field] || []).some((x) => x.toLowerCase() === St
 // suggestion chips are toggles: tap to add, tap again to remove
 function obChips(field, list) {
   const uniq = [...new Set((list || []).filter(Boolean))];
-  return uniq.length ? `<div class="ob-chips" data-chips="${field}">${uniq.map((c) => { const on = obHas(field, c); return `<button type="button" class="ob-chip${on ? ' used' : ''}" data-ob-toggle="${field}" data-v="${esc(c)}" aria-pressed="${on}">${on ? '✓' : '+'} ${esc(c)}</button>`; }).join('')}</div>` : '';
+  return uniq.length ? `<div class="ob-chips" data-chips="${field}">${uniq.map((c) => { const on = obHas(field, c); return `<button type="button" class="ob-chip${on ? ' used' : ''}" data-ob-toggle="${field}" data-v="${esc(c)}" aria-pressed="${on}"><span class="ob-ck" aria-hidden="true">${on ? '✓' : '+'}</span> ${esc(c)}</button>`; }).join('')}</div>` : '';
 }
 function obErr(field) { return `<p class="ob-err" data-err="${field}" role="alert"${ob.errs[field] ? '' : ' hidden'}>${esc(ob.errs[field] || '')}</p>`; }
 function obTagsHtml(field, ph, label, max) {
@@ -923,6 +930,7 @@ function obPaintField(field, focus) {
     else { const inp = box.querySelector('.ob-tag-in'); tmp.innerHTML = obTagsHtml(field, inp.dataset.ph || inp.placeholder, inp.getAttribute('aria-label'), inp.maxLength); tmp.firstElementChild.querySelector('.ob-tag-in').dataset.ph = inp.dataset.ph || inp.placeholder; box.replaceWith(tmp.firstElementChild); }
   }
   root.querySelectorAll(`[data-ob-toggle="${field}"]`).forEach((b) => { const on = obHas(field, b.dataset.v); b.classList.toggle('used', on); b.setAttribute('aria-pressed', on); b.textContent = (on ? '✓ ' : '+ ') + b.dataset.v; });
+  { const nb = root.querySelector(`[data-tags="${field}"]`); if (nb && field !== 'locations') nb.scrollTop = nb.scrollHeight; }
   if (focus !== false) { const inp = root.querySelector(field === 'locations' ? '[data-loc-in]' : `[data-tag-in="${field}"]`); if (inp) { inp.focus(); if (field === 'locations') inp.setSelectionRange(inp.value.length, inp.value.length); } }
   obPaintPreview(); obDraftSave();
 }
@@ -931,7 +939,7 @@ function obAdd(field, raw) {
   const r = R.canAdd(OB_LISTS[field], ob[field], raw, ob.role);
   if (!r.ok) { obSetErr(field === 'locations' ? 'city' : field, r.message); const b = root.querySelector(`[data-tags="${field}"]`); if (b) { b.classList.add('ob-shake'); setTimeout(() => b.classList.remove('ob-shake'), 380); } return false; }
   ob[field] = [...ob[field], r.value]; if (field === 'locations') ob.locQ = '';
-  obSetErr(field === 'locations' ? 'city' : field, ''); obPaintField(field); return true;
+  obSetErr(field === 'locations' ? 'city' : field, ''); obPaintField(field); if (r.warn) { flash(r.warn); render(); } return true;
 }
 function obRemove(field, v) { ob[field] = ob[field].filter((x) => x.toLowerCase() !== String(v).toLowerCase()); obSetErr(field === 'locations' ? 'city' : field, ''); obPaintField(field); }
 function obToggle(field, v) { return obHas(field, v) ? (obRemove(field, v), true) : obAdd(field, v); }
@@ -939,6 +947,7 @@ function obKey(n) { return `<span class="ob-n">${n}<span aria-hidden="true">→<
 function obAiLine() {
   const k = (state && state.aiKey) || {};
   if (k.source === 'own') return `Connected · ${k.name || 'your'} key ${k.hint || ''}`;
+  if (meta && meta.credits) return 'Included in your plan and paid with credits. No key needed.';
   return 'Not connected yet. Agents stay off until you add a key in Settings › AI & API key.';
 }
 function profileView() {
@@ -1111,7 +1120,7 @@ function setupView() {
   const wa = (state && state.whatsapp) || {};
   const booked = state && state.setupCall;
   const call = `<form class="form" data-act="setup-call" style="margin-top:16px"><h2>Book a setup call</h2><p class="small">About 15 minutes with a person. This saves the request in your account. Nothing is emailed.</p>
-    ${booked ? `<p class="small" role="status">Saved for ${esc(booked.name)} · ${esc(booked.phone)} · ${esc(booked.when)}. Nothing was emailed.</p>` : ''}
+    ${booked ? `<p class="small" role="status">Saved for ${esc(booked.name)} · ${esc(ph(booked.phone))} · ${esc(booked.when)}. Nothing was emailed.</p>` : ''}
     <label>Name<input name="name" required value="${esc((booked && booked.name) || '')}"></label>
     <label>Phone<input name="phone" required inputmode="numeric" maxlength="16" data-digits10 value="${esc((booked && booked.phone) || '')}" placeholder="10-digit mobile, e.g. 9876543210"></label>
     <label>A time that suits you<input name="when" required value="${esc((booked && booked.when) || '')}" placeholder="Tuesday 11:00"></label>
@@ -1196,7 +1205,7 @@ function adminView() {
   const list = adminTabs();
   if (!list.includes(tabs.admin)) tabs.admin = list[0];
   const t = tabs.admin, email = (staffMe && staffMe.email) || '';
-  const src = '/app?embed=admin&tab=' + encodeURIComponent(t) + '#as_auth=' + encodeURIComponent(token) + '&em=' + encodeURIComponent(email);
+  const src = '/app?embed=admin&tab=' + encodeURIComponent(t); // no token or email in the address: the frame asks this page for the session (postMessage handshake)
   return `<div class="app admin-app"><aside class="side">
     <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>Platform admin</span></div></div>
     <nav class="nav" aria-label="Main"><button type="button" data-act="tab" data-screen="admin" data-tab="${esc(list[0])}" aria-current="page">Admin</button></nav>
@@ -1261,8 +1270,8 @@ function dash() {
     <div class="kpis" data-tour="kpis">
       ${tile('Revenue this month', inr(s.revenue || 0), 'Invoices marked paid', 'billing')}
       ${tile('Payments due', inr(chief.paymentsDueInr || 0), (chief.paymentsDue || unpaid.length) + ' unpaid invoices', 'billing')}
-      ${tile('Today', today.length, visits + ' booked today', 'front', 'appointments')}
-      ${tile('Bookings this week', s.bookingsWeek || 0, 'Same count as the summary', 'front', 'appointments')}
+      ${tile('Today', today.length, visits + ' on today’s calendar', 'front', 'appointments')}
+      ${tile(L.booking || 'Bookings this week', s.bookingsWeek || 0, 'Same count as the summary', 'front', 'appointments')}
       ${tile('Open enquiries', s.enquiriesOpen || 0, (s.enquiriesWeek || 0) + ' came in this week', 'front', 'enquiries')}
       ${tile(L.recall || 'Follow-ups due', s.recallsDue || 0, 'No ' + visitWord() + ' in 6 months', 'front', 'followups')}
     </div>
@@ -1284,7 +1293,7 @@ function dash() {
         <p class="small">${esc(rec.method || 'Paid invoices this month, split by where the booking came from.')}</p>
         <div class="chart">${bar(L.booking ? L.booking.replace(/ this week$/, '') : 'Bookings', rec.bookings)}${bar('Reactivated', rec.reactivated, 'g')}${bar('Referrals', rec.referrals)}${bar('Paid invoices', rec.invoices, 'g')}</div>
         <h2>How work flows</h2>
-        <ol class="flow">${['Enquiry', cap(visitWord()) + ' booked', 'Completed', 'Invoice', 'Paid', 'Review & referral', 'Follow-up'].map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+        <ol class="flow">${['Enquiry', /book/i.test(visitWord()) ? 'Booked' : cap(visitWord()) + ' booked', 'Completed', 'Invoice', 'Paid', 'Review & referral', 'Follow-up'].map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
         <p class="small">Each step drafts the next message for you. Anything that would leave the business waits in Approvals.</p>
       </section>
     </div>
@@ -1335,7 +1344,7 @@ function front() {
 function waInboxHtml() {
   const ib = state.waInbox || { triage: [], threads: [] };
   if (!state.waqrLinked && !ib.triage.length && !ib.threads.length) return `<p class="small wa-hint">Connect your WhatsApp in Settings › Integrations (free, scan a QR code) and new customer messages appear here. <button class="btn-ghost" type="button" data-act="go" data-screen="settings" data-tab="integrations">Connect WhatsApp</button></p>`;
-  const cards = ib.triage.map((t) => `<article class="draft wa-new"><b>New contact: +${esc(t.phone)}</b>${t.name ? ' · ' + esc(t.name) : ''} <span class="small">${esc(when(t.at))}${t.count > 1 ? ' · ' + t.count + ' messages' : ''}</span>
+  const cards = ib.triage.map((t) => `<article class="draft wa-new"><b>New contact: ${esc(ph(t.phone))}</b>${t.name ? ' · ' + esc(t.name) : ''} <span class="small">${esc(when(t.at))}${t.count > 1 ? ' · ' + t.count + ' messages' : ''}</span>
       <p>“${esc(t.preview)}”</p>
       <div class="row-actions"><button class="btn" type="button" data-act="wa-triage" data-id="${esc(t.id)}" data-decision="accept">Accept (add as lead)</button><button class="btn-ghost" type="button" data-act="wa-triage" data-id="${esc(t.id)}" data-decision="decline">Decline (never ask again)</button></div></article>`).join('');
   const threads = ib.threads.slice(0, 8).map((t) => `<details class="draft wa-thread"><summary><b>${esc(t.name)}</b> ${t.unanswered ? '<span class="pill pending">Needs reply</span>' : ''} <span class="small">${esc(when(t.at))} · ${t.lastDir === 'out' ? 'You: ' : ''}${esc(String(t.last).slice(0, 80))}</span></summary>
@@ -1364,7 +1373,7 @@ function frontPipeline() {
   return `${waInboxHtml()}${haveItems ? '' : `<p class="notice">Your catalogue is empty, so leads cannot be matched to ${FW().items} yet. <button class="btn-ghost" type="button" data-act="go" data-screen="front" data-tab="catalogue">Add ${FW().items}</button></p>`}
     <div class="filters">${f('open', 'Open', R0.open)}${f('due', 'Due today', R0.dueToday)}${f('hot', 'Hot', R0.hot)}${f('warm', 'Warm', R0.warm)}${f('cold', 'Cold', R0.cold)}${f('won', FW().won, R0.won)}${f('lost', 'Lost', R0.lost)}${f('all', 'All')}</div>
     <div class="scroll"><table><thead><tr><th>Lead</th><th>Looking for</th><th>Score</th><th>Stage</th><th>Next step</th></tr></thead><tbody>
-      ${list.slice(0, 40).map((l) => `<tr><td><button class="link" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b></button>${l.demo ? ' <span class="pill">SAMPLE</span>' : ''}${l.optOut ? ' <span class="pill">Do not contact</span>' : ''}<div class="small">${esc(l.phone)} · ${esc(l.channel)}</div></td>
+      ${list.slice(0, 40).map((l) => `<tr><td><button class="link" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b></button>${l.demo ? ' <span class="pill">SAMPLE</span>' : ''}${l.optOut ? ' <span class="pill">Do not contact</span>' : ''}<div class="small">${esc(ph(l.phone))} · ${esc(l.channel)}</div></td>
         <td>${esc(leadWants(l))}<div class="small">${l.matches.length ? l.matches.length + ' matching ' + (l.matches.length === 1 ? FW().item : FW().items) : (l.stage === 'nomatch' ? 'No match' : '')}</div></td>
         <td><span class="pill ${esc(l.category)}">${esc(cap(l.category))} ${l.score}</span></td>
         <td>${esc(l.stageName)}${l.due ? '<div class="small" style="color:#b42318">Follow-up due</div>' : ''}${l.remindDue ? '<div class="small" style="color:#b42318">Reminder due</div>' : ''}${l.stage === 'visit' && l.visit ? '<div class="small">' + esc(when(l.visit.at)) + '</div>' : ''}${l.stage === 'lost' ? '<div class="small">' + esc(l.lostReason) + '</div>' : ''}</td>
@@ -1424,7 +1433,9 @@ function leadModal() {
   if (l.stage === 'lost') box = `<div class="stepbox"><h3>Lost: ${esc(l.lostReason)}</h3><p class="small">A new enquiry from the same number reopens this lead.</p></div>`;
   const foot = closed ? '' : `<details style="margin-top:12px"><summary class="small">Close this lead or stop messages</summary><form class="stack" data-act="lead-lost" novalidate style="margin-top:8px">${hid}<label>Reason<select name="reason">${F.lostReasons.map((x) => `<option>${esc(x)}</option>`).join('')}</select></label>
       <div class="row-actions"><button class="btn-danger" type="submit">Mark as Lost</button><button class="btn-ghost" type="button" data-act="lead-do" data-a="optout" data-opt="${l.optOut ? '' : '1'}" data-id="${l.id}">${l.optOut ? 'Allow contact again' : 'Customer said stop: no more messages'}</button></div></form></details>`;
-  const body = `<p class="sub" style="margin:0">${esc(l.phone)} · ${esc(l.channel)}${l.message ? ' · “' + esc(l.message) + '”' : ''}</p>
+  const facts = [['Role', [l.role, l.company].filter(Boolean).join(', ')], ['Interested in', l.interest], ['Asked for', l.requestedTime], ['Email', l.email], ['Source', l.source]].filter(([, v]) => v);
+  const body = `<p class="sub" style="margin:0">${esc(ph(l.phone))} · ${esc(l.channel)}${l.message ? ' · “' + esc(l.message) + '”' : ''}</p>
+    ${facts.length ? `<dl class="lead-facts small" style="display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:8px 0 0">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd style="margin:0">${esc(v)}</dd>`).join('')}</dl>` : ''}
     <p style="margin:8px 0 0"><span class="pill ${esc(l.category)}">${esc(cap(l.category))} · score ${l.score}</span> ${l.optOut ? '<span class="pill">Do not contact</span>' : ''} <span class="small">${esc((l.scoreWhy || []).join(', '))}</span></p>
     ${track}${closed ? '' : reqForm}${matchBox}${box}${foot}
     <div class="hist">${(l.history || []).map((h) => `<div><b>${esc(when(h.at))}</b> ${esc(h.text)}</div>`).join('')}</div>
@@ -1437,7 +1448,7 @@ function frontEnq() {
   const f = (id, label) => `<button type="button" class="chipf${enqFilter === id ? ' on' : ''}" data-act="enq-filter" data-f="${id}">${label}</button>`;
   return `${waInboxHtml()}<div class="filters">${f('open', 'Open')}${f('booked', 'Booked')}${f('closed', 'Closed')}${f('all', 'All')}</div>
     <div class="scroll"><table><thead><tr><th>Who</th><th>Channel</th><th>Status</th><th></th></tr></thead><tbody>
-      ${list.slice(0, 25).map((e) => `<tr><td>${esc(e.name)}${e.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(e.message || '')}</div></td><td>${esc(e.channel)}<div class="small">${esc(e.phone)}</div></td><td>${pill(e.status)}</td><td class="row-actions">
+      ${list.slice(0, 25).map((e) => `<tr><td>${esc(e.name)}${e.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(e.message || '')}</div></td><td>${esc(e.channel)}<div class="small">${esc(ph(e.phone))}</div></td><td>${pill(e.status)}</td><td class="row-actions">
         ${e.status === 'new' ? `<button class="btn" type="button" data-act="modal" data-kind="appointment" data-enquiry="${e.id}">${esc(cap(bookAct()))}</button>` : ''}
         <button class="btn-ghost" type="button" data-act="enq-status" data-id="${e.id}" data-status="${e.status === 'closed' ? 'new' : 'closed'}">${e.status === 'closed' ? 'Reopen' : 'Close'}</button>
         <button class="btn-danger" type="button" data-act="enq-del" data-id="${e.id}">Delete</button>
@@ -1458,7 +1469,7 @@ function frontAppt() {
 }
 function peopleTable(list, act) {
   if (!list.length) return '<p class="small">Nobody in this list.</p>';
-  return `<div class="scroll"><table><thead><tr><th>Name</th><th>Last ${esc(visitWord())}</th><th>Value</th><th></th></tr></thead><tbody>${list.slice(0, 25).map((p) => `<tr><td>${esc(p.name)}${p.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(p.phone)}</div></td><td>${esc(when(p.lastVisit))}</td><td>${inr(p.value)}</td><td class="row-actions"><button class="btn" type="button" data-act="${act}" data-id="${p.id}">Draft follow-up</button><button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-patient="${p.id}">Draft message</button></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr><th>Name</th><th>Last ${esc(visitWord())}</th><th>Value</th><th></th></tr></thead><tbody>${list.slice(0, 25).map((p) => `<tr><td>${esc(p.name)}${p.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(ph(p.phone))}</div></td><td>${esc(when(p.lastVisit))}</td><td>${inr(p.value)}</td><td class="row-actions"><button class="btn" type="button" data-act="${act}" data-id="${p.id}">Draft follow-up</button><button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-patient="${p.id}">Draft message</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function frontFollow() {
   const a = state.agents.find((x) => x.key === 'recall');
@@ -1472,8 +1483,8 @@ function frontFollow() {
   const enqs = hasFlow() ? [] : (state.enquiries || []).filter((e) => e.status === 'new' || e.status === 'open');
   const order = (l) => (l.due ? 0 : 1);
   const newRows = hasFlow()
-    ? leads.sort((x, y) => order(x) - order(y) || Date.parse(y.at) - Date.parse(x.at)).slice(0, 30).map((l) => `<tr><td><button class="link" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b></button>${l.optOut ? ' <span class="pill">Do not contact</span>' : ''}<div class="small">${esc(l.phone)} · ${esc(l.channel)}</div></td><td>${esc(l.stageName)}${l.due ? '<div class="small" style="color:#b42318">Follow-up due</div>' : ''}</td><td><span class="pill ${esc(l.category)}">${esc(cap(l.category))} ${l.score}</span></td><td class="row-actions">${l.optOut ? '' : `<button class="btn" type="button" data-act="modal" data-kind="msg" data-lead="${l.id}">Draft message</button>`}<button class="btn-ghost" type="button" data-act="lead-open" data-id="${l.id}">${esc(l.next.label || 'Open')}</button></td></tr>`).join('')
-    : enqs.slice(0, 30).map((e) => `<tr><td><b>${esc(e.name)}</b><div class="small">${esc(e.phone)} · ${esc(e.channel)}</div></td><td>${esc(e.message || '')}</td><td>${esc(when(e.at))}</td><td class="row-actions"><button class="btn" type="button" data-act="modal" data-kind="msg" data-enquiry="${e.id}">Draft message</button></td></tr>`).join('');
+    ? leads.sort((x, y) => order(x) - order(y) || Date.parse(y.at) - Date.parse(x.at)).slice(0, 30).map((l) => `<tr><td><button class="link" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b></button>${l.optOut ? ' <span class="pill">Do not contact</span>' : ''}<div class="small">${esc(ph(l.phone))} · ${esc(l.channel)}</div></td><td>${esc(l.stageName)}${l.due ? '<div class="small" style="color:#b42318">Follow-up due</div>' : ''}</td><td><span class="pill ${esc(l.category)}">${esc(cap(l.category))} ${l.score}</span></td><td class="row-actions">${l.optOut ? '' : `<button class="btn" type="button" data-act="modal" data-kind="msg" data-lead="${l.id}">Draft message</button>`}<button class="btn-ghost" type="button" data-act="lead-open" data-id="${l.id}">${esc(l.next.label || 'Open')}</button></td></tr>`).join('')
+    : enqs.slice(0, 30).map((e) => `<tr><td><b>${esc(e.name)}</b><div class="small">${esc(ph(e.phone))} · ${esc(e.channel)}</div></td><td>${esc(e.message || '')}</td><td>${esc(when(e.at))}</td><td class="row-actions"><button class="btn" type="button" data-act="modal" data-kind="msg" data-enquiry="${e.id}">Draft message</button></td></tr>`).join('');
   return `<p class="sub">${esc(a.d)}</p>
     <section><h2>New enquiries to follow up</h2>${newRows ? `<div class="scroll"><table><thead><tr><th>Name</th><th>${hasFlow() ? 'Stage' : 'Asked'}</th><th>${hasFlow() ? 'Score' : 'When'}</th><th></th></tr></thead><tbody>${newRows}</tbody></table></div>` : '<p class="small">No open enquiries. New ones appear here and in the Pipeline.</p>'}</section>
     <div class="split"><section><h2>${esc(Lb().recall || 'Gone quiet')}</h2>${peopleTable(lapsed, 'recall')}</section><section><h2>High value</h2>${peopleTable(high, 'recall')}</section></div>
@@ -1485,7 +1496,7 @@ function frontReviews() {
   const waOn = !!(state.whatsapp && state.whatsapp.configured);
   return `<p class="sub">Ask after a ${esc(visitWord())}. ${waOn ? 'Approving a draft sends the WhatsApp template. Opt-out is honoured.' : 'Each draft carries a WhatsApp click-to-chat link you open on your phone.'} Nothing goes out before you approve.</p>
     <div class="scroll"><table><thead><tr><th>Name</th><th>WhatsApp</th><th></th></tr></thead><tbody>
-      ${(state.patients || []).slice(0, 25).map((p) => `<tr><td>${esc(p.name)}${p.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(p.phone)}</div></td><td>${p.waOpt === 'out' ? 'Opted out' : p.waOpt === 'in' ? 'Opted in' : 'No opt-in yet'} <button class="linkbtn" type="button" data-act="wa-opt" data-id="${p.id}" data-status="${p.waOpt === 'in' ? 'out' : 'in'}">${p.waOpt === 'in' ? 'Opt out' : 'Opt in'}</button></td><td class="row-actions"><button class="btn" type="button" data-act="review" data-id="${p.id}">Ask for review</button><button class="btn-ghost" type="button" data-act="referral-one" data-id="${p.id}">Ask for referral</button></td></tr>`).join('')}
+      ${(state.patients || []).slice(0, 25).map((p) => `<tr><td>${esc(p.name)}${p.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(ph(p.phone))}</div></td><td>${p.waOpt === 'out' ? 'Opted out' : p.waOpt === 'in' ? 'Opted in' : 'No opt-in yet'} <button class="linkbtn" type="button" data-act="wa-opt" data-id="${p.id}" data-status="${p.waOpt === 'in' ? 'out' : 'in'}">${p.waOpt === 'in' ? 'Opt out' : 'Opt in'}</button></td><td class="row-actions"><button class="btn" type="button" data-act="review" data-id="${p.id}">Ask for review</button><button class="btn-ghost" type="button" data-act="referral-one" data-id="${p.id}">Ask for referral</button></td></tr>`).join('')}
     </tbody></table></div>
     <h2>Drafts</h2>${drafts.map(draftCard).join('') || '<p class="small">No review or referral drafts yet.</p>'}${rulesBox(a)}`;
 }
@@ -1494,7 +1505,7 @@ function social() {
   return `<h1>Social Media</h1><p class="sub">Plan posts for ${esc(state.biz || 'your business')}, draft festival posts in one click, and approve before anything is scheduled.</p>${festivalCalendar()}
     <h2>Draft a post</h2>
     <form class="form" data-act="social"><label class="wide">Topic<input name="topic" required maxlength="200" placeholder="${esc(Lb().example || 'What to say this week')}"></label><label>Put it on<input name="when" type="date" min="${esc(todayIST())}"></label><div class="wide">${netChecks('platforms')}</div><div style="align-self:end"><button class="btn" type="submit">Create draft</button></div></form>
-    <p class="small">Connect Instagram, Facebook Page, LinkedIn and X in Settings › Integrations. Chief publishes an approved post through the connected account and reports the real result.</p>
+    <p class="small">Connect Instagram, Facebook Page, LinkedIn and X in Settings › Integrations. Nothing is published until you approve a post. Approved posts go out through the connected account on their date, and you see the real result here. With no account connected, an approved post stays on the calendar.</p>
     ${scheduledPosts()}
     ${engagement()}
     ${(state.drafts || []).filter((d) => d.agent === 'social').map(draftCard).join('')}${rulesBox(a)}`;
@@ -1552,6 +1563,21 @@ function xShare(p) {
   return `<button class="btn" type="button" data-act="x-share" data-id="${esc(String(p.id))}" data-xshare="1" data-href="https://x.com/intent/post?text=${encodeURIComponent(xText(p))}" data-pic="${esc(pic)}">Post on X (free)</button>${pic ? `<a class="btn-ghost" href="${esc(pic)}" download target="_blank" rel="noopener">Save picture</a>` : ''}<span class="small" style="flex-basis:100%">${pic ? 'The picture is copied for you and X opens with the text ready: in X press Ctrl+V (⌘V on Mac) to attach the picture, then Post.' : 'X opens with the text ready: press Post.'} Free, no X app needed. For automatic posting, sign in to X in Settings › Integrations › X.</span>`;
 }
 let pollT = null;
+let apprPollT = null, apprSeen = -1;
+function pollApprovals() {
+  clearTimeout(apprPollT);
+  apprPollT = setTimeout(async () => {
+    try {
+      if (state && state.role && !document.hidden) {
+        const r = await api('/api/agents/approvals?status=pending&limit=1');
+        const now = (r && r.pending) || 0;
+        if (apprSeen !== -1 && now !== apprSeen) { const keep = document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName); if (!keep) { state = await api('/api/clinic'); render(); } }
+        apprSeen = now;
+      }
+    } catch { /* next time */ }
+    pollApprovals();
+  }, 5000);
+}
 function pollPublishing() { clearTimeout(pollT); pollT = null; if (!(state.posts || []).some((p) => p.publish && p.publish.status === 'publishing')) return; pollT = setTimeout(async () => { pollT = 'busy'; try { state = await api('/api/clinic'); render(); } catch { /* next time */ } pollPublishing(); }, 8000); }
 function askChief(text) {
   miniOpen = true; render();
@@ -1582,7 +1608,7 @@ function billing() {
 }
 function approvals() {
   const items = state.pending || [];
-  return `<h1>Approvals</h1><p class="sub">Every outbound draft waits here. Approve records your OK. Reject skips it.</p>
+  return `<h1>Approvals</h1><p class="sub">Every outbound draft waits here, from Chief, your agents and the dashboard. Approve records your OK. Reject skips it. Deciding here also updates the card in Chief.</p>
     ${items.map((d) => draftCard(d)).join('') || '<p class="small">Nothing is waiting.</p>'}`;
 }
 // ---- modal forms (validated before they are sent) ----
@@ -1609,8 +1635,8 @@ function modalHtml() {
     const enq = modal.enquiry ? (state.enquiries || []).find((e) => String(e.id) === String(modal.enquiry)) : null;
     title = cap(bookAct());
     body = `<form class="stack" data-act="add-appt" novalidate>
-      ${enq ? `<input type="hidden" name="enquiryId" value="${esc(enq.id)}"><p class="small">From the enquiry by <b>${esc(enq.name)}</b> ${enq.phone ? '(' + esc(enq.phone) + ')' : '(no phone yet)'}. They are added to your ${esc(Lb().who || 'people')} and the enquiry is marked booked.</p>`
-        : `<label>Who<select name="patientId" data-who><option value="">New person…</option>${people.length ? `<optgroup label="${esc(cap(Lb().who || 'people'))}">${opts(modal.patient || (people[0] && people[0].id))}</optgroup>` : ''}${(() => { const have = new Set(people.map((p) => String(p.phone || '').slice(-10)).filter(Boolean)); const ls = (state.enquiries || []).filter((e) => !e.patientId && !['booked', 'closed'].includes(e.status) && !(e.phone && have.has(String(e.phone).slice(-10)))); return ls.length ? `<optgroup label="Leads">${ls.slice(0, 50).map((e) => `<option value="e${e.id}">${esc(e.name)}${e.phone ? ' · ' + esc(e.phone) : ''} (lead)</option>`).join('')}</optgroup>` : ''; })()}</select></label>
+      ${enq ? `<input type="hidden" name="enquiryId" value="${esc(enq.id)}"><p class="small">From the enquiry by <b>${esc(enq.name)}</b> ${enq.phone ? '(' + esc(ph(enq.phone)) + ')' : '(no phone yet)'}. They are added to your ${esc(Lb().who || 'people')} and the enquiry is marked booked.</p>`
+        : `<label>Who<select name="patientId" data-who><option value="">New person…</option>${people.length ? `<optgroup label="${esc(cap(Lb().who || 'people'))}">${opts(modal.patient || (people[0] && people[0].id))}</optgroup>` : ''}${(() => { const have = new Set(people.map((p) => String(p.phone || '').slice(-10)).filter(Boolean)); const ls = (state.enquiries || []).filter((e) => !e.patientId && !['booked', 'closed'].includes(e.status) && !(e.phone && have.has(String(e.phone).slice(-10)))); return ls.length ? `<optgroup label="Leads">${ls.slice(0, 50).map((e) => `<option value="e${e.id}">${esc(e.name)}${e.phone ? ' · ' + esc(ph(e.phone)) : ''} (lead)</option>`).join('')}</optgroup>` : ''; })()}</select></label>
       <div class="newp" data-newp ${people.length && !modal.newPerson ? 'hidden' : ''}><label>Name<input name="newName" maxlength="60"></label><label>Phone<input name="newPhone" inputmode="numeric" maxlength="16" data-digits10 placeholder="10-digit mobile"></label></div>`}
       <div class="newp" data-needp ${enq && !(enq.phone || ((state.patients || state.people || []).find((x) => x.id === enq.patientId) || {}).phone) ? '' : 'hidden'}><label data-needp-label>Phone number (needed to book)<input name="fixPhone" inputmode="numeric" maxlength="16" data-digits10 placeholder="10-digit mobile"></label></div>
       ${whenFields('')}
@@ -1645,7 +1671,8 @@ function modalHtml() {
     const Pp = (state.people || state.patients || []).find((x) => String(x.id) === String(modal.patient));
     const who = L || E || Pp; const first = who ? realFirst(who.name) : 'there';
     const W = hasFlow() ? FW() : {};
-    const text = L ? `Hi ${first}, this is ${state.biz || 'us'}. Just checking in${L.req && L.req.need ? ' about ' + L.req.need : ''}. ${W.meet ? 'Would you like to ' + bookPhrase(W.meet) + ' this week?' : 'How can we help?'}` : E ? `Hi ${first}, thank you for contacting ${state.biz || 'us'}${E.message && !/\?/.test(E.message) && E.message.length < 80 ? ' about ' + E.message.replace(/[.\s]+$/, '') : ''}. When would be a good time to talk?` : `Hi ${first}, this is ${state.biz || 'us'}. It has been a while. Would you like to book your next ${visitWord()}?`;
+    const lw = L ? leadWants(L) : '', about = L ? ((lw && lw !== 'Not collected yet' ? lw : '') || L.interest || (L.req && L.req.need) || '') : '';
+    const text = L ? `Hi ${first}, this is ${state.biz || 'us'}. Following up on your enquiry${about ? ' about ' + about : ''}.${L.requestedTime ? ` You mentioned ${L.requestedTime}${W.meet ? ' for the ' + W.meet : ''}. Does that still work for you?` : W.meet ? ' Would you like to ' + bookPhrase(W.meet) + ' this week?' : ' How can we help?'}` : E ? `Hi ${first}, thank you for contacting ${state.biz || 'us'}${E.message && !/\?/.test(E.message) && E.message.length < 80 ? ' about ' + E.message.replace(/[.\s]+$/, '') : ''}. When would be a good time to talk?` : `Hi ${first}, this is ${state.biz || 'us'}. It has been a while. Would you like to book your next ${visitWord()}?`;
     title = 'Message to ' + (who ? who.name : '');
     body = !who ? '<p>That person is not on file.</p>' : `<form class="stack" data-act="msg-draft" novalidate>${L ? `<input type="hidden" name="leadId" value="${L.id}">` : ''}${E ? `<input type="hidden" name="enquiryId" value="${E.id}">` : ''}${Pp ? `<input type="hidden" name="patientId" value="${Pp.id}">` : ''}
       <p class="small">To ${esc(who.name)} · ${esc(who.phone || who.email || '')}. Edit the words; it waits in Approvals and goes out only when you approve it.</p>
@@ -1674,8 +1701,8 @@ function modalHtml() {
 // ---- Settings: one page, six tabs ----
 function settings() {
   if (tabs.settings === 'plan' || tabs.settings === 'reminders') tabs.settings = tabs.settings === 'plan' ? 'usage' : 'business';
-  const body = { business: setBusiness, ai: setAi, credits: setCredits, integrations: setIntegrations, domains: setDomains, usage: setUsage, privacy: setPrivacy }[tabs.settings] || setBusiness;
-  return `<h1>Settings</h1>${tabBar('settings', [['business', 'Business profile'], ['ai', 'AI & API key'], ['credits', 'AI credits'], ['integrations', 'Integrations'], ['domains', 'Domains'], ['usage', 'Usage'], ['privacy', 'Privacy & data']])}${body()}`;
+  const body = { business: setBusiness, ai: setAi, credits: setCredits, integrations: setIntegrations, domains: setDomains, usage: setUsage, approve: setAutoApprove, privacy: setPrivacy }[tabs.settings] || setBusiness;
+  return `<h1>Settings</h1>${tabBar('settings', [['business', 'Business profile'], ['ai', 'AI & API key'], ['credits', 'AI credits'], ['integrations', 'Integrations'], ['domains', 'Domains'], ['usage', 'Usage'], ['approve', 'Auto-approve'], ['privacy', 'Privacy & data']])}${body()}`;
 }
 function setCatalogue() {
   const rows = state.flow.catalogue || [], W = FW();
@@ -1731,8 +1758,12 @@ function setBusiness() {
       <div><button class="btn" type="submit">Save business profile</button></div>
     </form>`;
 }
+// QA 8 Dec 2026 (items 8/F): with AI included (credits), there is no key to add, no model names and no dollar costs
+const aiIncluded = () => !!(meta && meta.credits) && !((state && state.aiKey && state.aiKey.source) === 'own');
 function setAi() {
   const k = state.aiKey || { source: 'none' };
+  if (aiIncluded()) return `<div class="card stack" style="padding:14px"><b>AI</b><p class="small" role="status"><span class="pill approved">Included</span> AI is included in your plan and paid with credits. You don’t need an API key. See <button class="linkbtn" type="button" data-act="tab" data-screen="settings" data-tab="credits">Settings › AI credits</button> for your balance.</p>
+    <details><summary class="small">Use your own AI key instead (optional)</summary><form class="stack" data-act="ai-key" style="margin-top:8px">${aiKeyFields('settings')}<div><button class="btn" type="submit">Test & save</button></div></form></details></div>`;
   const using = k.source === 'own' ? `Connected: your own ${k.name} key (${k.hint}). Model: ${k.model}. ${k.label || ''}` : (k.label || 'No AI key yet. Agent calls stay off until you save one.');
   return `<form class="card stack" data-act="ai-key" style="padding:14px">
       <b>AI & API key</b>
@@ -1747,20 +1778,22 @@ const INTEGRATIONS = [
   ['gcal', 'Google Calendar', 'Put bookings on your calendar.'],
   ['cx:facebook', 'Facebook Page', 'Connect a Facebook Page. Personal profiles can’t be posted to by any tool (Meta’s rule). Posts are published as your Page. Facebook shows a small “Published by Composio” line only to Page admins, not to your followers; to show your own app name instead, add your own Meta app in Composio › Auth Configs › Facebook.'],
   ['cx:instagram', 'Instagram', 'Needs an Instagram Business or Creator account linked to a Facebook Page. Posts go through the official API.'],
-  ['cx:linkedin', 'LinkedIn', 'Posts text and picture as yourself (your company Page needs LinkedIn’s Community Management approval, then LINKEDIN_ORG_ID). Works through Composio: the app uploads the picture with LinkedIn’s own steps, posts it and checks the picture is on the post (a post without it is deleted). Your own LinkedIn app is optional.'],
-  ['cx:twitter', 'X (Twitter)', 'Posts with the picture, replies to comments and finds business posts, using your own X app (X blocks Composio’s shared one). At developer.x.com › your App › User authentication settings: OAuth 2.0 on, Type Web App, permissions Read and write, Callback URIs below, Website your domain. Copy the OAuth 2.0 Client ID and Secret into the server .env as X_CLIENT_ID and X_CLIENT_SECRET, restart, press Connect. X charges per post and per read (add credit under Billing). Free alternative: Post on X (free) on Social Media.'],
+  ['cx:linkedin', 'LinkedIn', 'Posts text and a picture as yourself, and checks the picture is on the post. Posting as your company Page needs LinkedIn’s approval first.'],
+  ['cx:twitter', 'X (Twitter)', 'Posts with the picture, replies to comments and finds business posts. X charges per post and per read. Free alternative: Post on X (free) on Social Media.'],
 ];
 let integ = null, integBusy = '', integMsg = {}, waq = null, waqPoll = 0;
 async function loadWaq() { try { waq = (await api('/api/channels/whatsapp-qr')).whatsapp_qr || {}; } catch (e) { waq = { error: e.message }; } return waq; }
 const OWN_ALIAS = { 'cx:twitter': 'x', 'cx:linkedin': 'li' };
 // LinkedIn with your own LinkedIn app: pictures go through LinkedIn's own upload (Composio's tool drops them)
 function liSetup() {
+  if (!((meUser && meUser.role === 'admin') || staffMe)) { const x0 = (integ && integ.li) || {}; return x0.own ? '<div class="small" style="margin-top:6px">✓ Your own LinkedIn app is set. Press Connect (or Reconnect) to use it.</div>' : ''; } // setup steps are for the administrator only (QA 8 Dec 2026, item 9)
   const x = (integ && integ.li) || {}, here = x.callback || (location.origin + '/api/connectors/callback');
   const live = 'https://phanindramalladi.online/api/connectors/callback';
   return `<div class="small" style="margin-top:6px">${x.own ? '✓ Your LinkedIn app is set (LINKEDIN_CLIENT_ID). Press Connect (or Reconnect) to use it.' : 'Optional: LinkedIn already posts pictures through Composio. If Composio cannot take the picture, use your own LinkedIn app: 1) linkedin.com/developers › Create app (link it to your company Page) › Products: add “Share on LinkedIn” and “Sign In with LinkedIn using OpenID Connect”. 2) Auth › Authorized redirect URLs: add the URLs below. 3) Copy Client ID and Primary Client Secret into the server .env as LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET, restart, press Connect.'} Redirect URLs: <code>${esc(here)}</code>${here === live ? '' : ` and <code>${esc(live)}</code>`}</div>`;
 }
 // X with your own X app: the two Callback URIs to register at developer.x.com (this computer + the live domain)
 function xSetupApi() {
+  if (!((meUser && meUser.role === 'admin') || staffMe)) return ''; // server setup steps are for the administrator only (QA 8 Dec 2026, item 9)
   const x = (integ && integ.x) || {}, here = x.callback || (location.origin + '/api/connectors/callback');
   const live = 'https://phanindramalladi.online/api/connectors/callback';
   return `<div class="small" style="margin-top:6px">${x.own ? '✓ Your X app is set (X_CLIENT_ID). ' : 'Your X app is not set yet: put X_CLIENT_ID and X_CLIENT_SECRET in the server .env and restart. '}In your X app add these Callback URIs exactly: <code>${esc(here)}</code>${here === live ? '' : ` and <code>${esc(live)}</code>`}</div>`;
@@ -1846,7 +1879,7 @@ function waCard() {
   else body = `<span class="pill pending">Not connected</span><p class="small">Link the WhatsApp number your business already uses. Free: no API and no per-message fees.</p>`;
   const btn = w.linked ? `<button class="btn-danger" type="button" data-act="wa-off">Disconnect</button>` : (w.available && !w.error ? `<button class="btn" type="button" data-act="wa-start" ${w.status === 'qr' ? 'disabled' : ''}>${w.status === 'qr' ? 'Waiting for scan…' : 'Connect with QR (free)'}</button>` : '');
   return `<div class="draft conn wa-card"><div><b>WhatsApp (your number)</b> <span class="pill">Free · QR</span>${body}<p class="small rnote">${esc(w.warning || '')}</p>
-      <details><summary class="small">Bulk marketing (official API, paid)</summary><p class="small">${api.configured ? 'Connected: ' + esc(api.provider === 'gupshup' ? 'Gupshup' : 'Meta Cloud API') + ', template ' + esc(api.template || '') + '. Used only when your own number is not linked.' : 'Not set up. For campaigns to many people at once, the official WhatsApp Business API (Meta Cloud API or Gupshup) is required. Meta charges per conversation and needs approved templates. Your administrator sets CLINIC_WA_PROVIDER and its keys on the server.'}</p></details></div>
+      <details><summary class="small">Bulk marketing (official API, paid)</summary><p class="small">${api.configured ? 'Connected: ' + esc(api.provider === 'gupshup' ? 'Gupshup' : 'Meta Cloud API') + ', template ' + esc(api.template || '') + '. Used only when your own number is not linked.' : 'Not set up. For campaigns to many people at once, the official WhatsApp Business API (Meta Cloud API or Gupshup) is required. Meta charges per conversation and needs approved templates. Ask AIdentify support to turn it on for your account.'}</p></details></div>
     <div class="actions">${btn}</div></div>`;
 }
 function connState(c) {
@@ -1854,6 +1887,23 @@ function connState(c) {
   if (c.status === 'ready') return '<span class="pill approved">' + esc(c.label || 'Ready') + '</span>';
   if (c.status === 'placeholder') return '<span class="pill">Coming soon</span>';
   return '<span class="pill pending">' + esc(c.label || 'Needs credentials') + '</span>';
+}
+// QA 8 Dec 2026 (item 6): no "Always allow" on approval cards. Auto-approve is OFF by default; the owner can turn it on here
+// for one exact kind of action (e.g. "send a booking reminder to Ravi"), with a tick that says it will go out without asking.
+let autoRules = null;
+function setAutoApprove() {
+  if (!autoRules) { autoRules = { loading: true, rules: [] }; api('/api/agents/rules').then((r) => { autoRules = { rules: r.rules || [] }; render(); }).catch(() => { autoRules = { rules: [], err: true }; render(); }); }
+  const R0 = autoRules.rules || [], on = R0.filter((r) => r.decision === 'allow' && r.optIn), other = R0.filter((r) => !(r.decision === 'allow' && r.optIn));
+  const lab = (r) => (r.decision === 'never' ? 'Never' : r.decision === 'allow' ? 'Asks first (turned off: auto-approve was never switched on here)' : 'Ask first');
+  return `<p class="sub">Auto-approve is <b>off</b> by default: every message, post and payment waits in Approvals for your OK. You can switch it on for one exact kind of action below. You can turn it off again any time.</p>
+    <div class="card stack" style="padding:16px"><h2 style="margin-top:0">Auto-approved actions</h2>
+      ${autoRules.loading ? '<p class="small">Loading…</p>' : on.length ? on.map((r) => `<div class="row-actions" style="justify-content:space-between"><span>Chief may <b>${esc(r.action)}</b> without asking</span><button class="btn-ghost" type="button" data-act="auto-del" data-id="${esc(r.id)}">Turn off</button></div>`).join('') : '<p class="small">None. Everything asks you first.</p>'}
+      ${other.length ? `<h3>Other rules</h3>${other.map((r) => `<div class="row-actions" style="justify-content:space-between"><span>When Chief wants to <b>${esc(r.action)}</b>: ${esc(lab(r))}</span><button class="btn-ghost" type="button" data-act="auto-del" data-id="${esc(r.id)}">Remove</button></div>`).join('')}` : ''}
+    </div>
+    <form class="card stack" style="padding:16px" data-act="auto-add" novalidate><h2 style="margin-top:0">Turn on auto-approve for one action</h2>
+      <label>Action (be specific)<input name="action" maxlength="200" required placeholder="send the appointment reminder to a customer"></label>
+      <label class="check"><input type="checkbox" name="optin" value="1"> I understand this will go out without asking me first.</label>
+      <div class="row-actions"><button class="btn" type="submit">Turn on</button></div></form>`;
 }
 function setPrivacy() {
   const who = Lb().who || 'people';
@@ -2124,7 +2174,7 @@ function crmPipeline() {
   const leads = ((state.flow && state.flow.leads) || []).filter((l) => l.stage !== 'lost');
   const cols = PIPE_COLS().map(([k, title, stages]) => {
     const list = leads.filter((l) => stages.includes(l.stage));
-    return `<section class="pipe-col" aria-label="${esc(title)}"><h3>${esc(title)} <span class="small">${list.length}</span></h3>${list.slice(0, 40).map((l) => `<button class="pipe-card" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b>${l.demo ? ' <span class="pill">SAMPLE</span>' : ''}<span class="small">${esc(l.channel || '')}${l.phone ? ' · ' + esc(l.phone) : ''}</span>${l.message ? `<span class="small">“${esc(String(l.message).slice(0, 80))}”</span>` : ''}${l.due ? '<span class="small" style="color:#b42318">Follow-up due</span>' : ''}</button>`).join('') || '<p class="small">None</p>'}</section>`;
+    return `<section class="pipe-col" aria-label="${esc(title)}"><h3>${esc(title)} <span class="small">${list.length}</span></h3>${list.slice(0, 40).map((l) => `<button class="pipe-card" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b>${l.demo ? ' <span class="pill">SAMPLE</span>' : ''}<span class="small">${esc(l.channel || '')}${l.phone ? ' · ' + esc(ph(l.phone)) : ''}</span>${l.message ? `<span class="small">“${esc(String(l.message).slice(0, 80))}”</span>` : ''}${l.due ? '<span class="small" style="color:#b42318">Follow-up due</span>' : ''}</button>`).join('') || '<p class="small">None</p>'}</section>`;
   }).join('');
   const lost = ((state.flow && state.flow.leads) || []).filter((l) => l.stage === 'lost').length;
   return `<p class="sub">Every lead of ${esc(state.biz || 'your business')}. Website chats and form enquiries start in <b>New enquiry</b>. Open a card to move it on, ${esc(bookAct().toLowerCase())} or draft a message.</p>
@@ -2147,7 +2197,7 @@ function crmInbox() {
     <div class="row-actions"><button class="btn-ghost" type="button" data-act="inbox-refresh">Refresh</button><button class="btn-ghost" type="button" data-act="sitechat-toggle" data-on="${ai ? '0' : '1'}">${ai ? 'Turn website chat AI off' : 'Turn website chat AI on'}</button></div>`;
   if (inbox.error) return head + `<p class="err">${esc(inbox.error)}</p>`;
   if (!list.length) return head + '<p class="small">No conversations yet. When someone uses the chat on your website, it shows here.</p>';
-  return head + list.map((c) => `<details class="inbox-c"${c === list[0] ? ' open' : ''}><summary><b>${esc(c.name)}</b> <span class="small">${esc(c.channel)}${c.phone ? ' · ' + esc(c.phone) : ''} · ${esc(when(new Date(c.at).toISOString()))}</span></summary>
+  return head + list.map((c) => `<details class="inbox-c"${c === list[0] ? ' open' : ''}><summary><b>${esc(c.name)}</b> <span class="small">${esc(c.channel)}${c.phone ? ' · ' + esc(ph(c.phone)) : ''} · ${esc(when(new Date(c.at).toISOString()))}</span></summary>
     <div class="inbox-log">${c.messages.map((m) => `<div class="im ${m.dir}"><span>${esc(m.body)}</span><small>${m.dir === 'out' ? (m.ai ? 'AI' : 'Team') : 'Visitor'} · ${esc(when(new Date(m.at).toISOString()))}</small></div>`).join('')}</div>
     <div class="row-actions">${c.leadId ? `<button class="btn" type="button" data-act="lead-open" data-id="${c.leadId}">Open lead</button><button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-lead="${c.leadId}">Draft message</button>` : c.patientId ? `<button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-patient="${c.patientId}">Draft message</button>` : ''}${c.patientId ? `<button class="btn-ghost" type="button" data-act="modal" data-kind="appointment" data-patient="${c.patientId}">${esc(bookAct())}</button>` : ''}</div></details>`).join('');
 }
@@ -2168,12 +2218,12 @@ function crm() {
       ${inv.slice(0, 5).map((i) => `<p class="small">${esc(i.number)} · ${inr(i.total)} · ${esc(i.state)}</p>`).join('')}
       <div class="row-actions"><button class="btn" type="button" data-act="modal" data-kind="appointment" data-patient="${r.id}">${esc(bookAct())}</button><button class="btn-ghost" type="button" data-act="recall" data-id="${r.id}">Draft follow-up</button><button class="btn-ghost" type="button" data-act="review" data-id="${r.id}">Ask for review</button></div>`;
   };
-  return `${bar}<p class="sub">Every ${esc(Lb().whoSingular || 'customer')} and lead of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices and what they owe. Website chats are in Inbox; leads by stage in Pipeline.</p>
+  return `${bar}<p class="sub">${/^leads?$/i.test(Lb().whoSingular || '') ? 'Every lead' : 'Every ' + esc(Lb().whoSingular || 'customer') + ' and lead'} of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices and what they owe. Website chats are in Inbox; leads by stage in Pipeline.</p>
     <div class="primary-row"><button class="btn big" type="button" data-act="modal" data-kind="enquiry">+ New enquiry</button><button class="btn big" type="button" data-act="modal" data-kind="appointment" data-new="1">+ New ${esc(Lb().whoSingular || 'customer')}</button></div>
     <label class="crm-search">Search<input data-crm-q value="${esc(crmQ)}" placeholder="Name, phone or email" autocomplete="off"></label>
     <p class="small">${rows.length} of ${all.length} contacts</p>
     <div class="scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Source</th><th>Last activity</th></tr></thead><tbody>
-      ${rows.slice(0, 50).map((r) => `<tr><td><details><summary><b>${esc(r.name)}</b>${r.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(r.phone)}${r.email ? ' · ' + esc(r.email) : ''}</div></summary>${hist(r)}</details></td><td>${pill(r.type === 'Lead' ? 'new' : 'booked').replace(/>[^<>]*</, '>' + esc(r.type) + '<')}</td><td>${esc(r.source)}</td><td>${esc(when(r.last))}</td></tr>`).join('') || `<tr><td colspan="4">${all.length ? 'Nobody matches that search.' : 'No contacts yet. Add your first enquiry, or import a CSV in Settings › Privacy & data.'}</td></tr>`}
+      ${rows.slice(0, 50).map((r) => `<tr><td><details><summary><b>${esc(r.name)}</b>${r.demo ? ' <span class="pill">SAMPLE</span>' : ''}<div class="small">${esc(ph(r.phone))}${r.email ? ' · ' + esc(r.email) : ''}</div></summary>${hist(r)}</details></td><td>${pill(r.type === 'Lead' ? 'new' : 'booked').replace(/>[^<>]*</, '>' + esc(r.type) + '<')}</td><td>${esc(r.source)}</td><td>${esc(when(r.last))}</td></tr>`).join('') || `<tr><td colspan="4">${all.length ? 'Nobody matches that search.' : 'No contacts yet. Add your first enquiry, or import a CSV in Settings › Privacy & data.'}</td></tr>`}
     </tbody></table></div>${rows.length > 50 ? '<p class="small">Showing the first 50. Search to narrow the list.</p>' : ''}`;
 }
 // Skills: standing instructions the owner teaches the team once. Every draft follows them.
@@ -2307,7 +2357,7 @@ function guidePage() {
     <div class="scroll"><table><tbody>
       <tr><td><b>Dashboard</b></td><td>Revenue, payments due, today’s ${esc(plural(v))} and open enquiries.</td></tr>
       <tr><td><b>Front Desk</b></td><td>${hasFlow() ? 'The lead pipeline' : 'Enquiries'}, ${esc(plural(v))}, follow-ups, reviews and referrals.</td></tr>
-      <tr><td><b>CRM</b></td><td>Every ${esc(one)} and lead with their history.</td></tr>
+      <tr><td><b>CRM</b></td><td>${/^leads?$/i.test(one) ? 'Every lead' : 'Every ' + esc(one) + ' and lead'} with their history.</td></tr>
       <tr><td><b>Social Media</b></td><td>Festival calendar and post drafts. Tick the networks, then draft.</td></tr>
       <tr><td><b>Billing & Invoicing</b></td><td>Invoices, payment links, reminders.</td></tr>
       <tr><td><b>Approvals</b></td><td>Nothing is sent or posted until you approve it here.</td></tr>
@@ -2354,10 +2404,10 @@ function setCredits() {
     </section>
     <h3 class="cred-h">Recent use</h3>
     <ul class="cred-list">${rows || '<li><div><b>Nothing yet</b><span class="small">Your free credits and every AI job show up here.</span></div></li>'}</ul>
-    <details class="cred-more"><summary>Choose the AI model (optional)</summary>
+    ${aiIncluded() && !((meUser && meUser.role === 'admin') || staffMe) ? '' : `<details class="cred-more"><summary>Choose the AI model (optional)</summary>
       <p class="small">Auto is best for most people: it picks the cheapest model that can do each job. A fixed model is used for everything, and pricier models use more credits.</p>
       <label>Model<select data-change="credits-model" aria-label="AI model">${(c.models || []).map((m) => `<option value="${esc(m.id)}" ${m.id === c.model ? 'selected' : ''}>${esc(m.name)}${m.perMessage != null ? ` · about ${credN(m.perMessage)} credits a message` : ''}</option>`).join('')}</select></label>
-    </details>`;
+    </details>`}`;
 }
 // Usage: counted from every AI call this account made, plus what the provider itself reports for the key.
 let usageLive = null, usageBusy = false;
@@ -2375,6 +2425,14 @@ function setUsage() {
   if (!usageLive) { loadUsage(); return '<p class="small">Loading usage…</p>'; }
   if (usageLive.error) return `<p class="err">${esc(usageLive.error)}</p><button class="btn-ghost" type="button" data-act="usage-refresh">Try again</button>`;
   const u = usageLive.usage || {}, p = usageLive.provider || {}, k = usageLive.aiKey || {};
+  if (aiIncluded()) { // one story: AI is included and paid with credits. No key, no model names, no dollars.
+    const runs = (u.runs || []).slice(0, 25).map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(when(r.at))}</td></tr>`).join('');
+    const byA1 = (u.byAgent || []).filter((r) => r.calls).map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.calls)}</td></tr>`).join('');
+    return `<h2>AI usage</h2><p class="sub">AI is included in your plan and paid with credits. Your balance and recharges are in <button class="linkbtn" type="button" data-act="tab" data-screen="settings" data-tab="credits">Settings › AI credits</button>. <button class="btn-ghost" type="button" data-act="usage-refresh">Refresh</button></p>
+    <div class="kpis"><div class="tile"><div class="k">AI jobs this month</div><div class="v">${esc(u.calls || 0)}</div><div class="hint">Chief and every agent</div></div></div>
+    ${byA1 ? `<h2>By agent</h2><div class="scroll"><table><thead><tr><th>Agent</th><th>AI jobs</th></tr></thead><tbody>${byA1}</tbody></table></div>` : ''}
+    <h2>Recent AI jobs</h2><div class="scroll"><table><thead><tr><th>Who used it</th><th>When</th></tr></thead><tbody>${runs || '<tr><td colspan="2">No AI jobs yet this month. Ask Chief a question or draft a post, then press Refresh.</td></tr>'}</tbody></table></div>`;
+  }
   const usd = (n) => (n == null ? '-' : '$' + Number(n).toFixed(4));
   const rows = (u.runs || []).slice(0, 25).map((r) => `<tr><td>${esc(r.name)}<div class="small">${esc(when(r.at))}${r.model ? ' · ' + esc(r.model) : ''}</div></td><td>${esc(Number(r.tokensIn).toLocaleString('en-IN'))}</td><td>${esc(Number(r.tokensOut).toLocaleString('en-IN'))}</td><td>${inr(r.costInr)}<div class="small">${usd(r.costUsd)} · ${r.exact ? 'exact, from OpenRouter' : 'estimate'}</div></td></tr>`).join('');
   const byA = (u.byAgent || []).filter((r) => r.calls).map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.calls)}</td><td>${esc(Number(r.tokensIn + r.tokensOut).toLocaleString('en-IN'))}</td><td>${inr(r.costInr)}</td></tr>`).join('');
@@ -2422,8 +2480,13 @@ function destLine(d) {
   if (d.delivery) return `<p class="small"><b>${d.delivery.status === 'sent' ? '✓ Sent' : d.delivery.status === 'blocked' ? 'Not sent' : 'Not sent automatically'}</b>${d.delivery.at ? ' · ' + esc(when(new Date(d.delivery.at).toISOString())) : ''}</p>`;
   if (d.status !== 'pending') return '';
   if (d.internal) return `<p class="small">Approving sends this note ${t.channel === 'email' ? 'by email to <b>' + esc(t.to) + '</b>' : t.channel === 'whatsapp' ? 'to your own WhatsApp' : 'nowhere automatically: connect Gmail in Settings › Integrations to have it emailed to you'}.</p>`;
-  return `<p class="small">${t.channel === 'whatsapp' ? 'Approving sends this on <b>WhatsApp</b> to ' + esc(t.name || '') + ' (+' + esc(t.phone) + ') from your own number.' : t.channel === 'email' ? 'Approving sends this by <b>email</b> to ' + esc(t.email) + ' from your Gmail.' : '<b>Approving will not send this automatically.</b> ' + (t.phone || t.email ? 'Connect WhatsApp (free QR) or Gmail in <button class="linkbtn" type="button" data-act="go" data-screen="settings" data-tab="integrations">Settings › Integrations</button>, or use the link below.' : 'There is no phone or email on file for this person.')}</p>`;
+  return `<p class="small">${t.channel === 'whatsapp' ? 'Approving sends this on <b>WhatsApp</b> to ' + esc(t.name || '') + ' (' + esc(ph(t.phone)) + ') from your own number.' : t.channel === 'email' ? 'Approving sends this by <b>email</b> to ' + esc(t.email) + ' from your Gmail.' : '<b>Approving will not send this automatically.</b> ' + (t.phone || t.email ? 'Connect WhatsApp (free QR) or Gmail in <button class="linkbtn" type="button" data-act="go" data-screen="settings" data-tab="integrations">Settings › Integrations</button>, or use the link below.' : 'There is no phone or email on file for this person.')}</p>`;
 }
+// QA 8 Dec 2026 (item 4): a draft that still has a [placeholder] can't be approved until it is edited
+const phOf = (d) => !!(window.ChiefGuard && ChiefGuard.hasPlaceholder([d.title, d.body, d.subject].filter(Boolean).join('\n')));
+const phWarn = (d) => (phOf(d) ? '<p class="err" role="alert">This draft still has a [placeholder]. Replace it with the real detail (or delete that phrase), save the edit, then approve.</p>' : '');
+// QA 8 Dec 2026 (item 22): Indian numbers read as +91 90000 00001 (stored digits stay the same)
+function ph(v) { const raw = String(v == null ? '' : v); if (!raw) return ''; const f = window.ChiefGuard ? ChiefGuard.fmtPhoneIN(raw) : ''; return f || raw; }
 function draftCard(d) {
   const link = String(d.waLink || '').startsWith('https://wa.me/') ? d.waLink : '';
   return `<article class="draft"><b>${esc(d.title)}</b> ${pill(d.status)} ${d.demo?'<span class="pill">DEMO</span>':''}
@@ -2431,7 +2494,7 @@ function draftCard(d) {
     ${destLine(d)}
     ${d.waStatus?`<p class="small">WhatsApp ${esc(d.waStatus)}${d.waProvider?' · '+esc(d.waProvider):''}.</p>`:''}
     ${(link || (d.dest && d.dest.email)) && d.status !== 'rejected' ? `<p class="small">Send it yourself: ${link?`<a class="link" href="${esc(link)}" target="_blank" rel="noopener">WhatsApp link</a>`:''}${link && d.dest && d.dest.email ? ' · ' : ''}${d.dest && d.dest.email ? `<a class="link" href="mailto:${esc(d.dest.email)}?subject=${encodeURIComponent((d.title || 'A message').replace(/ for .*$/, '') + ' from ' + (state.biz || ''))}&body=${encodeURIComponent(d.body)}">Email link</a>` : ''}</p>` : ''}
-    ${d.status==='pending'?`<form data-act="edit-draft"><input type="hidden" name="id" value="${d.id}"><textarea name="body" rows="3">${esc(d.body)}</textarea><div class="row-actions" style="margin-top:8px"><button class="btn-ghost" type="submit">Save edit</button><button class="btn" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="approve">Approve</button><button class="btn-danger" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="reject">Reject</button></div></form>`:''}
+    ${d.status==='pending'?`${phWarn(d)}<form data-act="${d.ext ? 'edit-appr' : 'edit-draft'}" class="draft-edit"><input type="hidden" name="id" value="${esc(String(d.ext ? d.approvalId : d.id))}">${d.ext && d.editable === false ? '' : `<textarea name="body" class="grow" rows="${Math.min(18, Math.max(4, String(d.body || '').split('\n').length + 1))}" aria-label="Edit before approving">${esc(d.body)}</textarea>`}<div class="row-actions" style="margin-top:8px"><button class="btn-ghost" type="submit">Save edit</button>${phOf(d) ? '' : `<button class="btn" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="approve">Approve</button>`}<button class="btn-danger" type="button" data-act="decide" data-id="${esc(d.approvalId)}" data-decision="reject">Reject</button></div></form>`:''}
     ${d.result?`<p class="small">${esc(d.result)}</p>`:''}
   </article>`;
 }
@@ -2480,7 +2543,7 @@ function festivalCalendar() {
       <span class="small cal-src">${esc(src)}</span></div>
     <div class="cal" role="grid" aria-label="${esc(monthName)} festival calendar">
       ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => `<div class="cal-w">${w}</div>`).join('')}${cells.join('')}</div>
-    <p class="small">Click a festival, tick the networks you want (Instagram, Facebook, LinkedIn, X or Select all), and one version is drafted for each, in your voice. They wait in Approvals. Approving only puts them on this calendar. Nothing is published.</p>
+    <p class="small">Click a festival, tick the networks you want (Instagram, Facebook, LinkedIn, X or Select all), and one version is drafted for each, in your voice. They wait in Approvals. Nothing is published until you approve. When you approve, the post goes out through your connected account on its date; with no account connected it stays on this calendar.</p>
     ${upcoming.length ? `<h3 class="fest-h">Coming up in ${esc(monthName)}</h3><div class="fest-list">${upcoming.map((f) => `<div class="fest-row"><div><b>${esc(f.name)}</b><div class="small">${esc(new Date(f.date + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }))}${f.kind === 'public' ? ' · public holiday' : ''}</div></div>
       ${drafted(f) ? '<span class="pill">Drafted</span>' : `<button class="btn" type="button" data-act="modal" data-kind="festival" data-date="${esc(f.date)}" data-name="${esc(f.name)}">Draft festival posts</button>`}</div>`).join('')}</div>` : ''}`;
 }
@@ -2516,10 +2579,17 @@ function botModeKey() { return 'aaas_bot_mode:' + ((state && state.account) || '
 function readBot() { try { return localStorage.getItem(botModeKey()) === '1'; } catch (e) { return false; } }
 function writeBot(on) { try { localStorage.setItem(botModeKey(), on ? '1' : '0'); } catch (e) {} }
 // Bot Mode shows the main AIdentify workplace (http://host/) signed in with this clinic session.
-function botSrc() {
-  const email = (state && state.account) || '';
-  return '/app?bot=1#as_auth=' + encodeURIComponent(token) + '&em=' + encodeURIComponent(email) + '&bot=1';
-}
+// QA 8 Dec 2026 (item 17): never put the login token or the email in a URL. The frame loads a plain address and asks
+// this page for the session over postMessage; only a same-origin frame that this page created gets an answer.
+function botSrc() { return '/app?bot=1'; }
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || d.type !== 'aid-auth-req' || e.origin !== location.origin || !token) return;
+  const ours = [...document.querySelectorAll('iframe')].some((f) => f.contentWindow === e.source);
+  if (!ours) return;
+  const email = (state && state.account) || (staffMe && staffMe.email) || '';
+  e.source.postMessage({ type: 'aid-auth', token, em: email }, location.origin);
+});
 // Mini Chief: the workplace Chief of Staff orchestrator (same as Bot Mode) in a small panel.
 // Lives outside #root so re-renders on the dashboard do not reload the conversation.
 const MINI_EXPAND = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
@@ -2531,7 +2601,7 @@ function setMiniFull(m, on) {
   b.title = on ? 'Exit full screen' : 'Full screen';
   b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
-function miniSrc() { return botSrc().replace('/app?bot=1#', '/app?bot=1&mini=1#'); }
+function miniSrc() { return '/app?bot=1&mini=1'; }
 function dropMini() { const m = document.getElementById('chiefMini'); if (m) m.remove(); }
 function miniEl() {
   let m = document.getElementById('chiefMini');
@@ -2691,6 +2761,7 @@ async function reload() {
   if (!state.role) screen = 'profile';
   render();
   if ((state.posts || []).some((p) => p.publish && p.publish.status === 'publishing') && !pollT) pollPublishing();
+  if (!apprPollT) pollApprovals();
 }
 async function act(name, el) {
   try {
@@ -2774,6 +2845,8 @@ async function act(name, el) {
     }
     if (name === 'dup-add') { modal.dupOk = true; const fm = root.querySelector('form[data-act="add-enq"]'); if (fm) return act('add-enq', fm); return; }
     if (name === 'inv-line') { const fm = el.closest('form'), f = Object.fromEntries(new FormData(fm).entries()), lines = []; for (let k = 0; f['desc_' + k] !== undefined; k++) lines.push({ desc: f['desc_' + k], qty: f['qty_' + k], rate: f['rate_' + k] }); lines.push({ desc: '', qty: 1, rate: '' }); modal.lines = lines; render(); return; }
+    if (name === 'auto-add') { const f = Object.fromEntries(new FormData(el).entries()); if (!String(f.action || '').trim()) { flash('Describe the action first.'); return; } if (!f.optin) { flash('Tick the box to confirm. Auto-approve stays off until you do.'); return; } try { const r = await api('/api/agents/rules', { action: f.action, decision: 'allow', optIn: true }); autoRules = { rules: r.rules || [] }; flash('Auto-approve turned on for that action.'); } catch (e) { flash(e.message); } render(); return; }
+    if (name === 'auto-del') { try { const r = await api('/api/agents/rules/delete', { id: el.dataset.id }); autoRules = { rules: r.rules || [] }; flash('Turned off.'); } catch (e) { flash(e.message); } render(); return; }
     if (name === 'copy') { try { await navigator.clipboard.writeText(el.dataset.text); flash('Copied.'); } catch { prompt('Copy this:', el.dataset.text); } return; }
     if (name === 'enq-filter') { enqFilter = el.dataset.f; render(); return; }
     if (name === 'lead-filter') { leadFilter = el.dataset.f; render(); return; }
@@ -3149,7 +3222,7 @@ async function act(name, el) {
       if (!nets.length) throw new Error('Tick at least one social network.');
       const f = modal || {};
       const r = await api('/api/clinic/social/festival', { date: f.date, name: f.name, platforms: nets });
-      modal = null; flash(r.existing ? f.name + ' posts were already drafted.' : f.name + ' posts drafted for ' + nets.join(', ') + '. They wait in Approvals. Nothing is published.');
+      modal = null; flash(r.existing ? f.name + ' posts were already drafted.' : f.name + ' posts drafted for ' + nets.join(', ') + '. They wait in Approvals. Nothing is published until you approve.');
     }
     else if (name === 'social') { const fd = new FormData(el), f = Object.fromEntries(fd.entries()); f.platforms = fd.getAll('platforms'); if (!f.platforms.length) throw new Error('Tick at least one social network.'); if (R.nonsense(f.topic)) throw new Error('Write the topic in real words.'); if (f.when) f.when = new Date(f.when + 'T09:00:00+05:30').toISOString(); await api('/api/clinic/social/draft', f); flash('Post drafted. It waits for approval.'); }
     else if (name === 'referral-one') { await api('/api/clinic/referrals/draft', { patientId: Number(el.dataset.id) }); flash('Referral message drafted. It waits in Approvals.'); }
@@ -3165,6 +3238,11 @@ async function act(name, el) {
     else if (name === 'tone-reset') { await api('/api/clinic/tone/reset', {}); flash('Learned tone cleared. Later drafts use the standard wording.'); }
     else if (name === 'pause') { const a = state.agents.find((x) => x.key===el.dataset.key); await api('/api/clinic/agent', { key:el.dataset.key, paused:!a.paused }); }
     else if (name === 'edit-draft') { const f = Object.fromEntries(new FormData(el).entries()); await api('/api/clinic/drafts/edit', { id:Number(f.id), body:f.body }); flash('Draft updated.'); }
+    else if (name === 'edit-appr') { // a draft from Chief or an agent: the same edit as in Chief (approvals queue)
+      const f = Object.fromEntries(new FormData(el).entries()), d = (state.pending || []).find((x) => x.approvalId === f.id) || {};
+      const field = d.kind === 'email' ? 'body' : d.kind === 'social' ? 'text' : 'request';
+      await api('/api/agents/approval/edit', { id: f.id, [field]: f.body }); flash('Draft updated.');
+    }
     else if (name === 'decide') {
       const r = await api('/api/clinic/decide', { id:el.dataset.id, decision:el.dataset.decision });
       const result = (r.approval && r.approval.result) || '';
@@ -3433,6 +3511,7 @@ root.addEventListener('paste', (e) => { if (e.target && e.target.name === 'key' 
 root.addEventListener('submit', (e) => { const f = e.target.closest('form[data-act]'); if (!f) return; e.preventDefault(); window.__submitter = e.submitter || null; act(f.dataset.act, f); });
 root.addEventListener('change', (e) => { const t = e.target; if (t && t.dataset && t.dataset.change) act(t.dataset.change, t); });
 root.addEventListener('input', (e) => { if (e.target.id === 'chatIn') chatDraft = e.target.value; });
+root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('textarea.grow') && !CSS.supports('field-sizing', 'content')) { t.style.height = 'auto'; t.style.height = Math.min(window.innerHeight * 0.7, t.scrollHeight + 4) + 'px'; } });
 root.addEventListener('change', (e) => { const t = e.target; if (t && t.matches && t.matches('[data-svc-pick]')) { const fm = t.closest('form'), o = fm.querySelector('[data-svc-other]'); if (o) o.hidden = t.value !== '__other'; const fee = t.selectedOptions[0] && t.selectedOptions[0].dataset.fee, fi = fm.querySelector('input[name=fee]'); if (fee && fi) fi.value = fee; if (t.value === '__other') { const i = fm.querySelector('input[name=serviceOther]'); if (i) i.focus(); } } });
 root.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('[data-digits10]')) { let d = t.value.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); d = d.slice(0, 10); if (d !== t.value) t.value = d; } });
 (async () => {
