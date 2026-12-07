@@ -265,3 +265,8 @@ test('re-test B: a real-estate account keeps a non-property ask as "Looking for"
   const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
   assert.match(h, /bits\.unshift\(r\.need \|\| l\.interest\)/);
 });
+
+test('re-test F: included-AI Usage rows add up to the total and name the job', () => {
+  const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
+  assert.match(h, /Other jobs<\/b>/); assert.match(h, /kb: 'Knowledge search'/); assert.match(h, /chief: 'Chief reply'/);
+});

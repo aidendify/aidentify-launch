@@ -3,6 +3,10 @@
 All notable changes to AaaS are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## 2.20.4 — 8 Dec 2026
+
+- #8 / re-test F: Settings › Usage for included-AI accounts lists jobs by name (Chief reply, Knowledge search, Website build…), shows times in IST, and the rows add up to the monthly total ("Other jobs" covers the rest).
+
 ## 2.20.3 — 8 Dec 2026
 
 - #23: the live "Chief is reading your message" step is written before the records are read, so the who-is-working line shows in about a second (was ~4 s to the first step). Full Chief reply for the Ravi enquiry measured at 8.3–9.0 s on staging (was 24.7 s).

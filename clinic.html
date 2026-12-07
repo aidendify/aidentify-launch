@@ -2436,12 +2436,17 @@ function setUsage() {
   if (usageLive.error) return `<p class="err">${esc(usageLive.error)}</p><button class="btn-ghost" type="button" data-act="usage-refresh">Try again</button>`;
   const u = usageLive.usage || {}, p = usageLive.provider || {}, k = usageLive.aiKey || {};
   if (aiIncluded()) { // one story: AI is included and paid with credits. No key, no model names, no dollars.
-    const runs = (u.runs || []).slice(0, 25).map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(when(r.at))}</td></tr>`).join('');
-    const byA1 = (u.byAgent || []).filter((r) => r.calls).map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.calls)}</td></tr>`).join('');
+    // QA 8 Dec 2026 (item 8 / re-test F): each job says what it was, the agent rows add up to the total, times in IST
+    const JOB = { chief: 'Chief reply', kb: 'Knowledge search', website: 'Website build', site: 'Website build', social: 'Social post', followup: 'Follow-up draft', recall: 'Follow-up draft', reviews: 'Review request', insights: 'Weekly summary', billing: 'Invoice', front: 'Front Desk reply', image: 'Picture for a post' };
+    const job = (r) => JOB[String(r.agent || r.name || '').toLowerCase()] || (String(r.name || '').length > 2 ? r.name + ' job' : 'AI job');
+    const at = (t) => { const d = new Date(Number(t) || Date.parse(t)); return isNaN(d) ? '' : d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST'; };
+    const runs = (u.runs || []).slice(0, 25).map((r) => `<tr><td>${esc(job(r))}</td><td>${esc(at(r.at))}</td></tr>`).join('');
+    const ag = (u.byAgent || []).filter((r) => r.calls), sumA = ag.reduce((a, r) => a + Number(r.calls || 0), 0), rest = Math.max(0, Number(u.calls || 0) - sumA);
+    const byA1 = ag.map((r) => `<tr><td><b>${esc(job(r))}</b></td><td>${esc(r.calls)}</td></tr>`).join('') + (rest ? `<tr><td><b>Other jobs</b> <span class="small">(website, drafts, summaries)</span></td><td>${rest}</td></tr>` : '');
     return `<h2>AI usage</h2><p class="sub">AI is included in your plan and paid with credits. Your balance and recharges are in <button class="linkbtn" type="button" data-act="tab" data-screen="settings" data-tab="credits">Settings › AI credits</button>. <button class="btn-ghost" type="button" data-act="usage-refresh">Refresh</button></p>
     <div class="kpis"><div class="tile"><div class="k">AI jobs this month</div><div class="v">${esc(u.calls || 0)}</div><div class="hint">Chief and every agent</div></div></div>
-    ${byA1 ? `<h2>By agent</h2><div class="scroll"><table><thead><tr><th>Agent</th><th>AI jobs</th></tr></thead><tbody>${byA1}</tbody></table></div>` : ''}
-    <h2>Recent AI jobs</h2><div class="scroll"><table><thead><tr><th>Who used it</th><th>When</th></tr></thead><tbody>${runs || '<tr><td colspan="2">No AI jobs yet this month. Ask Chief a question or draft a post, then press Refresh.</td></tr>'}</tbody></table></div>`;
+    ${byA1 ? `<h2>By job</h2><div class="scroll"><table><thead><tr><th>Job</th><th>AI jobs</th></tr></thead><tbody>${byA1}</tbody></table></div>` : ''}
+    <h2>Recent AI jobs</h2><div class="scroll"><table><thead><tr><th>Job</th><th>When</th></tr></thead><tbody>${runs || '<tr><td colspan="2">No AI jobs yet this month. Ask Chief a question or draft a post, then press Refresh.</td></tr>'}</tbody></table></div>`;
   }
   const usd = (n) => (n == null ? '-' : '$' + Number(n).toFixed(4));
   const rows = (u.runs || []).slice(0, 25).map((r) => `<tr><td>${esc(r.name)}<div class="small">${esc(when(r.at))}${r.model ? ' · ' + esc(r.model) : ''}</div></td><td>${esc(Number(r.tokensIn).toLocaleString('en-IN'))}</td><td>${esc(Number(r.tokensOut).toLocaleString('en-IN'))}</td><td>${inr(r.costInr)}<div class="small">${usd(r.costUsd)} · ${r.exact ? 'exact, from OpenRouter' : 'estimate'}</div></td></tr>`).join('');
