@@ -147,6 +147,9 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/pricing.js') {
       return send(res, 200, applyPriceTokens(await fs.readFile(path.join(dir, 'pricing.js'), 'utf8')), 'text/javascript; charset=utf-8');
     }
+    if (req.method === 'GET' && url.pathname === '/dashboard-theme.css') {
+      return send(res, 200, await fs.readFile(path.join(dir, 'dashboard-theme.css')), 'text/css; charset=utf-8');
+    }
     if (req.method === 'GET' && url.pathname === '/clinic-theme.css') {
       return send(res, 200, await fs.readFile(path.join(dir, 'clinic-theme.css')), 'text/css; charset=utf-8');
     }
