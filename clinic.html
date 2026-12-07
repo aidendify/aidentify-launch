@@ -1274,7 +1274,7 @@ function dash() {
   return `<h1>Dashboard</h1><p class="sub">${hello()}. ${esc(state.biz)} · ${state.city ? esc(state.city) : '<a href="#" data-act="nav" data-v="settings">Add your city</a>'} · ${esc(state.roleTitle || '')}${state.sample ? ' <span class="pill">SAMPLE rows included</span>' : ''}</p>
     <div class="kpis" data-tour="kpis">
       ${tile('Revenue this month', inr(s.revenue || 0), 'Invoices marked paid', 'billing')}
-      ${tile('Payments due', inr(chief.paymentsDueInr || 0), (chief.paymentsDue || unpaid.length) + ' unpaid invoices', 'billing')}
+      ${tile('Payments due', inr(chief.paymentsDueInr || 0), cnt(chief.paymentsDue || unpaid.length, 'unpaid invoice'), 'billing')}
       ${tile('Today', today.length, visits + ' on today’s calendar', 'front', 'appointments')}
       ${tile(L.booking || 'Bookings this week', s.bookingsWeek || 0, 'Same count as the summary', 'front', 'appointments')}
       ${tile('Open enquiries', s.enquiriesOpen || 0, (s.enquiriesWeek || 0) + ' came in this week', 'front', 'enquiries')}

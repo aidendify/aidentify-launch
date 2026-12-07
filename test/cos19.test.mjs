@@ -17,6 +17,7 @@ test('no hard-coded plural after a count in the owner-facing summaries', () => {
   const src = fs.readFileSync(new URL('../lib/clinic.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
   const bad = src.match(/\$\{[^}]{1,60}\}\)?\}? (open |unpaid )?(enquiries|invoices|drafts|review requests)\b/g) || [];
   assert.deepEqual(bad, []);
+  assert.deepEqual(src.match(/(length|\)) \+ ' (unpaid |open )?(invoices|enquiries|drafts|leads)'/g) || [], []);
 });
 
 test('weekly summary: a rewrite with other numbers is dropped, so the box never contradicts itself', async () => {
