@@ -3,6 +3,16 @@
 All notable changes to AaaS are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## 2.21.0 — 8 Dec 2026 (COS-20)
+
+- New owner-dashboard theme (`dashboard-theme.css`, loaded last by the owner app and Bot Mode): a CSS design-token layer, no feature, flow, label meaning or selector changed.
+- Type: Plus Jakarta Sans for UI and headings, 15px base with a 1.25 scale, tabular numbers on figures.
+- Palette: page #F6F7FB, cards #FFFFFF, quiet fill #F3F4F8, ink #101326 / #474D66 / #636A84, primary indigo #4F46E5 (hover #4338CA, soft #EEF0FF), success #0D7A55, warning #8F5200, danger #B42318; dark theme values included. Every text pair is WCAG AA (tested).
+- Components: 14–20px radius, soft depth instead of hard borders, 40px buttons with one clear primary, bordered secondary and quiet danger (red text, tint on hover), focus rings, calmer tables (light header, row hover), soft-pill status badges, pill-highlighted sidebar item, tinted tiles inside cards, rounded funnel bars, business-hours rows laid out as a grid.
+- Approvals: each draft is a card with a header (channel, who it goes to, status), the full message once in a readable box that grows to fit (no inner scroll, 15.5px / 1.65), Edit focuses the box, Save edit appears once you change something, Approve is the primary button and Reject is quiet danger; the [placeholder] warning sits above the message. Chief / Bot Mode approval cards now show the full draft message too, with Approve primary and Deny quiet.
+- New test `test/cos20-theme.test.mjs`: theme shipped and loaded last, approval controls intact, AA contrast, and a browser smoke test that every page, a modal, the Chief panel and Bot Mode render without console errors at 1440px and 390px.
+- Also in this release: the Dashboard "Payments due" tile uses the plural helper ("1 unpaid invoice").
+
 ## 2.20.5 — 8 Dec 2026 (COS-19)
 
 - Dashboard › This week is one summary: the AI rewrite is shown only when it was written from the same live counts, so it can no longer show different numbers under the first paragraph.
