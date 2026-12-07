@@ -2092,7 +2092,7 @@ function inferType(p) { const m = String(p || '').match(/\b(clinic|hospital|rest
 function guessName(p) {
   const t = String(p || '');
   let m = t.match(/\b(?:called|named)\s+["“]?([\p{L}][\p{L}&.'’ -]{1,58}?)["”]?(?=\s*(?:[,.;:!(]|\s(?:in|at|from|offering|with|and|for|located|near|on)\b|$))/iu);
-  if (!m) m = t.match(/^\s*([\p{Lu}][\p{L}&'’]+(?:\s+[\p{Lu}&][\p{L}&'’]*){0,4})\s*(?:[,:\u2013\u2014-]|\sis\s|is\s|(?:in|at|from|near)\s)/u);
+  if (!m) m = t.match(/^\s*([\p{Lu}][\p{L}&'’]+(?:\s+[\p{Lu}&\d][\p{L}&'’\d]*){0,4})\s*(?:[,:\u2013\u2014-]|\sis\s|is\s|(?:in|at|from|near)\s)/u);
   const v = m ? R.clean(m[1]) : '';
   return v && R.bizName(v).ok ? v : '';
 }
@@ -2103,17 +2103,18 @@ function guessServices(p) {
   return m[1].replace(/\s+(?:in|at|near|for|from)\s+[\p{Lu}].*$/u, '').split(/,|\band\b|&|\//i).map((x) => R.clean(x).replace(/^(?:a|an|the)\s+/i, '')).filter((x) => x.length >= 3 && x.length <= 40 && R.service(x).ok).slice(0, 6);
 }
 function qsPrompt() { let p = ''; try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {} return p || peekPendingPrompt() || ''; }
+let qsVals = null; // QA Dec 8 #12/A: what the owner typed survives an error message
 function quickStartView() {
-  const p = qsPrompt(), ep0 = entryPack(), role = p ? inferRole(p) : ((ep0 && ep0.id) || 'other'), packs = obPacks(), nm = guessName(p) || R.clean((state && state.biz) || '');
+  const p = qsPrompt(), ep0 = entryPack(), v0 = qsVals || {}, role = v0.role || (p ? inferRole(p) : ((ep0 && ep0.id) || 'other')), packs = obPacks(), nm = v0.biz != null ? v0.biz : (guessName(p) || R.clean((state && state.biz) || ''));
   const opt = packs.map((x) => `<option value="${esc(x.id)}" ${x.id === role ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
   return `<div class="qs"><form class="qs-card" data-act="quickstart" novalidate>
     <p class="qs-step">One quick step · you can skip it</p>
     <h1>Your business, in one step</h1>
     <label>Business name<input name="biz" value="${esc(nm)}" placeholder="e.g. Smile Bright Dental" maxlength="60" autocomplete="organization"></label>
-    <label>City <span class="small" style="font-weight:400">(optional${p && R.guessCity && R.guessCity(p) ? ', guessed from your idea, change it if wrong' : ''})</span><input name="city" value="${esc((R.guessCity && R.guessCity(p)) || (state && state.city) || '')}" maxlength="60" placeholder="e.g. Pune" autocomplete="address-level2"></label>
-    <label>Phone <span class="small" style="font-weight:400">(optional, shown on your website)</span><input name="phone" inputmode="tel" maxlength="16" placeholder="10-digit mobile" autocomplete="tel"></label>
-    <label>Services <span class="small" style="font-weight:400">(optional, comma separated; add prices like “Facial ₹1500”)</span><input name="services" value="${esc(guessServices(p).join(', '))}" maxlength="900" placeholder="e.g. Haircut, Facial ₹1500, Bridal makeup"></label>
-    ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your website from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts."></textarea></label>`}
+    <label>City <span class="small" style="font-weight:400">(optional${p && R.guessCity && R.guessCity(p) ? ', guessed from your idea, change it if wrong' : ''})</span><input name="city" value="${esc(v0.city != null ? v0.city : ((R.guessCity && R.guessCity(p)) || (state && state.city) || ''))}" maxlength="60" placeholder="e.g. Pune" autocomplete="address-level2"></label>
+    <label>Phone <span class="small" style="font-weight:400">(optional, shown on your website)</span><input name="phone" inputmode="tel" maxlength="16" placeholder="10-digit mobile" autocomplete="tel" value="${esc(v0.phone || '')}"></label>
+    <label>Services <span class="small" style="font-weight:400">(optional, comma separated; add prices like “Facial ₹1500”)</span><input name="services" value="${esc(v0.services != null ? v0.services : guessServices(p).join(', '))}" maxlength="900" placeholder="e.g. Haircut, Facial ₹1500, Bridal makeup"></label>
+    ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your website from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts.">${esc(v0.about || '')}</textarea></label>`}
     <p class="qs-line">We’ll set your team up as a <select name="role" aria-label="Type of business" style="display:inline-block;width:auto;padding:6px 10px">${opt}</select>${p ? ' based on what you wrote.' : '.'} Everything else has sensible defaults you can change in Settings.</p>
     <div class="qs-acts"><button class="btn ob-go" type="submit">Go to my dashboard <span aria-hidden="true">→</span></button><button class="btn-ghost" type="button" data-act="qs-skip">Skip</button></div>
     ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
@@ -2128,6 +2129,7 @@ function autoQuickStart() {
 }
 async function quickStart(form) {
   const f = form ? Object.fromEntries(new FormData(form).entries()) : {};
+  if (form) qsVals = { ...f };
   const about = R.clean(f.about || '');
   const prompt = qsPrompt() || about;
   // QA Dec 8: the industry picked on the sign-up link (e.g. /Realestate) is kept when no idea was typed.
@@ -2145,6 +2147,7 @@ async function quickStart(form) {
   state = await api('/api/clinic/role', { role }); syncPath(); ob = null; obDraftClear();
   if (body.services && /\d/.test(body.services)) { try { state = { ...state, ...(await api('/api/clinic/profile', { services: body.services })) }; } catch (e) { /* prices can be added in the Catalogue */ } }
   if (about && !qsPrompt().trim()) { try { sessionStorage.setItem('launch_prompt', about); } catch (e) {} }
+  qsVals = null;
   advanced = true; writeAdvanced(true); botMode = false; screen = 'dash'; setView('advanced'); tourAt = -1; chiefTipNow = false;
   flash((state.roleTitle || 'Your') + ' team is ready.');
   if (!(await consumeLaunchPrompt())) render();

@@ -177,7 +177,7 @@ test('manual enquiry: “What they asked” fills the requirements, budget and r
 test('qa-dec8: quick start keeps the industry from the sign-up link', () => {
   const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
   assert.match(h, /\(ep && ep\.id\)/);
-  assert.match(h, /role = p \? inferRole\(p\) : \(\(ep0 && ep0\.id\)/);
+  assert.match(h, /\(p \? inferRole\(p\) : \(\(ep0 && ep0\.id\)/);
 });
 
 test('qa-dec8 #5: workflow sends wait for approval unless the owner chose auto', async () => {
@@ -201,4 +201,14 @@ test('qa-dec8 #10 #11 #14 #15: advanced model list, small-business apps first, n
   assert.ok(!SMB_APPS.includes('vercel'));
   const ax = fs.readFileSync(new URL('../lib/authx.js', import.meta.url), 'utf8');
   assert.match(ax, /st8\.path/); assert.doesNotMatch(ax, /GOOGLE_CLIENT_SECRET to \.env/);
+});
+
+test('qa-dec8 A: quick start keeps typed values after an error; names with digits are guessed', () => {
+  const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
+  assert.match(h, /if \(form\) qsVals = \{ \.\.\.f \}/);
+  assert.match(h, /v0\.biz != null \? v0\.biz/); assert.match(h, /value="\$\{esc\(v0\.phone/);
+  const src = h.slice(h.indexOf('function guessName(p)'), h.indexOf('function guessServices'));
+  const R = { clean: (x) => String(x).trim(), bizName: () => ({ ok: true }) };
+  const guessName = new Function('R', src + '; return guessName;')(R);
+  assert.equal(guessName('S&S Realty 99 is a real estate brokerage in Pune'), 'S&S Realty 99');
 });
