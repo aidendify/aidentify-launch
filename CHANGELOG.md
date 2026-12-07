@@ -3,6 +3,13 @@
 All notable changes to AaaS are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## 2.20.2 — 8 Dec 2026 (fixes found in the staging re-test)
+
+- Re-test A: the quick-start step keeps the typed business name, phone, services and city after an error; names with digits ("S&S Realty 99") are picked up from the idea.
+- Re-test C: Chief has a draft_message tool. A WhatsApp, SMS or email to a person on file becomes ONE item in Approvals (chat card and Approvals page are the same item; approve or deny in either place). Drafts with [placeholders] are sent back to Chief to fill from the records.
+- Re-test E: "add / new enquiry / update" requests never go to the instant records answer, so a bad phone gets a real failure message.
+- Re-test F: Settings › Integrations no longer mentions serverless hosting, Vercel, WHATSAPP_QR or Composio; WhatsApp reads "coming soon".
+
 ## 2.20.1 — 8 Dec 2026 (QA pass follow-up)
 
 - #5: checked that adding a lead sends nothing. The only automatic sends are workflow steps the owner explicitly sets to auto (default: wait for approval). Test added.

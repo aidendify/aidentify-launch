@@ -1866,7 +1866,7 @@ function setIntegrations() {
     <h2>WhatsApp</h2>
     ${waCard()}
     <h2>Email, calendar and social</h2>${INTEGRATIONS.map(row).join('')}
-    ${items.find((x) => x.id === 'gmail') ? '' : `<details class="draft conn"${integMsg.gmailpw ? ' open' : ''}><summary><b>Gmail without Composio: use an app password</b> <span class="small">(works on your own computer, http://localhost, and on any server)</span></summary>
+    ${items.find((x) => x.id === 'gmail') ? '' : `<details class="draft conn"${integMsg.gmailpw ? ' open' : ''}><summary><b>Gmail with an app password</b> <span class="small">(works on your own computer, http://localhost, and on any server)</span></summary>
       <form class="stack" data-act="gmail-pw" novalidate style="margin-top:10px"><p class="small">1. Turn on 2-Step Verification for your Google account. 2. Open <a class="link" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>, create an app password named “AIdentify”. 3. Paste it here. Approved emails then go out from this Gmail.</p>
         <div class="two"><label>Gmail address<input name="user" type="email" maxlength="120" placeholder="you@gmail.com" autocomplete="off"></label><label>App password (16 letters)<input name="pass" type="password" maxlength="40" autocomplete="new-password" placeholder="abcd efgh ijkl mnop"></label></div>
         ${integMsg.gmailpw ? `<div class="small ${integMsg.gmailpw.err ? 'bad' : ''}" role="status">${esc(integMsg.gmailpw.t)}</div>` : ''}<div class="row-actions"><button class="btn" type="submit">Connect Gmail</button></div></form></details>`}
@@ -1878,7 +1878,7 @@ function waCard() {
   let body;
   if (w.error) body = `<p class="err">${esc(w.error)}</p>`;
   else if (w.linked) body = `<span class="pill approved">Connected · number ending ${esc(String(w.hint || '').replace(/\D/g, ''))}</span><p class="small">Customer messages land in Front Desk › Enquiries. Approved replies and reminders go out from this number, at most ${lim.perHour} an hour and ${lim.perDay} a day. Message yourself to talk to Chief.</p>`;
-  else if (!w.available) body = `<span class="pill pending">Not available here</span><p class="small">${w.reason === 'serverless' ? 'This server is serverless (for example Vercel). WhatsApp by QR needs a server that stays running.' : 'WhatsApp by QR is turned off on this server (WHATSAPP_QR=off).'}</p>`;
+  else if (!w.available) body = `<span class="pill pending">Coming soon</span><p class="small">WhatsApp connection is coming soon. Until then, drafts open in WhatsApp on your phone when you approve them.</p>`; // plain wording for customers (QA 8 Dec 2026, item 9)
   else if (w.status === 'qr' && w.qr_image) body = `<p><b>Scan with your business phone:</b> WhatsApp › Settings › Linked devices › Link a device.</p><img class="wa-qr" src="${esc(w.qr_image)}" alt="WhatsApp link code" width="220" height="220"><p class="small" role="status">Waiting for the scan… the code refreshes on its own.</p>`;
   else body = `<span class="pill pending">Not connected</span><p class="small">Link the WhatsApp number your business already uses. Free: no API and no per-message fees.</p>`;
   const btn = w.linked ? `<button class="btn-danger" type="button" data-act="wa-off">Disconnect</button>` : (w.available && !w.error ? `<button class="btn" type="button" data-act="wa-start" ${w.status === 'qr' ? 'disabled' : ''}>${w.status === 'qr' ? 'Waiting for scan…' : 'Connect with QR (free)'}</button>` : '');

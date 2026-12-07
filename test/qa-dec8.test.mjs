@@ -237,3 +237,9 @@ test('re-test C/E: draft_message puts one draft in Approvals (chat card + page i
     assert.notEqual(e.d.mode, 'records');
   } finally { await s.stop(); }
 });
+
+test('re-test F: Settings › Integrations has no hosting or env-variable notes for customers', () => {
+  const h = fs.readFileSync(new URL('../clinic.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(h, /This server is serverless/); assert.doesNotMatch(h, /WHATSAPP_QR=off/); assert.doesNotMatch(h, /Gmail without Composio/);
+  assert.match(h, /WhatsApp connection is coming soon/);
+});
