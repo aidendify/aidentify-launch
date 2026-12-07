@@ -3,6 +3,13 @@
 All notable changes to AaaS are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## 2.20.5 — 8 Dec 2026 (COS-19)
+
+- Dashboard › This week is one summary: the AI rewrite is shown only when it was written from the same live counts, so it can no longer show different numbers under the first paragraph.
+- One plural helper (ChiefGuard.countOf / pluralWord): "1 enquiry", "1 unpaid invoice", "2 people" in the summary, Chief's opener, the records answers and the Billing tiles.
+- A lead's source is the same in Front Desk and CRM (the enquiry's channel, e.g. Referral or Other), also for older records once they are touched.
+- Front Desk's WhatsApp hint follows the real state: where WhatsApp by QR is not available it says "coming soon", like Settings.
+
 ## 2.20.4 — 8 Dec 2026
 
 - #8 / re-test F: Settings › Usage for included-AI accounts lists jobs by name (Chief reply, Knowledge search, Website build…), shows times in IST, and the rows add up to the monthly total ("Other jobs" covers the rest).

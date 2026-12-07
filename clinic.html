@@ -613,6 +613,7 @@ function chatMd(raw) {
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
 const when = (iso) => { const t = Date.parse(iso); if (!t) return ''; return new Date(t).toLocaleString('en-IN', { timeZone:'Asia/Kolkata', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); };
 const dayKey = (iso) => { const t = Date.parse(iso); if (!t) return ''; return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Kolkata', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date(t)); };
+const cnt = (n, w, many) => (window.ChiefGuard ? ChiefGuard.countOf(n, w, many) : (Number(n) || 0) + ' ' + (Number(n) === 1 ? w : (many || w + 's'))); // COS-19 b: one plural helper
 const hello = () => { const h = Number(new Intl.DateTimeFormat('en-US', { timeZone:'Asia/Kolkata', hour:'numeric', hourCycle:'h23' }).format(new Date())); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const PILL = { new:'New', booked:'Booked', closed:'Closed', completed:'Completed', noshow:'Missed', cancelled:'Cancelled', pending:'Waiting', approved:'Approved', rejected:'Skipped', scheduled:'On calendar', draft:'Draft', queued:'Queued', paid:'Paid', unpaid:'Unpaid', overdue:'Overdue' };
 const pill = (s) => `<span class="pill ${esc(s)}">${esc(PILL[s] || s || '')}</span>`;
@@ -1347,6 +1348,7 @@ function front() {
 }
 function waInboxHtml() {
   const ib = state.waInbox || { triage: [], threads: [] };
+  if (!state.waqrLinked && !ib.triage.length && !ib.threads.length && state.waqrAvailable === false) return `<p class="small wa-hint">WhatsApp connection is coming soon. Until then, approved drafts open in WhatsApp on your phone, and new customer messages will appear here once it is connected.</p>`; // COS-19 d: matches Settings
   if (!state.waqrLinked && !ib.triage.length && !ib.threads.length) return `<p class="small wa-hint">Connect your WhatsApp in Settings › Integrations (free, scan a QR code) and new customer messages appear here. <button class="btn-ghost" type="button" data-act="go" data-screen="settings" data-tab="integrations">Connect WhatsApp</button></p>`;
   const cards = ib.triage.map((t) => `<article class="draft wa-new"><b>New contact: ${esc(ph(t.phone))}</b>${t.name ? ' · ' + esc(t.name) : ''} <span class="small">${esc(when(t.at))}${t.count > 1 ? ' · ' + t.count + ' messages' : ''}</span>
       <p>“${esc(t.preview)}”</p>
@@ -1543,7 +1545,7 @@ function engagement() {
         <label class="check"><input type="checkbox" name="thanks" ${g.auto && g.auto.thanks ? 'checked' : ''}> Auto-reply to thank-you comments</label>
         <label class="check"><input type="checkbox" name="leads" ${g.auto && g.auto.leads ? 'checked' : ''}> Auto-reply to people asking about price / booking</label>
         <button class="btn" type="submit">Save</button></form>
-      ${n.x ? `<p class="small">X today: ${esc(String((g.xToday || {}).reads || 0))} reads, ${esc(String((g.xToday || {}).posts || 0))} posts (X charges per read and per post).</p>` : ''}</details>
+      ${n.x ? `<p class="small">X today: ${esc(cnt((g.xToday || {}).reads || 0, 'read'))}, ${esc(cnt((g.xToday || {}).posts || 0, 'post'))} (X charges per read and per post).</p>` : ''}</details>
     ${done.length ? `<details><summary class="small">Recently answered (${done.length})</summary>${done.map((i) => `<p class="small">${i.status === 'sent' ? '✓' : '–'} ${esc(i.network)} · ${esc(i.author || '')}: ${esc(String(i.draft || '').slice(0, 140))}${i.status === 'sent' && /^https?:/.test(i.result || '') ? ` · <a class="link" href="${esc(i.result)}" target="_blank" rel="noopener">view</a>` : ''}</p>`).join('')}</details>` : ''}`;
 }
 function scheduledPosts() {
@@ -1607,7 +1609,7 @@ function billing() {
   </td></tr>`).join('');
   return `<h1>Billing & Invoicing</h1><p class="sub">Create an invoice, share its payment link, mark it paid, and queue a reminder for anything overdue. AIdentify never takes the payment itself.</p>
     <div class="primary-row"><button class="btn big" type="button" data-act="modal" data-kind="invoice">+ New invoice</button></div>
-    <div class="kpis"><div class="tile"><div class="k">Paid this month</div><div class="v">${inr((state.stats || {}).revenue || 0)}</div></div><div class="tile"><div class="k">Payments due</div><div class="v">${inr(sum(due))}</div><div class="hint">${due.length} invoices</div></div><div class="tile"><div class="k">Overdue</div><div class="v">${inr(sum(over))}</div><div class="hint">${over.length} invoices</div></div></div>
+    <div class="kpis"><div class="tile"><div class="k">Paid this month</div><div class="v">${inr((state.stats || {}).revenue || 0)}</div></div><div class="tile"><div class="k">Payments due</div><div class="v">${inr(sum(due))}</div><div class="hint">${esc(cnt(due.length, 'invoice'))}</div></div><div class="tile"><div class="k">Overdue</div><div class="v">${inr(sum(over))}</div><div class="hint">${esc(cnt(over.length, 'invoice'))}</div></div></div>
     <div class="scroll"><table><thead><tr><th>Invoice</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="4">No invoices yet.</td></tr>'}</tbody></table></div>${rulesBox(a)}`;
 }
 function approvals() {
