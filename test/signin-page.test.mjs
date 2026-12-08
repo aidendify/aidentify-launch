@@ -43,9 +43,9 @@ test('Sign in from the landing page (/app links) lands on the AaaS sign-in page,
     const page = await ctx.newPage();
     assert.equal((await s.api('/api/setup')).d.needed, true);
     // home page Sign in → /clinic sign-in
-    await page.goto(s.base + '/'); await page.locator('.topacts a', { hasText: 'Sign in' }).click();
+    await page.goto(s.base + '/'); await page.locator('.acts a', { hasText: 'Sign in' }).click();
     await page.waitForSelector('form[data-act="auth"]'); assert.equal(new URL(page.url()).pathname, '/start');
-    assert.match(await page.locator('.landing').innerText(), /Skin, hair and aesthetic clinic/);
+    assert.match(await page.locator('.landing').innerText(), /A small team's work/);
     const password = page.locator('form[data-act="auth"] input[name="password"]');
     await password.fill('typed-password');
     await page.locator('[data-password-toggle]').click();
@@ -60,6 +60,7 @@ test('Sign in from the landing page (/app links) lands on the AaaS sign-in page,
     await page.waitForSelector('form[data-act="auth"]');
     assert.equal(await page.locator('#auth').isVisible().catch(() => false), false);
     assert.match(await page.locator('form[data-act="auth"] h1').innerText(), /Sign in/);
+
     // landing "Create free account" → /app#signup → create-account form
     await page.goto(s.base + '/app#signup'); await page.waitForSelector('form[data-act="auth"] input[name="name"]');
     assert.match(await page.locator('form[data-act="auth"] h1').innerText(), /Create your account/);
@@ -67,14 +68,14 @@ test('Sign in from the landing page (/app links) lands on the AaaS sign-in page,
     const email = 'e2e-signin-' + Date.now() + '@example.com';
     await page.fill('input[name="name"]', 'E2E'); await page.fill('input[name="email"]', email); await page.fill('input[name="password"]', 'First-pass-123!');
     await page.click('form[data-act="auth"] button[type="submit"]');
-    // v2.8: creating an account does not sign in. The owner lands on Sign in with the email kept, and signs in.
-    await page.waitForSelector('form[data-act="auth"] [role="status"]', { timeout: 15000 });
-    assert.match(await page.locator('form[data-act="auth"] h1').innerText(), /Sign in/);
-    assert.match(await page.locator('form[data-act="auth"] [role="status"]').innerText(), /Account created\. Sign in/);
-    assert.equal(await page.evaluate(() => localStorage.getItem('aaas_clinic_token')), null);
-    assert.equal(await page.inputValue('input[name="email"]'), email);
-    await page.fill('input[name="password"]', 'First-pass-123!'); await page.click('form[data-act="auth"] button[type="submit"]');
-    await page.waitForFunction(() => !document.querySelector('form[data-act="auth"]'), null, { timeout: 15000 });
+    // Fewer screens: creating an account signs the owner straight in.
+    await page.waitForFunction(() => !!localStorage.getItem('aaas_clinic_token') && !document.querySelector('form[data-act="auth"]'), null, { timeout: 15000 });
+
+
+
+
+
+
     const page2 = await ctx.newPage();
     await page2.goto(s.base + '/#forgot'); await page2.waitForSelector('form[data-act="forgot"]');
     const fr = await s.api('/api/auth/forgot', { email }); assert.ok(fr.d.testToken);
