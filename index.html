@@ -754,7 +754,7 @@ body.bot-mini .wp-side,body.bot-mini .wp-scrim,body.bot-mini .wp-tog,body.bot-mi
 body.bot-mini .wp{grid-template-columns:1fr!important}body.bot-mini .wp-log{padding:14px 12px 8px;gap:10px}body.bot-mini .wp-comp{margin:6px 10px 10px}
 body.bot-mini .wp-hello{padding:8px 0;gap:8px}body.bot-mini .wp-hello h3{font-size:17px;margin:0}body.bot-mini .wp-hello p{font-size:12.5px}body.bot-mini .wp-orb{width:40px;height:40px;border-radius:12px}
 body.bot-mini .wp-m.me .wp-bub{max-width:88%}body.bot-mini .wp-txt{font-size:13.5px}
-body.no-side .shell{grid-template-columns:1fr!important}body.no-side .side,body.no-side #burger{display:none!important}
+body.no-side .shell{grid-template-columns:1fr!important}body.no-side .side,body.no-side #burger{display:none!important}body.bot-framed .topbar{padding-right:260px}@media(max-width:800px){body.bot-framed .topbar{padding-right:195px}}
 .nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px 0 6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 .nav-grid button{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 9px!important;border:0;border-radius:9px;background:none;color:var(--ink);font-size:13px!important;text-align:left;cursor:pointer}
 .nav-grid button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nav-grid button svg{flex:none;color:var(--mute)}
@@ -912,7 +912,7 @@ html[data-brand="1"] .btn.dk,html[data-brand="1"] .go,html[data-brand="1"] .ms-a
   <button class="brand" data-act="goHome" aria-label="AIdentify home">
     <img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36">
     <span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></button>
-  <span class="adm-tag hide" id="admTag">Admin</span>
+  <span class="adm-tag hide" id="admTag">Admin</span><button type="button" class="btn gh sm hide" id="botBackWp" data-act="goHome" style="margin-left:8px">← My Workplace</button>
   <label class="search"><span id="sIc"></span><input id="q" type="search" placeholder="Search" aria-label="Search agents"><button type="button" class="mic" id="qMic" aria-label="Voice search"></button></label>
   <div class="wrap"><button class="ib" id="bell" aria-label="Notifications"></button><div class="pop hide" id="bellPop"></div></div>
   <div class="wrap"><button class="avatar-btn" id="avatarBtn" aria-label="Account menu" aria-haspopup="menu">?</button><div class="pop um hide" id="userPop" role="menu"></div></div>
@@ -1108,7 +1108,7 @@ function countUp(){
 }
 function renderStatic(){
   const agBack=!!(user&&user.imp&&LS.get('as_ag_back'));
-  document.body.classList.toggle('is-admin',isStaff());document.body.classList.toggle('no-side',!!user&&!isStaff());document.body.classList.toggle('wp-full',!!user&&!isStaff()&&tab==='My Workplace'&&!agBack);$('#admTag').classList.toggle('hide',!isStaff());placeInd();document.querySelector('.search').classList.toggle('hide',isStaff());
+  document.body.classList.toggle('is-admin',isStaff());document.body.classList.toggle('no-side',!!user&&!isStaff());document.body.classList.toggle('bot-framed',botMode&&!miniMode);document.body.classList.toggle('wp-full',!!user&&!isStaff()&&tab==='My Workplace'&&!agBack);$('#admTag').classList.toggle('hide',!isStaff());const bbw=$('#botBackWp');if(bbw)bbw.classList.toggle('hide',!(botMode&&!miniMode&&!isStaff()&&tab!=='My Workplace'));placeInd();document.querySelector('.search').classList.toggle('hide',isStaff());
   $('#imp').innerHTML=user&&user.imp?`<div class="imp"><span>Viewing as <b>${esc(user.name)}</b> (${agBack?'read only':'customer view'})</span><button class="btn gh sm" data-a="stopImp">${agBack?'Back to agency':'Back to admin'}</button></div>`:'';
   loadReqs();$('#reqBtn').innerHTML=ic('plus',16)+' Request custom agent';$('#reqBtn').classList.toggle('hide',isStaff());
   $('#sideItems').innerHTML=sideTabs().map(([t,i])=>`<button class="nav-i ${t===tab?'on':''}" data-tab="${t}" ${t===tab?'aria-current="page"':''}>${ic(i,20)}<span>${t}</span>${cnt(t)}</button>`).join('');
