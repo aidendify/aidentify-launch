@@ -39,7 +39,7 @@
   "engines": {
     "node": ">=20"
   },
-  "productName": "AaaS",
+  "productName": "AIdentify",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aidendify/AaaS.git"
