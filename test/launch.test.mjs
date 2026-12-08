@@ -176,7 +176,7 @@ test('a published form stores the lead and creates a CRM business', async () => 
     assert.equal(up.d.team.every((t) => t.locked), false);
     const studio = await fetch(s.base + '/studio', { redirect: 'manual' });
     assert.equal(studio.status, 302);
-    assert.match(studio.headers.get('location'), /\/clinic\?screen=website/);
+    assert.match(studio.headers.get('location'), /\/dashboard\?screen=website/);
     const clinic = await (await fetch(s.base + '/clinic')).text();
     assert.match(clinic, /'website', 'Website'/);
     assert.match(clinic, /Bot Mode/);
