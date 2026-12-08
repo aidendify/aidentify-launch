@@ -3,6 +3,20 @@
 All notable changes to AaaS are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## 2.21.1 — 9 Dec 2026 (Antigravity QA fixes)
+
+- Sign-in: typed email/password stay in the form after an error and while the page loads its settings.
+- Bot Mode: the topbar avatar menu opens again, and there is a "Back to workplace" button.
+- AI credits work in mock mode, and social drafts fall back to a sample draft when no AI key is set (instead of an error).
+- KB build returns an empty "skipped" answer instead of a 503 when no AI key is set; Gmail App Password / key connectors can be connected from the Apps drawer.
+- Website builder: delete a website from its home card or from the publish dialog (with a confirm).
+- CRM: shows "Loading CRM…" / a clear error while checking sign-in; its Dashboard link goes to /dashboard.
+- Dashboard shows the pricing plan picked on /pricing with a checkout link.
+- Booking form grammar ("Book an appointment"), CSV singular/plural, Chief quick answers combine several questions in one reply, invoice guard; /Dental keeps working as a legacy path.
+- /dashboard is now the main dashboard address; /studio, /projects, /account and /team redirect there. Browser requests to unknown pages get a branded 404 page.
+- Remaining "AaaS" names in the Android and Windows apps are now "AIdentify"; landing-page chips include sample business names.
+- New regression tests: test/human-qa-fixes.test.mjs.
+
 ## 2.21.0 — 8 Dec 2026 (COS-20)
 
 - New owner-dashboard theme (`dashboard-theme.css`, loaded last by the owner app and Bot Mode): a CSS design-token layer, no feature, flow, label meaning or selector changed.
