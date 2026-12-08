@@ -86,10 +86,10 @@ function loginView() {
 const TABS = [['dashboard', 'Dashboard'], ['businesses', 'Businesses'], ['board', 'Pipeline'], ['inbox', 'Inbox'], ['approvals', 'Approvals'], ['tasks', 'Tasks'], ['sequences', 'Sequences'], ['bookings', 'Bookings & forms'], ['settings', 'Settings']];
 async function render() {
   if (!token) return loginView();
-  if (!me) { try { me = await api('GET', '/me'); } catch { return; } }
+  if (!me) { $('#app').innerHTML = '<p class="mute" style="padding:18px">Loading CRM…</p>'; try { me = await api('GET', '/me'); } catch (e) { if (token) { $('#app').innerHTML = `<div class="card lint" style="margin:18px">${esc(e?.message || 'Could not load CRM.')} <button type="button" id="crmRetry" style="margin-left:8px">Retry</button></div>`; $('#crmRetry').onclick = render; } return; } }
   view = location.hash.slice(1) || 'dashboard';
   const [v, arg] = view.split('/');
-  $('#app').innerHTML = `<header><b>AIdentify CRM</b><small>${esc(me.workspace.name)}</small><span class="sp"></span><a href="/clinic" style="color:#fff">Dashboard</a><small>${esc(me.actor)}</small><button id="lo">Sign out</button></header>
+  $('#app').innerHTML = `<header><b>AIdentify CRM</b><small>${esc(me.workspace.name)}</small><span class="sp"></span><a href="/dashboard" style="color:#fff">Dashboard</a><small>${esc(me.actor)}</small><button id="lo">Sign out</button></header>
   <nav>${TABS.map(([k, l]) => `<a href="#${k}" class="${v === k ? 'on' : ''}">${l}</a>`).join('')}</nav><main id="m"><p class="mute">Loading…</p></main>`;
   $('#lo').onclick = async () => { await fetch('/api/auth/logout', { method: 'POST', headers: { authorization: 'Bearer ' + token } }).catch(() => {}); me = null; logout(); };
   try { await (VIEWS[v] || VIEWS.dashboard)(arg); } catch (e) { $('#m').innerHTML = `<div class="card lint">${esc(e.message)}</div>`; }
