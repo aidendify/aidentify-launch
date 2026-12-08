@@ -25,7 +25,7 @@ const ico = {
 let meta = null, site = null, pageId = '', sel = '', tab = 'ai', device = 'd', chat = [], saveTimer = null, saving = '', domainPoll = null, generating = false;
 
 function signedOut() {
-  app.innerHTML = `<div class="gen"><h2>Sign in to build your website</h2><p class="muted">Your websites live inside your AIdentify account.</p><p><a class="btn pri" href="/clinic">Sign in</a></p></div>`;
+  app.innerHTML = `<div class="gen"><h2>Sign in to build your website</h2><p class="muted">Your websites live inside your AIdentify account.</p><p><a class="btn pri" href="/start">Sign in</a></p></div>`;
 }
 
 // ---------- Home: prompt, templates, your sites ----------
@@ -41,7 +41,7 @@ function home() {
   stopPoll();
   const sites = meta.sites;
   app.innerHTML = `<div class="home" id="main">
-  ${EMBED ? '' : `<div class="top"><a class="logo" href="/clinic"><i></i>AIdentify</a><span class="pill pri">Website</span><span class="sp"></span>${meta.credits ? `<span class="pill" title="AI credits">${meta.credits.balance} credits</span>` : ''}<a class="btn ghost" href="/clinic"><span>Back to dashboard</span> ↩</a></div>`}
+  ${EMBED ? '' : `<div class="top"><a class="logo" href="/dashboard"><i></i>AIdentify</a><span class="pill pri">Website</span><span class="sp"></span>${meta.credits ? `<span class="pill" title="AI credits">${meta.credits.balance} credits</span>` : ''}<a class="btn ghost" href="/dashboard"><span>Back to dashboard</span> ↩</a></div>`}
   <section class="hero">
     <h1>Describe it. <span class="grad-text">Get a website.</span></h1>
     <p class="lead">A real website or landing page for your business in under a minute, with a lead form that drops into your CRM and your AI chat assistant built in.</p>

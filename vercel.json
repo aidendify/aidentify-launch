@@ -68,6 +68,10 @@
       "destination": "/clinic.html"
     },
     {
+      "source": "/dashboard",
+      "destination": "/clinic.html"
+    },
+    {
       "source": "/crm",
       "destination": "/crm.html"
     },
@@ -177,22 +181,22 @@
     },
     {
       "source": "/studio",
-      "destination": "/clinic?screen=website",
+      "destination": "/dashboard?screen=website",
       "permanent": false
     },
     {
       "source": "/projects",
-      "destination": "/clinic",
+      "destination": "/dashboard",
       "permanent": false
     },
     {
       "source": "/account",
-      "destination": "/clinic?screen=settings",
+      "destination": "/dashboard?screen=settings",
       "permanent": false
     },
     {
       "source": "/team",
-      "destination": "/clinic",
+      "destination": "/dashboard",
       "permanent": false
     },
     {

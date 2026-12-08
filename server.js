@@ -164,7 +164,7 @@ async function serve(req, res) {
       return send(res, 200, await fs.readFile(path.join(dir, 'board.html')), 'text/html; charset=utf-8');
     }
     if (req.method === 'GET') {
-      const back = { '/studio': '/clinic?screen=website', '/studio.html': '/clinic?screen=website', '/projects': '/clinic', '/dash.html': '/clinic', '/account': '/clinic?screen=settings', '/team': '/clinic', '/shell.html': '/clinic' }[url.pathname];
+      const back = { '/studio': '/dashboard?screen=website', '/studio.html': '/dashboard?screen=website', '/projects': '/dashboard', '/dash.html': '/dashboard', '/account': '/dashboard?screen=settings', '/team': '/dashboard', '/shell.html': '/dashboard' }[url.pathname];
       if (back) {
         const q = url.search ? (back.includes('?') ? '&' + url.search.slice(1) : url.search) : '';
         res.writeHead(302, { Location: back + q, 'Cache-Control': 'no-store' });

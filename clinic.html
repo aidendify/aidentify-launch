@@ -636,14 +636,14 @@ let advanced = true; // the dashboard is home; the full-page Chief opens only wh
 let chiefTipNow = false;
 let botMode = false;
 // Domain-specific URL: the page is served at every industry path (/clinic, /Realestate, …).
-const START_PATH = (((p) => { let i = p.length; while (i > 0 && p[i - 1] === '/') i--; return p.slice(0, i); })(location.pathname.replace(/\.html$/i, '')).replace(/^\/index$/, '') || '/clinic');
+const START_PATH = (((p) => { let i = p.length; while (i > 0 && p[i - 1] === '/') i--; return p.slice(0, i); })(location.pathname.replace(/\.html$/i, '')).replace(/^\/index$/, '') || '/dashboard');
 // "/" lists every industry; each industry path (/clinic, /Realestate, …) has its own sign-in for that industry.
 const ON_ROOT = /^\/(index(\.html)?|start)?$/.test(location.pathname); // "/start" is the neutral sign-in: no industry until the business is known
 try { if (!ON_ROOT) sessionStorage.setItem('aaas_link', START_PATH); else sessionStorage.removeItem('aaas_link'); } catch (e) {}
 function toRoot() { if (location.pathname !== '/start' || location.hash) history.replaceState(null, '', '/start'); }
 // the industry of the link this tab came in on (signed-out sign-in page, and "For this link" on the industry picker)
 function entryPack() { let l = ''; try { l = (sessionStorage.getItem('aaas_link') || '').toLowerCase(); } catch (e) {} return l ? ((state && state.packs) || meta.packs || []).find((p) => p.path && p.path.toLowerCase() === l) : null; }
-function homePath() { return (state && state.role && state.rolePath) || (token ? START_PATH : '/clinic'); }
+function homePath() { return (state && state.role && state.rolePath) || (token ? START_PATH : '/start'); }
 function syncPath() {
   if (!state || !state.role || !state.rolePath) return;
   if (location.pathname !== state.rolePath) history.replaceState(null, '', state.rolePath + location.hash); // setView() drops the hash once it is read
@@ -3078,7 +3078,7 @@ async function act(name, el) {
     }
     if (name === 'chat-toggle') { chatOpen = !chatOpen; render(); return; }
     if (name === 'theme-toggle') { meOpen = false; const h = document.documentElement, dark = h.dataset.theme !== 'dark'; if (dark) h.dataset.theme = 'dark'; else delete h.dataset.theme; try { localStorage.setItem('as_theme', dark ? 'dark' : 'light'); } catch (e) {} const bf = document.getElementById('botFrame'); try { if (bf && bf.contentWindow) bf.contentWindow.postMessage({ type: 'as-theme', dark }, location.origin); } catch (e) {} render(); return; }
-    if (name === 'logout') { meOpen = false; meUser = null; wbBuild = null; try { sessionStorage.removeItem('aaas_wb_build'); } catch (e) {} staffMe = null; ob = null; obDraftClear(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/clinic'); } catch (e) {} history.replaceState(null, '', (state && state.rolePath) || '/clinic'); document.title = 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
+    if (name === 'logout') { meOpen = false; meUser = null; wbBuild = null; try { sessionStorage.removeItem('aaas_wb_build'); } catch (e) {} staffMe = null; ob = null; obDraftClear(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/dashboard'); } catch (e) {} history.replaceState(null, '', (state && state.rolePath) || '/start'); document.title = 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
     if (name === 'auth') {
       const f = Object.fromEntries(new FormData(el).entries());
       authEmail = String(f.email || '').trim(); if (mode === 'create') { authName = String(f.name || '').trim();
