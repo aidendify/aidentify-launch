@@ -627,7 +627,8 @@ let screen = 'login';
 let wiz = 1, wizPaste = '', wizCsv = '', wizPhone = '', wizTone = '', wizDrafts = [];
 let mode = 'signin';
 let authEmail = '', authName = ''; // carried across auth errors and mode switches
-let resetTok = '', notice = '';
+let resetTok = '', notice = '', planHint = '';
+try { planHint = sessionStorage.getItem('aidentify_plan_hint') || ''; } catch (e) {}
 let err = '';
 let toast = '';
 let staffMe = null; // platform staff (admin / pricing) see the Admin section instead of a customer workspace
@@ -1272,7 +1273,8 @@ function dash() {
   const bar = (label, n, cls) => `<div><span>${esc(label)}</span><i class="${cls || ''}" style="width:${Math.round((n / max) * 100)}%"></i><b>${inr(n)}</b></div>`;
   const tile = (k, v, hint, scr, tab) => `<button class="tile" type="button" data-act="go" data-screen="${scr}" data-tab="${tab || ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</button>`;
   const visits = cap(plural(visitWord()));
-  return `<h1>Dashboard</h1><p class="sub">${hello()}. ${esc(state.biz)} · ${state.city ? esc(state.city) : '<a href="#" data-act="nav" data-v="settings">Add your city</a>'} · ${esc(state.roleTitle || '')}${state.sample ? ' <span class="pill">SAMPLE rows included</span>' : ''}</p>
+  const planCue = planHint && /^(standard|premium|agency)$/i.test(planHint) && !(state.plan && state.plan.plan === planHint.toLowerCase()) ? `<div class="notice" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap"><span>You picked the <b>${esc(cap(planHint.toLowerCase()))}</b> plan on pricing.</span><span style="flex:1"></span><a class="btn" href="/checkout?plan=${encodeURIComponent(planHint.toLowerCase())}">Continue to checkout</a><button class="btn-ghost" type="button" data-act="dismiss-plan-hint">Dismiss</button></div>` : '';
+  return `<h1>Dashboard</h1><p class="sub">${hello()}. ${esc(state.biz)} · ${state.city ? esc(state.city) : '<a href="#" data-act="nav" data-v="settings">Add your city</a>'} · ${esc(state.roleTitle || '')}${state.sample ? ' <span class="pill">SAMPLE rows included</span>' : ''}</p>${planCue}
     <div class="kpis" data-tour="kpis">
       ${tile('Revenue this month', inr(s.revenue || 0), 'Invoices marked paid', 'billing')}
       ${tile('Payments due', inr(chief.paymentsDueInr || 0), cnt(chief.paymentsDue || unpaid.length, 'unpaid invoice'), 'billing')}
@@ -2762,6 +2764,7 @@ async function consumeLaunchPrompt() {
   let p = '';
   try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {}
   if (!p) p = peekPendingPrompt();
+  if (!botMode && state && state.role) { try { const h = sessionStorage.getItem('aidentify_plan_hint'); if (h) { planHint = h; sessionStorage.removeItem('aidentify_plan_hint'); } } catch (e) {} }
   if (!p || !state || !state.role || botMode) return false;
   try { sessionStorage.removeItem('launch_prompt'); } catch (e) {}
   takePendingPrompt();
@@ -2817,6 +2820,7 @@ async function act(name, el) {
     if (name === 'me-menu') { meOpen = !meOpen; render(); if (meOpen) { const f = document.querySelector('.me-menu button'); if (f) f.focus(); } return; }
     if (name === 'me-settings') { meOpen = false; if (botMode) { botMode = false; writeBot(false); } advanced = true; writeAdvanced(true); go('settings'); return; }
     if (name === 'wb-view') { wbOpen = (wbBuild && wbBuild.id) || ''; if (wbBuild) { wbBuild.seen = true; saveBuild(); } go('website'); return; }
+    if (name === 'dismiss-plan-hint') { planHint = ''; try { sessionStorage.removeItem('aidentify_plan_hint'); } catch (e) {} render(); return; }
     if (name === 'inbox-refresh') { inbox = null; render(); return; }
     if (name === 'sitechat-toggle') { await api('/api/clinic/sitechat', { on: el.dataset.on === '1' }); flash(el.dataset.on === '1' ? 'Website chat AI is on.' : 'Website chat AI is off. Visitors are told the team will reply.'); inbox = null; await reload(); return; }
     if (name === 'wb-hide') { if (wbBuild) { wbBuild.hidden = true; saveBuild(); } render(); return; }
