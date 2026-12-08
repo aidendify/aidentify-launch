@@ -217,6 +217,9 @@ async function serve(req, res) {
       if (out && typeof out.__text === 'string') return send(res, 200, out.__text, 'text/plain; charset=utf-8');
       return send(res, 200, out);
     }
+    if (req.method === 'GET' && String(req.headers.accept || '').includes('text/html')) {
+      return send(res, 404, '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found · AIdentify</title><link rel="stylesheet" href="/theme.css"><style>body{margin:0;font:15px/1.6 system-ui,-apple-system,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px;text-align:center}.box{max-width:440px}h1{font-size:28px;margin:0 0 8px}p{color:#666;margin:0 0 20px}.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}</style></head><body><main class="box"><h1>Page not found</h1><p>That link does not exist on AIdentify.</p><div class="acts"><a class="btn primary" href="/">Go to home</a><a class="btn ghost" href="/start">Sign in</a></div></main></body></html>', 'text/html; charset=utf-8');
+    }
     send(res, 404, { error: 'not_found' });
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.status, { error: e.code, message: e.message, ...(e.extra || {}) });
