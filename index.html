@@ -3970,15 +3970,16 @@ const apAsk=(a,t)=>{const n=String(t.name||'').trim();return '“'+n.charAt(0).t
 function wpApTry(a){const L=a.toolList||[],pick=[],seen=new Set();
   for(const re of [/(CREATE|SEND|ADD|INSERT)/,/(LIST|SEARCH|FIND|FETCH)/,/(DELETE|REMOVE|TRASH)/,/(UPDATE|PATCH|EDIT|MOVE)/]){const t=L.find(x=>re.test(x.slug)&&!seen.has(x.slug));if(t){seen.add(t.slug);pick.push(t)}}
   for(const t of L){if(pick.length>=4)break;if(!seen.has(t.slug)){seen.add(t.slug);pick.push(t)}}return pick.slice(0,4)}
-function wpApDrPaint(){const d=$('#apDr');if(!d)return;const fresh=!d.querySelector('.ap-drw');const base=wpAp.items.concat(wpAp.popular).find(x=>x.slug===wpAp.open)||{slug:wpAp.open,name:wpCxName(wpAp.open)},a=wpAp.info||base,m=wpAp.msg;
+const wpBuiltInId=a=>(a&&a.id&&!String(a.id).startsWith('cx:')&&wpCnSrv&&wpCnSrv.setup&&wpCnSrv.setup[a.id])?a.id:(Object.keys(WP_TOOLKIT).find(k=>WP_TOOLKIT[k]===(a&&a.slug))||(a&&a.id)||'');
+function wpApDrPaint(){const d=$('#apDr');if(!d)return;const fresh=!d.querySelector('.ap-drw');const base=wpAp.items.concat(wpAp.popular,wpAp.smb||[]).find(x=>x.slug===wpAp.open)||{slug:wpAp.open,name:wpCxName(wpAp.open)},a=wpAp.info||base,m=wpAp.msg,cid=wpBuiltInId(a),su=(wpCnSrv&&wpCnSrv.setup&&wpCnSrv.setup[cid])||{};
   const cn=wpAp.info?wpAp.info.connected:base.connected,auth={managed:'Managed',key:'Your API key',none:'None',custom:'Custom',instant:'Instant'}[a.auth]||'Managed';
   const tq=wpAp.tq.toLowerCase(),tl=(a.toolList||[]).filter(t=>!tq||(t.name+' '+t.slug+' '+t.description).toLowerCase().includes(tq));
   d.innerHTML=`<div class="ap-dr" data-act="wpApDrBg"><div class="ap-drw${fresh?' in':''}" role="dialog" aria-label="${esc(a.name)}"><header class="ap-drh">${apLogo(a)}<div><h3>${esc(a.name)} ${a.auth==='managed'?AP_SHIELD:''}</h3>${(a.categories||[])[0]?`<span class="ap-tag">${esc(a.categories[0])}</span>`:''}${a.instant?' <span class="ap-tag in">Instant</span>':''}</div><button type="button" class="ib" data-act="wpApClose" aria-label="Close">${ic('close')}</button></header>
     <div class="ap-drb">${a.description?`<p>${esc(a.description)}</p>`:''}
      <div class="ap-stats"><div><small>Tools</small><b>${wpAp.info?apNum(a.tools):m&&m.err?'–':'…'}</b></div><div><small>Triggers</small><b>${wpAp.info?apNum(a.triggers):m&&m.err?'–':'…'}</b></div><div><small>Auth</small><b>${esc(auth)}</b></div></div>
      ${cn?`<div class="ap-con" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Connected${wpAp.info&&wpAp.info.acct?' as '+esc(wpAp.info.acct):''}. Your agents can use ${esc(a.name)}.</div><button type="button" class="ap-dis" data-act="wpApDisc">Disconnect</button>`
-       :wpAp.account&&wpAp.account.on&&!wpAp.account.signedIn?`<button type="button" class="ap-cta" data-act="wpApSignIn">Sign in to Composio to connect</button>`
-       :`<button type="button" class="ap-cta" data-act="wpApConn"${(!wpAp.info&&!(m&&m.err))||(m&&m.busy)?' disabled':''}>${m&&m.busy?'Waiting for sign-in…':'Connect '+esc(a.name)}</button>`}
+       :wpAp.account&&wpAp.account.on&&!wpAp.account.signedIn?`<button type="button" class="ap-cta" data-act="wpApSignIn">Sign in to Composio to connect</button>${su.key?`<button type="button" class="ap-dis" style="margin-top:8px" data-act="wpApKey" data-k="${esc(cid)}">${cid==='gmail'?'Or connect with App Password':'Or connect with your API key'}</button>`:''}`
+       :`<button type="button" class="ap-cta" data-act="wpApConn"${(!su.key&&!wpAp.info&&!(m&&m.err))||(m&&m.busy)?' disabled':''}>${m&&m.busy?'Waiting for sign-in…':su.key&&cid==='gmail'?'Connect with App Password':'Connect '+esc(a.name)}</button>`}
      ${m&&m.t&&!(cn&&m.err&&!wpAp.info)?`<p class="${m.err?'ap-err':'ap-fine'}" role="status">${esc(m.t)}</p>`:''}
      <p class="ap-fine"${cn?' hidden':''}>${a.instant?`${esc(a.name)} works right away through Composio’s own account: nothing to sign in to and no key of yours.`:a.auth==='key'?`${esc(a.name)} signs in with your own API key. Composio’s secure page asks for it; agents never see it.`:a.auth==='none'?'This app needs no sign-in.':`You’ll sign in with ${esc(a.name)} directly. Your agents never see your password.`} Agents read right away; anything that sends, changes or deletes waits for your approval.</p>
      ${wpAp.info&&tl.length+tq.length?`<p class="ap-lab">Try asking an agent</p><div class="ap-try">${(a.prompts&&a.prompts.length?a.prompts.slice(0,4).map(q=>'“'+q+'”'):wpApTry(a).map(t=>apAsk(a,t))).map(q=>`<button type="button" data-act="wpApAsk" data-q="${esc(q.replace(/[“”]/g,''))}">${esc(q)}</button>`).join('')}</div>
@@ -3989,8 +3990,8 @@ function wpApDrPaint(){const d=$('#apDr');if(!d)return;const fresh=!d.querySelec
   const tf=$('#apTf');if(tf){tf.oninput=()=>{const p=tf.selectionStart;wpAp.tq=tf.value;wpApDrPaint();const n=$('#apTf');n.focus();n.setSelectionRange(p,p)}}}
 // the open app: its full page, or (when composio.dev's details can't load) its card from the list, which is enough to connect
 const wpApCur=()=>wpAp.info||wpAp.items.concat(wpAp.popular||[],wpAp.instant||[]).find(x=>x.slug===wpAp.open)||null;
-function wpApConn(pw){const a=wpApCur();if(!a||!a.id)return;const id=a.id,su=(wpCnSrv&&wpCnSrv.setup[id])||{};
-  if(su.key){wpCnKey=id;wpCnOpen(id);return} // built-in key connector (e.g. Trello): its own key form
+function wpApConn(pw){const a=wpApCur();if(!a)return;const cid=wpBuiltInId(a),su=(wpCnSrv&&wpCnSrv.setup[cid])||{};if(su.key){wpCnKey=cid;wpCnOpen(cid);return}if(!a.id)return;const id=a.id;
+  // built-in key connectors (e.g. Gmail App Password, Trello) handled above
   const w=pw||window.open('','as_conn','popup,width=520,height=720');
   if(w){try{w.document.title='Connecting…';w.document.body.innerHTML='<p style="font:15px system-ui;padding:32px;color:#555">Opening '+a.name.replace(/[<>&]/g,'')+' sign-in…</p>'}catch(e){}}
   wpAp.msg={t:'Finish signing in to '+a.name+' in the pop-up window.',busy:1};wpApDrPaint();
@@ -5091,6 +5092,7 @@ function wpAct(act,t,ev){
   else if(act==='wpApClose')wpApClose();
   else if(act==='wpApDrBg'){if(ev&&ev.target===t)wpApClose()}
   else if(act==='wpApConn')wpApConn();
+  else if(act==='wpApKey'){wpCnKey=t.dataset.k;wpCnOpen(t.dataset.k)}
   else if(act==='wpApDisc')wpApDisc();
   else if(act==='wpApRetry')wpApLoad();
   else if(act==='wpApSignIn')wpCfySignIn(window.open('','as_oauth','popup=yes,width=540,height=720,left='+Math.max(0,Math.trunc((screen.width-540)/2))+',top='+Math.max(0,Math.trunc((screen.height-720)/2))));
