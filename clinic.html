@@ -2834,7 +2834,7 @@ async function act(name, el) {
     if (name === 'drawer-close') { drawer = null; render(); return; }
     if (name === 'tab') { tabs[el.dataset.screen] = el.dataset.tab; modal = null; try { history.replaceState({ screen, tab: el.dataset.tab }, '', homePath()); } catch (e) {} render(); return; }
     if (name === 'modal') { modal = { kind: el.dataset.kind, lead: el.dataset.kind === 'msg' ? el.dataset.lead || '' : undefined, edit: el.dataset.edit || '', inv: el.dataset.inv || '', amount: el.dataset.amount || '', enquiry: el.dataset.enquiry || '', appt: el.dataset.appt || '', patient: el.dataset.patient || '', newPerson: !!el.dataset.new, date: el.dataset.date || '', name: el.dataset.name || '' };
-      if (modal.kind === 'festival' && (state.posts || []).some((p) => p.festival === modal.name && dayKey(p.at) === modal.date && p.status !== 'rejected')) { modal = null; flash(el.dataset.name + ' posts are already drafted. They are in Approvals.'); render(); return; } if (modal.kind === 'invoice' && !(state.patients || []).length) { modal = null; throw new Error('Add a person first: book them from Front Desk.'); } render(); if (modal.kind === 'pay') { const m = modal; const r = await fetch('/api/clinic/invoices/' + m.inv + '/pay', { headers: { authorization: 'Bearer ' + token } }); const d = await r.json().catch(() => ({})); if (!r.ok) { modal = null; throw new Error((d.error && d.error.message) || d.message || 'That invoice did not open.'); } if (modal === m) { m.pay = d; render(); } } return; }
+      if (modal.kind === 'festival' && (state.posts || []).some((p) => p.festival === modal.name && dayKey(p.at) === modal.date && p.status !== 'rejected')) { modal = null; flash(el.dataset.name + ' posts are already drafted. They are in Approvals.'); render(); return; } if (modal.kind === 'invoice' && !(state.patients || []).length) { modal = null; const singularWho = Lb().who === 'people' ? 'person' : (Lb().who || 'customer').replace(/s$/, ''); throw new Error('Add a ' + singularWho + ' first: add or book them from Front Desk.'); } render(); if (modal.kind === 'pay') { const m = modal; const r = await fetch('/api/clinic/invoices/' + m.inv + '/pay', { headers: { authorization: 'Bearer ' + token } }); const d = await r.json().catch(() => ({})); if (!r.ok) { modal = null; throw new Error((d.error && d.error.message) || d.message || 'That invoice did not open.'); } if (modal === m) { m.pay = d; render(); } } return; }
     if (name === 'appr-edit') { const ta = el.closest('form') && el.closest('form').querySelector('textarea.grow'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
     if (name === 'modal-close') { modal = null; render(); return; }
     if (name === 'x-share') {
@@ -3353,12 +3353,12 @@ async function act(name, el) {
     else if (name === 'csv') {
       const file = el.querySelector('input[type=file]').files[0]; if (!file) throw new Error('Choose a CSV file.');
       const csv = await file.text(); const r = await api('/api/clinic/import', { csv });
-      const who = (state.labels && state.labels.who) || 'people';
+      const who = (state.labels && state.labels.who) || 'people', whoWord = r.patients === 1 ? (who === 'people' ? 'person' : who.replace(/s$/, '')) : who;
       const visitWord = (state.labels && state.labels.visit) || 'visit';
-      const visits = /class$/.test(visitWord) ? visitWord + 'es' : visitWord + 's';
+      const visits = r.appointments === 1 ? visitWord : (/class$/.test(visitWord) ? visitWord + 'es' : visitWord + 's');
       const skipped = r.errors.length ? ` ${r.errors.length} row${r.errors.length === 1 ? '' : 's'} skipped (row ${r.errors[0].row}: ${r.errors[0].message})` : '';
       if (r.clinic) state = r.clinic;
-      flash(`Imported ${r.patients} new ${who}${r.updated ? ', updated ' + r.updated : ''} and ${r.appointments} ${visits}. They are in CRM.` + skipped);
+      flash(`Imported ${r.patients} new ${whoWord}${r.updated ? ', updated ' + r.updated : ''} and ${r.appointments} ${visits}. They are in CRM.` + skipped);
       el.reset(); go('crm'); render(); return;
     }
     else if (name === 'chat') {
