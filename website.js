@@ -62,16 +62,27 @@ function home() {
   $('#pform').addEventListener('submit', (e) => { e.preventDefault(); const v = ta.value.trim(); if (v.length < 8) { ta.focus(); toast('Describe the business in a sentence or two.'); return; } generate({ prompt: v }); });
   app.querySelectorAll('[data-ex]').forEach((b) => b.addEventListener('click', () => { ta.value = EXAMPLES[b.dataset.ex]; ta.focus(); }));
   app.querySelectorAll('[data-tpl]').forEach((b) => b.addEventListener('click', () => generate({ template: b.dataset.tpl, prompt: '' })));
-  app.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', (e) => { if (e.target.closest('a[target]')) return; location.hash = '#/site/' + b.dataset.open; }));
+  app.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', (e) => { if (e.target.closest('a[target], [data-del-site]')) return; location.hash = '#/site/' + b.dataset.open; }));
+  app.querySelectorAll('[data-del-site]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); deleteSite(b.dataset.delSite, b.dataset.name); }));
 }
 const TPL = { clinic: ['#0f766e', '#ccfbf1'], dental: ['#0369a1', '#e0f2fe'], salon: ['#9d174d', '#fce7f3'], coach: ['#4338ca', '#e0e7ff'], realestate: ['#1e3a5f', '#e2e8f0'], agency: ['#7c3aed', '#1e1b4b'], local: ['#b45309', '#fef3c7'] };
 const tplColor = (id) => (TPL[id] || TPL.local)[0];
 const tplBg = (id) => `linear-gradient(135deg, ${(TPL[id] || TPL.local)[1]}, ${(TPL[id] || TPL.local)[0]}33)`;
 function siteCard(s) {
   const url = s.urls && (s.urls.custom || s.urls.subdomain || s.urls.pathUrl || s.urls.path);
-  return `<div class="card" role="button" tabindex="0" data-open="${s.id}" style="cursor:pointer"><div class="thumb" style="background:linear-gradient(135deg, ${s.theme.primary}22, ${s.theme.accent}44)"><div class="mock"><b class="h"></b><b></b><b style="width:80%"></b><b class="c" style="background:${s.theme.primary}"></b></div></div><div class="body"><div class="t"><span>${esc(s.name)}</span>${s.status === 'live' ? '<span class="pill live">Live</span>' : '<span class="pill">Draft</span>'}</div>${s.status === 'live' && url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a>` : `<span class="muted small">${s.pages} page${s.pages > 1 ? 's' : ''} · edited ${ago(s.updatedAt)}</span>`}</div></div>`;
+  return `<div class="card" role="button" tabindex="0" data-open="${s.id}" style="cursor:pointer"><div class="thumb" style="background:linear-gradient(135deg, ${s.theme.primary}22, ${s.theme.accent}44)"><div class="mock"><b class="h"></b><b></b><b style="width:80%"></b><b class="c" style="background:${s.theme.primary}"></b></div></div><div class="body"><div class="t"><span>${esc(s.name)}</span><span style="display:flex;align-items:center;gap:4px">${s.status === 'live' ? '<span class="pill live">Live</span>' : '<span class="pill">Draft</span>'}<button class="ic-btn" type="button" data-del-site="${s.id}" data-name="${esc(s.name)}" title="Delete website" aria-label="Delete ${esc(s.name)}">${ico.del}</button></span></div>${s.status === 'live' && url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a>` : `<span class="muted small">${s.pages} page${s.pages > 1 ? 's' : ''} · edited ${ago(s.updatedAt)}</span>`}</div></div>`;
 }
 function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+async function deleteSite(id, name) {
+  if (!confirm('Delete "' + (name || 'this website') + '"? This removes all its pages and versions.')) return false;
+  try {
+    await api('/api/sites/' + id, undefined, 'DELETE');
+    if (meta && Array.isArray(meta.sites)) meta.sites = meta.sites.filter((x) => x.id !== id);
+    if (site && site.id === id) { site = null; location.hash = '#/'; } else home();
+    toast('Website deleted');
+    return true;
+  } catch (e) { fail(e); return false; }
+}
 
 async function generate(body) {
   if (generating) return; generating = true;
@@ -286,11 +297,12 @@ function publishDialog() {
    ${meta.hosting.subdomain ? `<div class="link"><span class="pill">Subdomain</span><a href="${esc(u.subdomain || '#')}" target="_blank" rel="noopener">${esc((u.subdomain || site.slug + '.' + meta.hosting.subdomain).replace(/^https?:\/\//, ''))}</a></div>` : ''}
    ${site.domain ? `<div class="link"><span class="pill ${site.domain.status === 'live' ? 'live' : 'wait'}">${site.domain.status === 'live' ? 'Your domain' : 'Waiting for DNS'}</span><a href="https://${esc(site.domain.name)}" target="_blank" rel="noopener">${esc(site.domain.name)}</a></div>` : `<button class="btn sm" id="toDomain" style="justify-self:start">+ Connect your own domain</button>`}
   </div>
-  <div class="acts">${live ? '<button class="btn ghost danger" id="unpub">Unpublish</button>' : ''}<button class="btn" id="cancel">Cancel</button><button class="btn pri" id="go">${live ? 'Publish changes' : 'Publish now'}</button></div></div>`;
+  <div class="acts"><button class="btn ghost danger" id="delSite">Delete</button>${live ? '<button class="btn ghost danger" id="unpub">Unpublish</button>' : ''}<button class="btn" id="cancel">Cancel</button><button class="btn pri" id="go">${live ? 'Publish changes' : 'Publish now'}</button></div></div>`;
   d.showModal();
   $('#cancel').onclick = () => d.close();
   const td = $('#toDomain'); if (td) td.onclick = () => { d.close(); $('#domainBtn').click(); };
   const un = $('#unpub'); if (un) un.onclick = async () => { try { const out = await api(`/api/sites/${site.id}/unpublish`, {}); site = out.site; d.close(); status(); toast('Unpublished'); } catch (e) { fail(e); } };
+  const ds = $('#delSite'); if (ds) ds.onclick = async () => { if (await deleteSite(site.id, site.name)) d.close(); };
   $('#go').onclick = async () => {
     const b = $('#go'); b.disabled = true; b.textContent = 'Publishing…';
     try {
