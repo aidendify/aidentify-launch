@@ -626,7 +626,7 @@ let state = null;
 let screen = 'login';
 let wiz = 1, wizPaste = '', wizCsv = '', wizPhone = '', wizTone = '', wizDrafts = [];
 let mode = 'signin';
-let authEmail = ''; // carried from Create account to Sign in
+let authEmail = '', authName = ''; // carried across auth errors and mode switches
 let resetTok = '', notice = '';
 let err = '';
 let toast = '';
@@ -740,7 +740,7 @@ function loginView() {
     <h1>${mode==='create'?'Create your account':'Sign in'}</h1>
     <p class="sub">${mode === 'create' ? (meta.google ? 'Google or email. Then one optional question, and you are in.' : 'Your name, email and a password. Then one optional question, and you are in.') : cur ? `Email and password. The team is set up for ${esc(cur.title.toLowerCase())}.` : meta.google ? 'Email and password, or Google.' : 'Email and password.'}</p>
     <div class="tabs"><button type="button" class="${mode==='signin'?'on':''}" data-act="mode" data-mode="signin">Sign in</button><button type="button" class="${mode==='create'?'on':''}" data-act="mode" data-mode="create">Create account</button></div>
-    ${mode==='create'?'<label>Your name<input name="name" autocomplete="name" required></label>':''}
+    ${mode==='create'?`<label>Your name<input name="name" autocomplete="name" required value="${esc(authName)}"></label>`:''}
     <label>Email<input name="email" type="email" autocomplete="username" required value="${esc(authEmail)}"></label>
     <label for="auth-password">Password</label>
     <div class="password-input"><input id="auth-password" name="password" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" required minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="eye-slash" d="m3 3 18 18"></path></svg></button></div>
@@ -2745,9 +2745,9 @@ function render() {
   const navTop = (root.querySelector('.side') || {}).scrollTop || 0;
   // keep the onboarding AI fields (provider, model, pasted key) across a re-render
   const obf = root.querySelector('.ob-form');
-  const obKeep = obf ? Object.fromEntries(['provider', 'model', 'modelOther', 'key', 'region'].map((n) => { const el = obf.querySelector(`[name="${n}"]`); return [n, el ? el.value : '']; })) : null;
+  const obKeep = obf ? Object.fromEntries(['provider', 'model', 'modelOther', 'key', 'region'].map((n) => { const el = obf.querySelector(`[name="${n}"]`); return [n, el ? el.value : '']; })) : null; const authF = !token ? root.querySelector('form[data-act="auth"], form[data-act="forgot"], form[data-act="reset"]') : null, authAct = authF ? authF.dataset.act : '', authFocus = authF && authF.contains(document.activeElement) && document.activeElement.name ? document.activeElement.name : '', authKeep = authF ? Object.fromEntries(['name', 'email', 'password', 'password2'].map((n) => { const el = authF.querySelector(`[name="${n}"]`); return [n, el ? el.value : null]; })) : null;
   root.innerHTML = body;
-  if (obKeep) obRestore(obKeep);
+  if (obKeep) obRestore(obKeep); if (authKeep) { const af2 = root.querySelector(`form[data-act="${authAct}"]`); if (af2) { for (const [n, v] of Object.entries(authKeep)) { const el = v != null && af2.querySelector(`[name="${n}"]`); if (el && !el.value) el.value = v; } if (authFocus) { const fel = af2.querySelector(`[name="${authFocus}"]`); if (fel) fel.focus(); } } }
   const navEl = root.querySelector('.side'); if (navEl) navEl.scrollTop = navTop;
   if (root.querySelector('select[data-ai-model]')) setTimeout(primeModels, 0);
   syncMini(); syncBot(); growAll();
@@ -2795,7 +2795,7 @@ async function reload() {
 }
 async function act(name, el) {
   try {
-    if (name === 'mode') { mode = el.dataset.mode; err = ''; notice = ''; render(); return; }
+    if (name === 'mode') { const cur = root.querySelector('form[data-act="auth"], form[data-act="forgot"]'); const em = cur && cur.querySelector('input[name="email"]'); if (em && em.value.trim()) authEmail = em.value.trim(); const nm = cur && cur.querySelector('input[name="name"]'); if (nm && nm.value.trim()) authName = nm.value.trim(); mode = el.dataset.mode; err = ''; notice = ''; render(); return; }
     if (name === 'forgot') {
       const f = Object.fromEntries(new FormData(el).entries());
       try { const d = await api('/api/auth/forgot', { email: f.email }); err = d.mail === 'off' ? d.message : ''; notice = d.mail === 'off' ? '' : d.message; } catch (e) { err = e.message; notice = ''; }
@@ -3077,19 +3077,19 @@ async function act(name, el) {
     if (name === 'logout') { meOpen = false; meUser = null; wbBuild = null; try { sessionStorage.removeItem('aaas_wb_build'); } catch (e) {} staffMe = null; ob = null; obDraftClear(); dropBot(); integ = null; tourAt = -1; modal = null; notice = ''; err = ''; if (token) fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: '{}' }).catch(() => {}); try { sessionStorage.removeItem('aaas_view'); sessionStorage.setItem('aaas_link', (state && state.rolePath) || '/clinic'); } catch (e) {} history.replaceState(null, '', (state && state.rolePath) || '/clinic'); document.title = 'AIdentify · ' + ((state && state.roleTitle) || 'Sign in'); botMode = false; miniOpen = false; dropMini(); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; skipProfile = false; render(); return; }
     if (name === 'auth') {
       const f = Object.fromEntries(new FormData(el).entries());
-      if (mode === 'create') {
+      authEmail = String(f.email || '').trim(); if (mode === 'create') { authName = String(f.name || '').trim();
         const nm = R.clean(f.name);
         if (nm.length < 2 || !/\p{L}/u.test(nm)) throw new Error('Enter your name.');
         if (!R.email(f.email).ok) throw new Error(R.MSG.email);
         if (String(f.password || '').length < 8) throw new Error('Use a password of at least 8 characters.');
         const d = await api('/api/auth/signup', { email: f.email, password: f.password, name: nm });
         // Fewer screens: sign-up opens the session straight away (the server already issued it).
-        if (d && d.token) { token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; skipProfile = false; ob = null; await reload(); if (state && state.role) { screen = 'dash'; applyBot(); render(); } return; }
+        if (d && d.token) { token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; authName = ''; skipProfile = false; ob = null; await reload(); if (state && state.role) { screen = 'dash'; applyBot(); render(); } return; }
         mode = 'signin'; err = ''; authEmail = String(f.email || '').trim(); notice = 'Account created. Sign in with your email and password to continue.';
         render(); const pw = document.getElementById('auth-password'); if (pw) pw.focus(); return;
       }
       const d = await api('/api/auth/login', { email: f.email, password: f.password });
-      token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; skipProfile = false; ob = null;
+      token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; authName = ''; skipProfile = false; ob = null;
       await reload(); if (state && state.role) { screen = 'dash'; applyBot(); if (tourDue()) tourStart(); render(); } return;
     }
     if (name === 'demo') {
