@@ -2876,7 +2876,7 @@ function setUsage() {
     <div class="kpis">
       <div class="tile"><div class="k">AI calls</div><div class="v">${esc(u.calls || 0)}</div><div class="hint">Chief and every agent</div></div>
       <div class="tile"><div class="k">Tokens in / out</div><div class="v">${esc(Number(u.tokensIn || 0).toLocaleString('en-IN'))} / ${esc(Number(u.tokensOut || 0).toLocaleString('en-IN'))}</div><div class="hint">${esc(Number(u.tokens || 0).toLocaleString('en-IN'))} total</div></div>
-      <div class="tile"><div class="k">Cost</div><div class="v">${inr(u.costInr || 0)}</div><div class="hint">${usd(u.costUsd)} at ₹${esc(u.inrPerUsd || 84)} per $</div></div>
+      <div class="tile"><div class="k">Cost</div><div class="v">${inr(u.costInr || 0)}</div><div class="hint">${usd(u.costUsd)} at ₹${esc(u.inrPerUsd)} per $</div></div>
     </div>
     ${byA ? `<h2>By agent</h2><div class="scroll"><table><thead><tr><th>Agent</th><th>AI calls</th><th>Tokens</th><th>Cost</th></tr></thead><tbody>${byA}</tbody></table></div><h2>Every call</h2>` : ''}
     <div class="scroll"><table><thead><tr><th>Who used it</th><th>Tokens in</th><th>Tokens out</th><th>Cost</th></tr></thead><tbody>${rows || '<tr><td colspan="4">No AI calls yet this month. Ask Chief a question or draft a post, then press Refresh.</td></tr>'}</tbody></table></div>`;
