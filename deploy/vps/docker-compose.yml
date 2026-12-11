@@ -1,0 +1,50 @@
+# One-box production: Postgres + the app + Caddy (HTTPS for the app and on-demand HTTPS for customer domains).
+# On the server:  cp .env.example /etc/aidentify.env  (fill it, chmod 600)  then from the repo root:
+#   APP_DOMAIN=app.yourbrand.in EMAIL=you@example.com docker compose -f deploy/vps/docker-compose.yml up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aidentify
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: aidentify
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aidentify -d aidentify"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - /etc/aidentify.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      NODE_ENV: production
+      HOSTED: "1"
+      DATABASE_URL: postgres://aidentify:${POSTGRES_PASSWORD}@db:5432/aidentify
+    depends_on:
+      db:
+        condition: service_healthy
+    network_mode: "service:caddy"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN}
+      EMAIL: ${EMAIL:?set EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+volumes:
+  pg:
+  caddy-data:

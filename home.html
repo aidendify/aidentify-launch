@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AIdentify: describe your business, get more bookings</title>
+<meta property="og:site_name" content="AIdentify">
+<meta property="og:title" content="AIdentify: Describe your business. Get your AI team.">
+<meta property="og:description" content="A front desk that answers enquiries, CRM follow-ups, social media posts and your website, set up from one sentence. You approve before anything goes out.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aidentify.vercel.app/">
+<meta property="og:image" content="https://aidentify.vercel.app/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AIdentify: Describe your business. Get your AI team.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AIdentify: Describe your business. Get your AI team.">
+<meta name="twitter:description" content="A front desk that answers enquiries, CRM follow-ups, social media posts and your website, set up from one sentence. You approve before anything goes out.">
+<meta name="twitter:image" content="https://aidentify.vercel.app/brand/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/brand/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<meta name="description" content="Type your business idea. AIdentify builds a website with an AI chat widget, keeps every lead in a CRM and drafts WhatsApp follow-ups you approve.">
+<meta name="theme-color" content="#09090B">
+<script>
+// Old sign-in links that used to land on "/" (sign-up, forgot / reset password, Google sign-in) open the sign-in page at /start.
+(function () {
+  var h = location.hash || '', q = location.search || '';
+  if (/[?&]bot=1(&|$)/.test(q)) { location.replace('/app' + q + h); return; }
+  if (/^#(signup|forgot)$/.test(h) || /(^#|&)(as_reset|as_auth|as_autherr)=/.test(h)) location.replace('/start' + h);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/landing.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AIdentify","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Describe your business and AIdentify builds a website with an AI chat widget, a lead CRM and WhatsApp follow-ups you approve.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}</script>
+</head>
+<body class="lx">
+<a class="skip" href="#idea">Skip to the idea box</a>
+<div class="glow" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="28" height="28"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#math">Calculator</a>
+      <a href="/pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="acts">
+      <a class="signin" href="/start">Sign in</a>
+      <a class="btn white sm" href="/start#signup">Start free <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="emblem" aria-hidden="true">
+        <span class="ring r3"></span><span class="ring r2"></span><span class="ring r1"></span>
+        <div class="core"><svg width="58" height="58" viewBox="114 231 580 580" fill="none"><path d="M250 742 L404 300 L558 742" stroke="#FFFFFF" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"/><circle cx="404" cy="604" r="46" fill="#F97316"/></svg></div>
+      </div>
+      <span class="eb">Your AI team for small business</span>
+      <h1>Describe your business.<br><span class="grad">Get your AI team.</span></h1>
+      <p class="lede">A front desk that answers enquiries, a CRM that follows up, social posts and your website. Set up from one sentence. You approve before anything goes out.</p>
+      <div class="hero-ctas">
+        <a class="btn white lg" href="/start#signup">Start free <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn ghost lg" href="/pricing">View pricing</a>
+      </div>
+      <p class="micro"><span>{{TRIAL_CREDITS}} AI credits</span><span>{{TRIAL_DAYS}}-day free trial</span><span>No card needed</span></p>
+
+      <form class="prompt" id="idea" action="/start" method="get" novalidate>
+        <label class="prompt-lbl" for="ideaText">Or start with your business in one sentence</label>
+        <textarea id="ideaText" name="prompt" rows="3" maxlength="2000" placeholder="Describe your business and what you want help with" autocomplete="off" required></textarea>
+        <div class="prompt-foot">
+          <ul class="gets" aria-label="What you get">
+            <li>Front desk</li><li>CRM follow-ups</li><li>Social media</li><li>Website</li>
+          </ul>
+          <button class="mic" id="mic" type="button" aria-label="Speak about your business" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button class="send" type="submit" aria-label="Build my AI team"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </form>
+      <p class="status" id="ideaStatus" role="status" aria-live="polite"></p>
+      <div class="chips" role="group" aria-label="Start from an example">
+        <button type="button" class="chip" data-idea="A dental and skin clinic in Hyderabad called Lotus Smile. I want help answering WhatsApp and website enquiries, booking appointments, following up with patients who didn't book, and posting on Instagram.">Clinic: bookings + follow-ups</button>
+        <button type="button" class="chip" data-idea="A unisex salon in Bengaluru called Craft & Co. I want a team that replies to enquiries, fills weekend appointments, reminds regulars and posts festive offers on social media.">Salon: appointments + offers</button>
+        <button type="button" class="chip" data-idea="I run a business coaching practice called Riverbend Advisory. I want help booking discovery calls, following up with leads who didn't book, and posting useful tips on LinkedIn every week.">Coach: calls + LinkedIn</button>
+        <button type="button" class="chip" data-idea="A real estate broker in Pune called Crestview Homes selling 2 and 3 BHK flats. I want every buyer enquiry captured in a CRM, quick replies, site-visit bookings and follow-ups.">Broker: leads + site visits</button>
+        <button type="button" class="chip" data-idea="A digital marketing agency called Signalcraft Digital. I want help qualifying leads, booking strategy calls, chasing proposals and keeping our social media active.">Agency: leads + social</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof" aria-label="Why owners trust it">
+    <div class="wrap proof-row">
+      <span><b>Made in India</b> for small businesses</span>
+      <span><b>WhatsApp</b> and <b>UPI</b> ready</span>
+      <span><b>You approve</b> every message</span>
+      <span>Built for India’s <b>DPDP</b> privacy law</span>
+    </div>
+  </section>
+
+  <section class="sec" id="problem">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eb">The problem</span>
+        <h2>Six tools. Six bills.<br><span class="two">One tired owner.</span></h2>
+        <p class="sec-sub">Most small businesses glue together a website builder, a chat widget, a CRM, a WhatsApp tool, a social scheduler and an invoicing app. Six logins, and leads still slip through the gaps.</p>
+      </div>
+      <div class="prob" id="benefits">
+        <div class="stack" aria-label="Tools businesses usually pay for separately">
+          <div class="tool"><span class="ti">01</span><b>Website builder</b><small>Separate bill</small></div>
+          <div class="tool"><span class="ti">02</span><b>Chat widget</b><small>Separate bill</small></div>
+          <div class="tool"><span class="ti">03</span><b>CRM</b><small>Separate bill</small></div>
+          <div class="tool"><span class="ti">04</span><b>WhatsApp follow-up tool</b><small>Separate bill</small></div>
+          <div class="tool"><span class="ti">05</span><b>Social media scheduler</b><small>Separate bill</small></div>
+          <div class="tool"><span class="ti">06</span><b>Invoicing app</b><small>Separate bill</small></div>
+        </div>
+        <div class="merge" aria-hidden="true"><i></i>One place<i></i></div>
+        <div class="one">
+          <div class="one-head"><img src="/brand/aidentify-logo.svg" alt="" width="28" height="28">AIdentify<em>One login</em></div>
+          <ul>
+            <li>Website builder</li><li>AI chat widget</li><li>Lead CRM</li><li>WhatsApp + email</li><li>Social posts</li><li>Invoices with UPI</li>
+          </ul>
+          <p>Every enquiry lands in one CRM, and Chief, your AI manager, tells you what needs you today.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec hair" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eb">What you get</span>
+        <h2>Everything after the click,<br><span class="two">handled.</span></h2>
+      </div>
+      <div class="rows">
+        <article class="row">
+          <div class="row-copy">
+            <span class="eb plain">Website + chat widget</span>
+            <h3>A website that answers back.</h3>
+            <p>Describe your business and get a fast site on an AIdentify link. The chat widget answers visitors from your services, prices and FAQs, day and night.</p>
+            <ul class="ticks"><li>Change any part by chatting</li><li>Connect your own domain when you are ready</li><li>Every chat becomes a saved lead</li></ul>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="m-bar"><i></i><i></i><i></i><span class="m-url">glowclinic.aidentify.site</span><span class="live">Live</span></div>
+            <div class="m-body">
+              <div class="site"><b>Glow Skin Clinic</b><span class="ln w80"></span><span class="ln w60"></span><span class="cta">Book a consult</span><div class="tiles"><span></span><span></span><span></span></div></div>
+              <div class="widget">
+                <div class="bub in">What does a laser session cost?</div>
+                <div class="bub out">Happy to share the price list. Want a slot this Saturday?</div>
+                <div class="bub in">Yes, 11 am</div>
+                <div class="wtag">● Lead saved to CRM</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="row flip">
+          <div class="row-copy">
+            <span class="eb plain">Front desk + CRM</span>
+            <h3>Every enquiry lands in one pipeline.</h3>
+            <p>Website chats, booking links and imported contacts all go into one CRM with stages, so nobody waits for a reply and nobody gets forgotten.</p>
+            <ul class="ticks"><li>Contacts, deals and stages in one place</li><li>Import a CSV in a minute</li><li>Booking links you can share anywhere</li></ul>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="m-body">
+              <div class="m-title">Leads <small>This week</small></div>
+              <div class="pipe">
+                <div class="col"><h4>New <span>3</span></h4><div class="lead"><b>Priya</b><span>Laser consult</span><em class="hot">Hot</em></div><div class="lead"><b>Anita</b><span>Facial</span><em>New</em></div></div>
+                <div class="col"><h4>Talking <span>2</span></h4><div class="lead"><b>Rahul</b><span>Skin check</span><em>Warm</em></div><div class="lead"><b>Sneha</b><span>Price query</span><em>Warm</em></div></div>
+                <div class="col"><h4>Booked <span>4</span></h4><div class="lead"><b>Kiran</b><span>Sat, 11 am</span><em class="ok">Booked</em></div><div class="lead"><b>Meera</b><span>Mon, 4 pm</span><em class="ok">Booked</em></div></div>
+              </div>
+              <div class="src"><span>Website chat</span><span>Booking link</span><span>CSV import</span><span>WhatsApp</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="row">
+          <div class="row-copy">
+            <span class="eb plain">Follow-ups</span>
+            <h3>Follow-ups wait for your yes.</h3>
+            <p>AIdentify drafts a WhatsApp or email follow-up for every enquiry. You read it, edit if you like, and approve. Nothing goes out on its own.</p>
+            <ul class="ticks"><li>Connect WhatsApp by scanning a QR</li><li>Email follow-ups from your Gmail</li><li>One tap to approve, edit or skip</li></ul>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="m-body">
+              <div class="m-title">Waiting for you <small>2 drafts</small></div>
+              <div class="appr">
+                <div class="appr-h"><span class="av">P</span><div><b>Priya</b><span>Asked about laser, did not book</span></div><span class="ch">WhatsApp</span></div>
+                <div class="draft">Hi Priya, thanks for asking about laser sessions at Glow. We have two slots left this Saturday, 11 am and 3 pm. Shall I hold one for you?</div>
+                <div class="appr-a"><span class="y">Approve and send</span><span class="e">Edit</span></div>
+              </div>
+              <div class="appr dim"><div class="appr-h"><span class="av">R</span><div><b>Rahul</b><span>Email follow-up drafted</span></div><span class="ch">Email</span></div></div>
+              <div class="lock">🔒 Nothing is sent until you approve</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="row flip">
+          <div class="row-copy">
+            <span class="eb plain">Chief + invoices</span>
+            <h3>Chief tells you what needs you today.</h3>
+            <p>Ask in plain words. Chief, your AI manager, runs the other agents, sums up your day and keeps billing simple with invoices that carry a UPI QR.</p>
+            <ul class="ticks"><li>A short list of what needs you</li><li>Invoices with UPI QR, see who has paid</li><li>Workflows written in plain English</li></ul>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="m-body">
+              <div class="m-title">Chief <small>Today</small></div>
+              <div class="chief">
+                <div class="cmsg me"><div class="txt">What needs me today?</div></div>
+                <div class="cmsg"><span class="who"><svg width="14" height="14" viewBox="114 231 580 580" fill="none"><path d="M250 742 L404 300 L558 742" stroke="#fff" stroke-width="110" stroke-linecap="round" stroke-linejoin="round"/><circle cx="404" cy="604" r="56" fill="#F97316"/></svg></span><div class="txt">Good morning. Three things:
+                  <ul class="todo"><li><i></i>Approve 2 follow-up drafts<b>2 MIN</b></li><li><i></i>Kiran booked Saturday 11 am<b>DONE</b></li><li><i></i>1 invoice not paid yet<b>REMIND</b></li></ul></div></div>
+                <div class="inv"><span class="qr"></span><div><b>Invoice #1042 · Meera</b><span>UPI QR attached</span></div><em>Unpaid</em></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec hair" id="math">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eb">Do the math</span>
+        <h2>What you pay now,<br><span class="two">and what you could pay.</span></h2>
+        <p class="sec-sub">Switch on the tools you pay for today and change any number to match your bills. We pick the AIdentify plan that covers them.</p>
+      </div>
+      <div class="calc" id="calc" data-gst="{{GST_PCT}}" data-standard="{{STANDARD_AMOUNT}}" data-premium="{{PREMIUM_AMOUNT}}" data-agency="{{AGENCY_AMOUNT}}">
+        <div class="calc-l">
+          <h3>Tools you pay for today</h3>
+          <ul class="tl" id="toolList">
+            <li class="ti-row on" data-tool data-need="standard"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="Website builder"></button><span class="ti-name"><b>Website builder</b><span>Site plus hosting</span></span><label class="amt-in"><span>₹</span><input type="number" inputmode="numeric" min="0" max="99999" value="900" aria-label="Website builder, monthly rupees"></label></li>
+            <li class="ti-row on" data-tool data-need="standard"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="Chat widget"></button><span class="ti-name"><b>Chat widget</b><span>Answers website visitors</span></span><label class="amt-in"><span>₹</span><input type="number" inputmode="numeric" min="0" max="99999" value="1500" aria-label="Chat widget, monthly rupees"></label></li>
+            <li class="ti-row on" data-tool data-need="standard"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="CRM"></button><span class="ti-name"><b>CRM</b><span>Leads, deals, stages</span></span><label class="amt-in"><span>₹</span><input type="number" inputmode="numeric" min="0" max="99999" value="1200" aria-label="CRM, monthly rupees"></label></li>
+            <li class="ti-row on" data-tool data-need="standard"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="WhatsApp and email follow-up tool"></button><span class="ti-name"><b>WhatsApp + email follow-ups</b><span>Reminders and replies</span></span><label class="amt-in"><span>₹</span><input type="number" inputmode="numeric" min="0" max="99999" value="1500" aria-label="Follow-up tool, monthly rupees"></label></li>
+            <li class="ti-row on" data-tool data-need="standard"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="Invoicing app"></button><span class="ti-name"><b>Invoicing with UPI</b><span>Bills and payment links</span></span><label class="amt-in"><span>₹</span><input type="number" inputmode="numeric" min="0" max="99999" value="600" aria-label="Invoicing, monthly rupees"></label></li>
+            <li class="ti-row" data-tool data-need="premium"><button class="sw" type="button" role="switch" aria-checked="false" aria-label="Social media scheduler"></button><span class="ti-name"><b>Social media scheduler</b><span>Posts and replies</span></span><label class="amt-in"><span>₹</span><input type="number" inputmode="numeric" min="0" max="99999" value="1200" aria-label="Social scheduler, monthly rupees"></label></li>
+          </ul>
+          <p class="calc-note">Starting numbers are rough monthly prices for common starter plans in India. Your bills may differ, so edit them.</p>
+        </div>
+        <div class="calc-r" aria-live="polite">
+          <h3>Your AIdentify plan</h3>
+          <div class="seg" role="group" aria-label="AIdentify plan">
+            <button type="button" data-plan="standard" aria-pressed="true">Standard</button>
+            <button type="button" data-plan="premium" aria-pressed="false">Premium</button>
+            <button type="button" data-plan="agency" aria-pressed="false">Agency</button>
+          </div>
+          <div class="cmp">
+            <div class="cmp-row them"><div><span>Separate tools</span><small id="toolCount">5 tools, per month</small></div><b id="themMo">₹0</b></div>
+            <div class="cmp-row"><div><span>AIdentify <span id="planName">Standard</span></span><small>Per month, with {{GST_PCT}}% GST</small></div><b id="usMo">₹0</b></div>
+          </div>
+          <div class="save">
+            <span>You could save every year</span>
+            <b id="saveYr">₹0</b>
+            <p id="saveMo"></p>
+          </div>
+          <a class="btn white lg" href="/start#signup">Start free <span class="arr" aria-hidden="true">→</span></a>
+          <p class="calc-note" id="planHint">Standard covers websites, chat widget, CRM, WhatsApp + email follow-ups and UPI invoices.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec hair" id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eb">How it works</span>
+        <h2>From one sentence<br><span class="two">to booked customers.</span></h2>
+      </div>
+      <ol class="steps">
+        <li><span class="n">STEP 01</span><h3>Describe it</h3><p>Type your business and who you want to reach. Pick an example if you are stuck.</p></li>
+        <li><span class="n">STEP 02</span><h3>We build it</h3><p>Sign up and your AI team drafts the page, the chat widget’s answers and your lead pipeline.</p></li>
+        <li><span class="n">STEP 03</span><h3>Approve and grow</h3><p>Edit in chat, publish, and approve each WhatsApp or email follow-up before it goes out.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec hair" id="capabilities">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eb">Capabilities</span>
+        <h2>One suite.<br><span class="two">Everything a front office does.</span></h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Filter capabilities">
+        <button class="tab" type="button" role="tab" aria-selected="true" data-cat="all">All</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-cat="found">Get found</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-cat="follow">Follow up</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-cat="paid">Get paid</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-cat="run">Run it</button>
+      </div>
+      <div class="caps" id="caps">
+        <div class="cap" data-cat="found"><i>◧</i><b>Website builder</b><span>A fast site on an AIdentify link. Change it by chatting.</span></div>
+        <div class="cap" data-cat="found"><i>⌘</i><b>Your own domain</b><span>Connect your domain whenever you are ready.</span><small>Standard</small></div>
+        <div class="cap" data-cat="found"><i>◍</i><b>AI chat widget</b><span>Answers from your services, prices and FAQs.</span></div>
+        <div class="cap" data-cat="found"><i>✶</i><b>Social posts</b><span>Posts and replies drafted for your approval.</span><small>Premium</small></div>
+        <div class="cap" data-cat="follow"><i>▤</i><b>Lead CRM</b><span>Contacts, deals and stages in one place.</span></div>
+        <div class="cap" data-cat="follow"><i>⇪</i><b>CSV import</b><span>Bring your existing contacts in a minute.</span></div>
+        <div class="cap" data-cat="follow"><i>◎</i><b>WhatsApp by QR</b><span>Scan with your business phone. No API needed.</span><small>Standard</small></div>
+        <div class="cap" data-cat="follow"><i>✉</i><b>Email follow-ups</b><span>Drafted for every enquiry, sent from your Gmail.</span><small>Standard</small></div>
+        <div class="cap" data-cat="follow"><i>✓</i><b>Approve every message</b><span>Nothing sends, posts or pays on its own.</span></div>
+        <div class="cap" data-cat="follow"><i>◷</i><b>Booking links</b><span>Share a link and enquiries land in the CRM.</span></div>
+        <div class="cap" data-cat="paid"><i>◈</i><b>Invoices with UPI</b><span>Send an invoice with a UPI QR.</span><small>Standard</small></div>
+        <div class="cap" data-cat="paid"><i>₹</i><b>See who has paid</b><span>Paid and unpaid invoices at a glance.</span><small>Standard</small></div>
+        <div class="cap" data-cat="run"><i>✦</i><b>Chief, your AI manager</b><span>Runs the other agents and flags what needs you.</span></div>
+        <div class="cap" data-cat="run"><i>↻</i><b>Plain English workflows</b><span>Describe a rule in a sentence and turn it on.</span></div>
+        <div class="cap" data-cat="run"><i>▦</i><b>Client workspaces</b><span>Run AIdentify for 5 client businesses.</span><small>Agency</small></div>
+        <div class="cap" data-cat="run"><i>◐</i><b>Your brand on client pages</b><span>White label with client usage reports.</span><small>Agency</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec hair" id="templates">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eb" id="who">Who it’s for</span>
+        <h2>Start from your industry.</h2>
+        <p class="sec-sub">Tap one to fill the idea box. You can change every word.</p>
+      </div>
+      <div class="tpls">
+        <button type="button" class="tpl" data-idea="A dental and skin clinic called Lotus Smile. I want a website that gets more appointment bookings, answers price questions in chat and sends WhatsApp reminders."><b>Clinics</b><span>Appointments, reminders, reviews</span><em>Use this →</em></button>
+        <button type="button" class="tpl" data-idea="A salon and spa called Craft & Co. I want a page with my services and prices that gets more appointments and fills empty weekday slots."><b>Salons &amp; studios</b><span>Bookings, offers, repeat visits</span><em>Use this →</em></button>
+        <button type="button" class="tpl" data-idea="I run a coaching and consulting practice called Riverbend Advisory that books discovery calls and follows up with people who did not book."><b>Coaches</b><span>Discovery calls, follow-ups</span><em>Use this →</em></button>
+        <button type="button" class="tpl" data-idea="A real estate broker called Crestview Homes. I want a page that collects buyer enquiries with budget and location and books site visits."><b>Real estate</b><span>Enquiries, site visits</span><em>Use this →</em></button>
+        <button type="button" class="tpl" data-idea="A digital marketing agency called Signalcraft Digital. I want a website that gets qualified leads and books strategy calls."><b>Agencies</b><span>Qualified leads, strategy calls</span><em>Use this →</em></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec hair" id="faq">
+    <div class="wrap narrow">
+      <div class="sec-head">
+        <span class="eb">FAQ</span>
+        <h2>Questions,<br><span class="two">answered.</span></h2>
+      </div>
+      <div class="faq">
+        <details open><summary>Do I need to know coding or design?</summary><p>No. You describe your business in plain words. AIdentify drafts the page and you change it by chatting.</p></details>
+        <details><summary>Will the AI message my customers on its own?</summary><p>No. Every WhatsApp or email follow-up waits for your approval. Sending also needs your WhatsApp or Gmail connected.</p></details>
+        <details><summary>How much does it cost?</summary><p>Start with a free {{TRIAL_DAYS}}-day trial and {{TRIAL_CREDITS}} AI credits, no card needed. Then Standard is {{STANDARD_INR}} a month ({{STANDARD_CREDITS_FMT}} credits), Premium {{PREMIUM_INR}} ({{PREMIUM_CREDITS_FMT}} credits) and Agency {{AGENCY_INR}} ({{AGENCY_CREDITS_FMT}} credits across {{AGENCY_WORKSPACES}} workspaces), before {{GST_PCT}}% GST. Pay yearly and get 2 months free. See the <a href="/pricing">pricing page</a> for what each plan includes.</p></details>
+        <details><summary>What is an AI credit?</summary><p>Each completed action uses a fixed number of credits, never a per-token charge. A Front Desk reply is 1 credit. Plan credits reset on each billing date; top-up packs from {{PACK1_INR}} last {{TOPUP_MONTHS}} months. AI costs are included, so you never need your own API key.</p></details>
+        <details><summary>Can I use my own domain?</summary><p>Yes. Start on an AIdentify link and connect your own domain whenever you’re ready.</p></details>
+        <details><summary>I run an agency. Can I resell it?</summary><p>Yes. The Agency plan on the <a href="/pricing">pricing page</a> runs AIdentify for {{AGENCY_WORKSPACES}} client businesses under your own brand, with client usage reports.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec last">
+    <div class="wrap">
+      <div class="final">
+        <span class="eb">Get started</span>
+        <h2 style="margin-top:16px">Your next customer<br><span class="two">is searching right now.</span></h2>
+        <p>Describe your business and have your AI team ready in minutes. {{TRIAL_CREDITS}} AI credits · {{TRIAL_DAYS}}-day free trial · No card needed.</p>
+        <div class="hero-ctas">
+          <a class="btn white lg" href="/start#signup">Start free <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn ghost lg" href="#idea" data-focus-idea>Describe your business</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div class="foot-brand"><a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="24" height="24"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a><span class="small">© 2026 AIdentify · Powered by Intelligence IT</span></div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/pricing">Pricing</a>
+      <a href="/start">Sign in</a>
+      <a href="/start#signup">Sign up</a>
+      <a href="https://wa.me/916302381884">WhatsApp us</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/data-deletion">Delete data</a>
+    </nav>
+  </div>
+</footer>
+<script src="/home.js"></script>
+</body>
+</html>

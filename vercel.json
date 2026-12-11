@@ -1,0 +1,260 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --omit=dev --no-audit --no-fund",
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "lib/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/start",
+      "destination": "/clinic.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/checkout.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/data-deletion",
+      "destination": "/data-deletion.html"
+    },
+    {
+      "source": "/website",
+      "destination": "/website.html"
+    },
+    {
+      "source": "/website/(.*)",
+      "destination": "/website.html"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/p/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/t/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/c/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/book/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/clinic",
+      "destination": "/clinic.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/clinic.html"
+    },
+    {
+      "source": "/s/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/setup",
+      "destination": "/setup.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/settings.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/p/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/t/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/c/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/book/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "regions": [
+    "sin1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/tick",
+      "schedule": "30 2 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/login",
+      "destination": "/start",
+      "permanent": false
+    },
+    {
+      "source": "/studio",
+      "destination": "/dashboard?screen=website",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "destination": "/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/account",
+      "destination": "/dashboard?screen=settings",
+      "permanent": false
+    },
+    {
+      "source": "/team",
+      "destination": "/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/signin",
+      "destination": "/start",
+      "permanent": false
+    },
+    {
+      "source": "/signup",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/register",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/start#forgot",
+      "permanent": false
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/start#forgot",
+      "permanent": false
+    },
+    {
+      "source": "/waitlist",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/waitlist.html",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/early-access",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/v1",
+      "destination": "/start#signup",
+      "permanent": false
+    },
+    {
+      "source": "/white-label",
+      "destination": "/pricing#agency",
+      "permanent": false
+    },
+    {
+      "source": "/white-label.html",
+      "destination": "/pricing#agency",
+      "permanent": false
+    },
+    {
+      "source": "/v2",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/landing-v2.html",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}

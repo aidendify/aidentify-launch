@@ -1,0 +1,104 @@
+/* Shared clinic theme. One set of tokens for chat, Home, sign-up, the wizard, pricing and settings.
+   UI-1: Composio-style restyle. Quiet neutral surfaces, 1px borders, almost no shadow, one small type scale.
+   UI-8: the login and the app both default to the cream light theme; a saved choice (as_theme) always wins.
+   UI-6 / UI-6.1: light mode is a Tavily-style cream: yellow-tinted surfaces, warm charcoal text and buttons, warm borders.
+   Never pure white; only QR codes, logo tiles and site previews stay #fff. Brand purple and status colours are unchanged. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  --font: "Plus Jakarta Sans", Inter, "Segoe UI", system-ui, sans-serif;
+  /* type scale: the only font sizes the app should use */
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-base: 13.5px;
+  --fs-lg: 15px;
+  --fs-h2: 15px;
+  --fs-h1: 20px;
+  /* shape */
+  --radius: 10px;      /* cards, tables, panels */
+  --r-ctl: 8px;        /* buttons, inputs, nav rows */
+  --ctl-h: 32px;       /* buttons */
+  --field-h: 34px;     /* inputs */
+  --space: 20px;
+  /* surfaces */
+  --bg: #09090B;
+  --card: #101013;
+  --side: #0C0C0F;
+  --field: rgba(255, 255, 255, .03);
+  --hover: rgba(255, 255, 255, .05);
+  --ink: #FAFAFA;
+  --muted: #A1A1AA;
+  --faint: #71717A;
+  --line: rgba(255, 255, 255, .08);
+  --line-strong: rgba(255, 255, 255, .15);
+  --glow: rgba(124, 92, 255, .16);
+  --grid: rgba(255, 255, 255, .04);
+  /* brand + status */
+  --primary: #9B87FF;
+  --primary-d: #B9A9FF;
+  --accent: #34D399;
+  --soft: rgba(155, 135, 255, .12);
+  --green: #34D399;
+  --green-bg: rgba(52, 211, 153, .12);
+  --amber: #FBBF24;
+  --amber-bg: rgba(251, 191, 36, .10);
+  --red: #F87171;
+  --red-bg: rgba(248, 113, 113, .12);
+  --shadow: none;
+  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, .6);
+  --solid: #FAFAFA;
+  --solid-h: #E4E4E7;
+  --solid-contrast: #09090B;
+  --blue: var(--primary);
+  --blue-d: var(--primary-d);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FBF8EF;
+  --card: #FFFCF6;
+  --side: #F8F4E9;
+  --field: #FFFDF8;
+  --hover: rgba(11, 9, 7, .045);
+  --ink: #2E2C2A;
+  --muted: #5C5955;
+  --faint: #6E6A63;
+  --line: #E8E4DA;
+  --line-strong: #D9D4C7;
+  --glow: rgba(109, 94, 252, .07);
+  --grid: rgba(11, 9, 7, .03);
+  --primary: #5B4BE8;
+  --primary-d: #4636C9;
+  --accent: #15803D;
+  --soft: rgba(91, 75, 232, .08);
+  --green: #15803D;
+  --green-bg: rgba(21, 128, 61, .10);
+  --amber: #B45309;
+  --amber-bg: rgba(180, 83, 9, .09);
+  --red: #B91C1C;
+  --red-bg: rgba(185, 28, 28, .08);
+  --shadow: 0 1px 2px rgba(11, 9, 7, .05);
+  --shadow-pop: 0 12px 32px -8px rgba(11, 9, 7, .18);
+  --solid: #33312F;
+  --solid-h: #4A4846;
+  --solid-contrast: #FFFCF6;
+}
+
+html, body { font-family: var(--font); }
+body { background: var(--bg); color: var(--ink); font-size: var(--fs-base); }
+h1, h2, h3, b, button, input, select, textarea { font-family: var(--font); }
+.card, .tile, .draft, .panel, .chief, .drawer {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.btn { background: var(--solid); color: var(--solid-contrast); border-radius: var(--r-ctl); }
+.btn:hover { background: var(--solid-h); }
+.btn-ghost, .btn-danger { border-radius: var(--r-ctl); }
+.tile .v, .chief header b { letter-spacing: -.02em; }
+.chart { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.chart div { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; font-size: var(--fs-sm); color: var(--muted); }
+.chart i { display: block; height: 6px; border-radius: 99px; background: var(--primary); opacity: .85; }
+.chart i.g { background: var(--accent); }

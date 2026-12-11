@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pricing · AIdentify</title>
+<meta property="og:site_name" content="AIdentify">
+<meta property="og:title" content="AIdentify pricing: simple plans, credits you can count">
+<meta property="og:description" content="Free {{TRIAL_DAYS}}-day trial with {{TRIAL_CREDITS}} AI credits, no card. Standard {{STANDARD_INR}}, Premium {{PREMIUM_INR}}, Agency {{AGENCY_INR}} a month, plus {{GST_PCT}}% GST.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aidentify.vercel.app/pricing">
+<meta property="og:image" content="https://aidentify.vercel.app/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AIdentify: Describe your business. Get your AI team.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AIdentify pricing: simple plans, credits you can count">
+<meta name="twitter:description" content="Free {{TRIAL_DAYS}}-day trial with {{TRIAL_CREDITS}} AI credits, no card. Standard {{STANDARD_INR}}, Premium {{PREMIUM_INR}}, Agency {{AGENCY_INR}} a month, plus {{GST_PCT}}% GST.">
+<meta name="twitter:image" content="https://aidentify.vercel.app/brand/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/brand/aidentify-logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/brand/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<meta name="description" content="Free {{TRIAL_DAYS}}-day trial with {{TRIAL_CREDITS}} AI credits, no card. Standard {{STANDARD_INR}}, Premium {{PREMIUM_INR}}, Agency {{AGENCY_INR}} a month, plus {{GST_PCT}}% GST.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#09090B">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/landing.css">
+<style>
+.p-hero{position:relative;z-index:1;padding:64px 0 8px;text-align:center}
+.p-hero h1{font-size:clamp(40px,7.6vw,72px);line-height:1;margin-top:20px;letter-spacing:-.045em}
+.bill{display:inline-flex;gap:4px;margin-top:30px;padding:4px;border:1px solid var(--line2);border-radius:999px;background:rgba(255,255,255,.02)}
+.bill button{font:500 14px/1 var(--sans);color:var(--ink2);background:transparent;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.bill button[aria-pressed="true"]{background:#fff;color:#09090B}
+.bill em{font:500 10.5px/1 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);border:1px solid rgba(249,115,22,.4);border-radius:999px;padding:4px 7px}
+.bill button[aria-pressed="true"] em{color:#C2410C;border-color:rgba(194,65,12,.35)}
+.trial{position:relative;z-index:1;display:grid;gap:16px;align-items:center;margin:40px auto 0;padding:22px 24px;border:1px solid rgba(249,115,22,.35);border-radius:20px;background:radial-gradient(500px 160px at 0% 0%,rgba(249,115,22,.16),transparent 70%),var(--bg2)}
+.trial h2{font-size:22px;letter-spacing:-.02em;margin-top:10px}
+.trial p{color:var(--ink2);font-size:15px;margin-top:6px}
+.trial ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.trial li{font-size:12.5px;color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:5px 11px}
+.trial li b{color:var(--ink)}
+@media (min-width:860px){.trial{grid-template-columns:1fr auto}}
+.plans{position:relative;z-index:1;display:grid;gap:14px;margin:16px auto 0}
+.plan{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.plan.popular{border-color:rgba(249,115,22,.45);background:linear-gradient(180deg,#15120F,#111115);box-shadow:0 30px 90px -40px rgba(249,115,22,.5)}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan h3{font-size:20px;letter-spacing:-.02em}
+.tag{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid rgba(249,115,22,.4);border-radius:999px;padding:6px 9px}
+.plan-blurb{color:var(--ink2);font-size:14.5px;margin-top:6px}
+.amt{margin-top:22px;display:flex;align-items:baseline;gap:6px}
+.amt b{font:600 44px/1 var(--disp);letter-spacing:-.04em}
+.per{color:var(--mute);font-size:15px}
+.gst{font:500 12.5px/1.4 var(--mono);color:var(--ink2);margin-top:8px}
+.gst span{color:var(--mute)}
+.yr{font-size:13px;color:var(--acc);margin-top:4px}
+.spec{list-style:none;margin:20px 0 22px;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14.5px;color:var(--ink2)}
+.spec b{color:var(--ink);font-weight:600}
+.spec .fd{font:500 12px/1.4 var(--mono);letter-spacing:.02em;color:var(--mute)}
+.btn.block{width:100%;min-height:46px}
+.feat{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px;font-size:14px;color:var(--ink2)}
+.feat li::before{content:"✓";color:var(--acc);margin-right:9px}
+@media (min-width:900px){.plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.packs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pack{display:grid;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.pack.best{border-color:rgba(249,115,22,.35)}
+.pk-c{font-size:15px;color:var(--ink2)}.pk-c b{font:600 30px/1 var(--disp);letter-spacing:-.03em;color:var(--ink);margin-right:6px}
+.pk-p{font:600 18px/1.2 var(--disp);color:var(--ink)}.pk-p small{font:500 12px var(--mono);color:var(--mute)}
+.pk-n{font:500 11.5px/1.4 var(--mono);color:var(--mute);letter-spacing:.02em}
+@media (min-width:760px){.packs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rules{display:grid;gap:12px;margin-top:28px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.rule i{display:block;font:500 11px/1 var(--mono);font-style:normal;color:var(--acc);letter-spacing:.12em}
+.rule b{display:block;margin-top:12px;font-size:16px;font-weight:600}
+.rule span{display:block;margin-top:6px;font-size:14px;color:var(--ink2)}
+@media (min-width:760px){.rules{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.p-hero{padding-top:40px}.plan,.pack{padding:20px}.amt b{font-size:40px}.bill button{padding:10px 12px;font-size:13.5px}}
+</style>
+</head>
+<body class="lx">
+<a class="skip" href="#plans">Skip to plans</a>
+<div class="glow" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="28" height="28"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#features">Features</a>
+      <a href="/#how">How it works</a>
+      <a href="/#math">Calculator</a>
+      <a href="/pricing" aria-current="page">Pricing</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="acts">
+      <a class="signin" href="/start">Sign in</a>
+      <a class="btn white sm" href="/start#signup">Start free <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="p-hero">
+    <div class="wrap narrow">
+      <span class="eb">Pricing</span>
+      <h1>Simple plans.<br><span class="two">Credits you can count.</span></h1>
+      <p class="lede" id="lead">Every action uses a fixed number of credits, never tokens. A Front Desk reply is 1 credit. Start with a free {{TRIAL_DAYS}}-day trial, no card needed.</p>
+      <div class="bill" role="group" aria-label="Billing period"><button type="button" data-billing="monthly" aria-pressed="true">Monthly</button><button type="button" data-billing="annual" aria-pressed="false">Annual <em>2 months free</em></button></div>
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="trial" id="free">
+      <div>
+        <span class="eb">Free trial</span>
+        <h2>Try it on your own business first.</h2>
+        <p>Your AI team, website, chat widget and CRM, ready in minutes.</p>
+        <ul><li><b>{{TRIAL_CREDITS}}</b> credits once</li><li><b>{{TRIAL_DAYS}}</b> days</li><li><b>1</b> workspace</li><li>No card needed</li></ul>
+      </div>
+      <a class="btn white lg" href="/start#signup" data-plan-cta="free">Start free <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+    <div id="plans" class="plans" aria-label="Plans"></div>
+    <p class="calc-note center" style="margin-top:18px;font-size:13px;color:var(--mute)">Prices in Indian rupees, before {{GST_PCT}}% GST. Annual billing is {{ANNUAL_MONTHS}}x the monthly price; credits are still given monthly.</p>
+  </section>
+  <section class="sec hair" id="topup">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eb">Top-ups</span>
+        <h2>Need more credits?<br><span class="two">Top up any time.</span></h2>
+        <p class="sec-sub">One-time packs on any plan. They last {{TOPUP_MONTHS}} months and are used only after your plan credits run out.</p>
+      </div>
+      <ul class="packs" id="topups"></ul>
+      <div class="rules" id="credits">
+        <div class="rule"><i>01 · FIXED</i><b>Credits per action, never per token</b><span>A Front Desk reply is 1 credit. Bigger jobs show their cost before they run.</span></div>
+        <div class="rule"><i>02 · MONTHLY</i><b>Plan credits reset each billing date</b><span>Unused plan credits do not roll over to the next month.</span></div>
+        <div class="rule"><i>03 · {{TOPUP_MONTHS}} MONTHS</i><b>Top-up credits last {{TOPUP_MONTHS}} months</b><span>Spent only after plan credits, oldest pack first.</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec hair" id="faq">
+    <div class="wrap narrow">
+      <div class="sec-head">
+        <span class="eb">FAQ</span>
+        <h2>Pricing questions,<br><span class="two">answered.</span></h2>
+      </div>
+      <div class="faq" id="pfaq"></div>
+    </div>
+  </section>
+  <section class="sec last">
+    <div class="wrap">
+      <div class="final">
+        <span class="eb">Get started</span>
+        <h2 style="margin-top:16px">Try it on your business<br><span class="two">today.</span></h2>
+        <p>{{TRIAL_CREDITS}} AI credits · {{TRIAL_DAYS}}-day free trial · No card needed.</p>
+        <div class="hero-ctas">
+          <a class="btn white lg" href="/start#signup">Start free <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn ghost lg" href="/">Describe your business</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div class="foot-brand"><a class="brand" href="/" aria-label="AIdentify home"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="24" height="24"><span class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></span></a><span class="small">© 2026 AIdentify · Powered by Intelligence IT</span></div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/start">Sign in</a>
+      <a href="/start#signup">Sign up</a>
+      <a href="https://wa.me/916302381884">WhatsApp us</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/data-deletion">Delete data</a>
+    </nav>
+  </div>
+</footer>
+<script src="/pricing.js"></script>
+</body>
+</html>
