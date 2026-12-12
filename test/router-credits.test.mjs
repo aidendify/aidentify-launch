@@ -1,5 +1,6 @@
 // Auto mode (lib/router.js), AI credits (lib/credits.js), per-user OpenRouter sub-keys (lib/orkeys.js) and their routes.
 // Everything runs against local stand-ins: a mock OpenRouter (chat, /key, /keys) and temp stores. Nothing is spent.
+process.env.AI_USD_INR ??= '93'; // these tests cover the legacy per-token credits at their original rate (metering uses USD_TO_INR_LANDED)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -236,7 +237,7 @@ let or, srv, tok, admin;
 test.describe('server: Auto mode + credits + admin dashboard', () => {
   test.before(async () => {
     or = await mockOpenRouter({ keyKind: 'normal', cost: 0.002, fail: { 'google/gemini-2.5-flash-lite': 429 } });
-    srv = await startServer({ AI_CREDITS: 'on', AI_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'sk-or-v1-platform-' + 'p'.repeat(30), OPENROUTER_BASE_URL: or.url, ROUTER_LIVE_PRICES: 'off', RATE_LIMIT: 'off', ADMIN_PASSWORD: ADMIN_PW });
+    srv = await startServer({ AI_CREDITS: 'on', AI_USD_INR: '93', AI_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'sk-or-v1-platform-' + 'p'.repeat(30), OPENROUTER_BASE_URL: or.url, ROUTER_LIVE_PRICES: 'off', RATE_LIMIT: 'off', ADMIN_PASSWORD: ADMIN_PW });
     const s = await srv.api('/api/auth/signup', { email: 'owner@demo.test', name: 'Owner', password: 'Correct-Horse-42!' });
     assert.equal(s.status, 200, JSON.stringify(s.d)); tok = s.d.token;
     const a = await srv.api('/api/auth/login', { email: 'admin@aidentify.local', password: ADMIN_PW });
