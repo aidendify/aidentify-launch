@@ -810,7 +810,7 @@ function loginView() {
     <h1>${mode==='create'?'Create your account':'Sign in'}</h1>
     <p class="sub">${mode === 'create' ? (meta.google ? 'Google or email. Then one optional question, and you are in.' : 'Your name, email and a password. Then one optional question, and you are in.') : cur ? `Email and password. The team is set up for ${esc(cur.title.toLowerCase())}.` : meta.google ? 'Email and password, or Google.' : 'Email and password.'}</p>
     <div class="tabs"><button type="button" class="${mode==='signin'?'on':''}" data-act="mode" data-mode="signin">Sign in</button><button type="button" class="${mode==='create'?'on':''}" data-act="mode" data-mode="create">Create account</button></div>
-    ${mode==='create'?`<label>Your name<input name="name" autocomplete="name" required value="${esc(authName)}"></label>`:''}
+    ${mode==='create'?`<label>Your name<input name="name" autocomplete="name" required maxlength="80" value="${esc(authName)}"></label>`:''}
     <label>Email<input name="email" type="email" autocomplete="username" required value="${esc(authEmail)}"></label>
     <label for="auth-password">Password</label>
     <div class="password-input"><input id="auth-password" name="password" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" required minlength="8"><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="eye-slash" d="m3 3 18 18"></path></svg></button></div>
@@ -1197,7 +1197,7 @@ function setupView() {
   const booked = state && state.setupCall;
   const call = `<form class="form" data-act="setup-call" style="margin-top:16px"><h2>Book a setup call</h2><p class="small">About 15 minutes with a person. This saves the request in your account. Nothing is emailed.</p>
     ${booked ? `<p class="small" role="status">Saved for ${esc(booked.name)} · ${esc(ph(booked.phone))} · ${esc(booked.when)}. Nothing was emailed.</p>` : ''}
-    <label>Name<input name="name" required value="${esc((booked && booked.name) || '')}"></label>
+    <label>Name<input name="name" required maxlength="80" value="${esc((booked && booked.name) || '')}"></label>
     <label>Phone<input name="phone" required inputmode="numeric" maxlength="16" data-digits10 value="${esc((booked && booked.phone) || '')}" placeholder="10-digit mobile, e.g. 9876543210"></label>
     <label>A time that suits you<input name="when" required value="${esc((booked && booked.when) || '')}" placeholder="Tuesday 11:00"></label>
     <label class="wide">Note<input name="note" placeholder="What you want help with"></label>
