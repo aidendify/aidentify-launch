@@ -406,7 +406,8 @@ test('every industry pack creates the same six screens with its own labels', asy
       if (pack.id === 'realestate') assert.equal(clinic.d.labels.highValue, 10000000);
     }
     const coach = await s.api('/api/auth/login', { email: 'coach-owner@example.com', password: PW });
-    assert.equal((await s.api('/api/clinic/role', { role: 'home' }, coach.d.token)).status, 409);
+    // QA 12 Dec 2026 (H2): the industry can still be corrected while the account has only sample data and spent nothing
+    assert.equal((await s.api('/api/clinic/role', { role: 'home' }, coach.d.token)).status, 200);
     const homeOwner = await s.api('/api/auth/signup', { email: 'second-home-biz@example.com', name: 'Home Owner', password: PW });
     const home = await s.api('/api/clinic/role', { role: 'home' }, homeOwner.d.token);
     assert.equal(home.status, 200, JSON.stringify(home.d));
@@ -417,7 +418,7 @@ test('every industry pack creates the same six screens with its own labels', asy
     const dental = await s.api('/api/clinic/role', { role: 'dental' }, plain.d.token);
     assert.equal(dental.d.biz, 'Smile Dental (sample)');
     assert.equal(dental.d.visitKit, true); assert.ok(dental.d.visit);
-    assert.equal((await s.api('/api/clinic/role', { role: 'realestate' }, plain.d.token)).status, 409);
+    assert.equal((await s.api('/api/clinic/role', { role: 'realestate' }, plain.d.token)).status, 200, 'still only sample data: the industry can be corrected');
     assert.equal((await s.api('/api/clinic/role', { role: 'dental' }, plain.d.token)).status, 200, 'same industry again is fine');
     // the shared sample business can still switch, so demos can show every industry
     const demo = await s.api('/api/clinic/demo', {});
