@@ -200,6 +200,7 @@ async function serve(req, res) {
     send(res, 404, { error: 'not_found' });
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.status, { error: e.code, message: e.message, ...(e.extra || {}) });
+    if (e && e.constructor && e.constructor.name === 'MeterError') return send(res, e.status, { error: e.code, message: e.message, ...(e.cost != null ? { cost: e.cost, left: e.left } : {}), ...(e.code === 'no_credits' ? { recharge: true } : {}) });
     { const { dbLoginProblem } = await import('./lib/db.js'); const why = dbLoginProblem(e); if (why) { console.error('Database:', why); return send(res, 503, { error: 'db_login', message: why }); } }
     console.error(e);
     // local server: say what broke (e.g. data folder not writable) instead of a blank "Something went wrong"
