@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { runAgentAction } from '../lib/gateway.js';
+import * as M from '../lib/metering.js';
+import { noteUsage, aiCtx } from '../lib/llm.js';
+function memStore() { const m = new Map(); return {
+  async get(k) { return m.has(k) ? { k, v: m.get(k) } : null; }, async put(k, v) { if (v == null) m.delete(k); else m.set(k, v); }, async del(k) { m.delete(k); },
+  async update(k, fn) { const n = await fn(m.has(k) ? m.get(k) : null); if (n !== undefined) { if (n == null) m.delete(k); else m.set(k, n); } return n; },
+  async listPrefix(p) { return [...m.entries()].filter(([k]) => k.startsWith(p)).map(([k, v]) => ({ k, v })); }, async delMany(ks) { for (const k of ks) m.delete(k); } }; }
+const bal = async (st, a) => M.balanceOf(await M.getSub(st, a)).total;
+
+test('success charges fixed credits once; tier and usage recorded', async () => {
+  const st = memStore(), a = 'a@x.test'; await M.ensureSub(st, a);
+  const r = await runAgentAction(st, { account: a, action: 'frontdesk_reply', idempotencyKey: 'm1' }, async () => { assert.equal(aiCtx().tier, 'fast'); noteUsage({ model: 'anthropic/claude-haiku-5.5', in: 900, out: 80, cost: 0.0002 }); return 'hi'; });
+  assert.equal(r.result, 'hi'); assert.equal(r.credits, 1); assert.equal(await bal(st, a), 149);
+  const again = await runAgentAction(st, { account: a, action: 'frontdesk_reply', idempotencyKey: 'm1' }, async () => 'hi');
+  assert.equal(again.credits, 0); assert.equal(await bal(st, a), 149);
+  const ev = (await M.adapterFor(st).listEvents({ account: a })).find((e) => e.id === r.eventId);
+  assert.equal(ev.status, 'done'); assert.equal(ev.tokens_in, 900); assert.deepEqual(ev.models, ['anthropic/claude-haiku-5.5']);
+});
+test('failed model call charges nothing (net 0)', async () => {
+  const st = memStore(), a = 'b@x.test'; await M.ensureSub(st, a);
+  await assert.rejects(runAgentAction(st, { account: a, action: 'chief_plan', idempotencyKey: 'f1' }, async () => { throw new Error('model down'); }), /model down/);
+  assert.equal(await bal(st, a), 150);
+});
+test('big actions need confirmation; exempt (staff / own key) is logged but free; out of credits blocks', async () => {
+  const st = memStore(), a = 'c@x.test'; await M.ensureSub(st, a);
+  await assert.rejects(runAgentAction(st, { account: a, action: 'website_build', idempotencyKey: 'w1' }, async () => 1), /This uses 100 credits. You have 150 left/);
+  await runAgentAction(st, { account: a, action: 'website_build', idempotencyKey: 'w1', confirmed: true }, async () => 1);
+  assert.equal(await bal(st, a), 50);
+  await runAgentAction(st, { account: a, action: 'website_build', idempotencyKey: 'w2', exempt: true }, async () => 1);
+  assert.equal(await bal(st, a), 50);
+  await assert.rejects(runAgentAction(st, { account: a, action: 'website_build', idempotencyKey: 'w3', confirmed: true }, async () => 1), /Not enough credits/);
+});
