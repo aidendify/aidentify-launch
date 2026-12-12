@@ -2714,6 +2714,7 @@ function skillsPage() {
       <div class="err" data-form-err></div>
       <div><button class="btn" type="submit">Save skill</button> <span class="small">${list.length} of 12 used</span></div>
     </form>
+    ${(state.agentSkills || []).length ? `<h2>Skills your team learned in chat</h2><p class="small">Chief or an agent saved these when you asked. They use them when the task comes up.</p>${state.agentSkills.map((k) => `<article class="draft conn"><div><b>${esc(k.name)}</b><p>${esc(k.description)}</p>${k.at ? `<span class="small">Added ${esc(when(k.at))}</span>` : ''}</div><div class="actions"><button class="btn-danger" type="button" data-act="askill-del" data-id="${esc(k.id)}">Delete</button></div></article>`).join('')}` : ''}
     <h2>Saved skills</h2>
     ${list.map((k) => `<article class="draft conn"><div><b>${esc(k.name)}</b><p>${esc(k.text)}</p><span class="small">Added ${esc(when(k.at))}</span></div><div class="actions"><button class="btn-danger" type="button" data-act="skill-del" data-id="${k.id}">Delete</button></div></article>`).join('') || '<p class="small">No skills yet. Add one above; the next draft will follow it.</p>'}`;
 }
@@ -3445,6 +3446,7 @@ async function act(name, el) {
       flash(`${Number(r.applied || 0).toLocaleString('en-IN')} credits added. Balance: ${Number(r.balance || 0).toLocaleString('en-IN')}.`); credLive = null; render(); return;
     }
     if (name === 'skill-add') { const f = Object.fromEntries(new FormData(el).entries()); state = await api('/api/clinic/skills', { name: f.name, text: f.text }); flash('Skill saved. Your team follows it from the next draft.'); render(); return; }
+    if (name === 'askill-del') { if (!confirm('Delete this skill?')) return; await api('/api/agents/skills/delete', { id: el.dataset.id }); await reload(); flash('Skill deleted.'); return; }
     if (name === 'skill-del') { if (!confirm('Delete this skill?')) return; state = await api('/api/clinic/skills/delete', { id: Number(el.dataset.id) }); flash('Skill deleted.'); render(); return; }
     if (name === 'integ-refresh') { integMsg = {}; integ = null; render(); await loadInteg(true); flash('Status refreshed.'); return; }
     if (name === 'integ-disconnect') {
