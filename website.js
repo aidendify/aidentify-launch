@@ -42,6 +42,8 @@ const EXAMPLES = {
   realestate: 'A real estate broker called Keystone Realty selling RERA-approved flats and villas in Gachibowli, Hyderabad',
   agency: 'A digital marketing agency called Sample Agency running Google and Meta ads, SEO and email campaigns for D2C brands',
 };
+// the example in the prompt box matches the owner's industry (an agency never sees a dental clinic example)
+const ROLE_EXAMPLE = { dental: 'dental', aesthetic: 'clinic', studio: 'salon', realestate: 'realestate', marketing: 'agency', coach: 'coach', institute: 'coach' };
 function home() {
   stopPoll();
   const sites = meta.sites;
@@ -52,7 +54,7 @@ function home() {
     <p class="lead">A real website or landing page for your business in under a minute, with a lead form that drops into your CRM and your AI chat assistant built in.</p>
     <form class="pbox" id="pform">
       <label class="sr" for="prompt">Describe your business</label>
-      <textarea id="prompt" rows="3" placeholder="${esc(EXAMPLES.dental)}"></textarea>
+      <textarea id="prompt" rows="3" placeholder="${esc(EXAMPLES[ROLE_EXAMPLE[meta.role] || ''] || 'Describe your business: its name, what you offer, where, and who it is for')}"></textarea>
       <div class="row"><div class="gets"><span>Website</span><span>Lead form → CRM</span><span>AI chat widget</span><span>Your domain</span></div>
       <button class="send" type="submit" aria-label="Generate website">${ico.send}</button></div>
     </form>
@@ -243,7 +245,7 @@ function panel() {
   if (tab === 'pages') {
     el.innerHTML = `<div class="box soft"><h3>Pages</h3><span class="small muted">Your home page plus landing pages for offers, campaigns or services.</span></div>
     <div class="slist">${site.pages.map((p, i) => `<div class="sitem ${p.id === pageId ? 'sel' : ''}" data-pid="${p.id}" style="cursor:pointer"><div class="grow"><div class="ty">${i ? '/' + esc(p.slug) : 'Home'}</div>${esc(p.title)}</div>${i ? `<button class="ic-btn" data-del="${p.id}" title="Delete page">✕</button>` : ''}</div>`).join('')}</div>
-    <form class="box" id="newPage"><h3>✦ New landing page with AI</h3><textarea class="in" id="npIn" rows="3" placeholder="e.g. Diwali offer: teeth whitening at ₹3,999, book before 15 Nov"></textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn sm" id="blankPage">Blank page</button><button class="btn pri sm">✦ Create page</button></div></form>`;
+    <form class="box" id="newPage"><h3>✦ New landing page with AI</h3><textarea class="in" id="npIn" rows="3" placeholder="e.g. Diwali offer: 20% off for the first 50 bookings, valid till 15 Nov"></textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn sm" id="blankPage">Blank page</button><button class="btn pri sm">✦ Create page</button></div></form>`;
     el.querySelectorAll('[data-pid]').forEach((it) => it.onclick = async (e) => {
       if (e.target.dataset.del) { if (!confirm('Delete this page?')) return; try { const out = await api(`/api/sites/${site.id}/pages/${e.target.dataset.del}`, undefined, 'DELETE'); site = out.site; pageId = site.pages[0].id; editor(); } catch (er) { fail(er); } return; }
       pageId = it.dataset.pid; sel = ''; editor();
