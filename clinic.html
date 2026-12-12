@@ -679,7 +679,10 @@ let token = localStorage.getItem('aaas_clinic_token') || '';
 let meta = { demoLogin:false };
 let state = null;
 let screen = 'login';
-let wiz = 1, wizPaste = '', wizCsv = '', wizPhone = '', wizTone = '', wizDrafts = [];
+// The step-by-step setup remembers its step for this tab, so a reload continues where the owner was.
+const wizSaved = () => { try { return sessionStorage.getItem('aid_wiz') || ''; } catch (e) { return ''; } };
+const wizKeep = (v) => { try { if (v) sessionStorage.setItem('aid_wiz', String(v)); else sessionStorage.removeItem('aid_wiz'); } catch (e) { /* private mode */ } };
+let wiz = Number(wizSaved()) || 1, wizPaste = '', wizCsv = '', wizPhone = '', wizTone = '', wizDrafts = [];
 let mode = 'signin';
 let authEmail = '', authName = ''; // carried across auth errors and mode switches
 let resetTok = '', notice = '', planHint = '';
@@ -1200,30 +1203,41 @@ function setupView() {
   const head = `<p class="small">Step ${wiz} of 7 · about 15 minutes. Nothing is sent.</p><p class="small">${steps.map((s, i) => (i + 1 === Number(wiz) ? '<b>' + s + '</b>' : s)).join(' · ')}</p>`;
   const provs = (state && state.aiKey && state.aiKey.providers) || [{ id: 'openrouter', name: 'OpenRouter' }, { id: 'openai', name: 'OpenAI' }, { id: 'xai', name: 'xAI Grok' }, { id: 'google', name: 'Google Gemini' }, { id: 'anthropic', name: 'Anthropic' }];
   let body = '';
-  if (Number(wiz) === 1) wiz = 2;
-  if (Number(wiz) === 2) body = `<h1>Business details</h1>${head}<form class="stack" data-act="setup-details">
-    <label>Business name<input name="biz" required></label><label>City<select name="city" required>${R.CITIES.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>
-    <label>Services<input name="services" required></label>
-    <label>Who you want to reach<input name="audience" required></label><label>The offer<input name="offer" required></label>
+  const hasRole = !!(state && state.role);
+  if (Number(wiz) === 1 && hasRole) wiz = 2;
+  wizKeep(Number(wiz) >= 7 ? '' : wiz);
+  const back = (n) => `<button class="btn-ghost" type="button" data-act="setup-back" data-wiz="${n}">← Back</button>`;
+  const pf = (state && state.profile) || {}, qv = qsVals || {};
+  const bizNow = (state && state.biz && state.biz !== 'My Business' ? state.biz : '') || qv.biz || guessName(qsPrompt()) || '';
+  const cityNow = (state && state.city) || qv.city || '';
+  if (Number(wiz) === 1) {
+    const detected = qv.role || inferRole(qsPrompt()) || '';
+    body = `<h1>Your industry</h1>${head}<p class="sub">Pick the closest match. It sets your agents, words and dashboard. You can change it in Settings until you add customers or use credits.</p><form class="stack" data-act="setup-industry">
+    <label>Industry<select name="role" required>${packs.map((pk) => `<option value="${esc(pk.id)}" ${pk.id === detected ? 'selected' : ''}>${esc(pk.title)}</option>`).join('')}</select></label>
     <button class="btn" type="submit">Save and continue</button></form>`;
+  } else if (Number(wiz) === 2) body = `<h1>Business details</h1>${head}<form class="stack" data-act="setup-details">
+    <label>Business name<input name="biz" required value="${esc(bizNow)}"></label><label>City<select name="city" required>${R.CITIES.map((c) => `<option ${c === cityNow ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label>Services<input name="services" required value="${esc(pf.services || qv.services || '')}"></label>
+    <label>Who you want to reach<input name="audience" required value="${esc(pf.audience || '')}"></label><label>The offer<input name="offer" required value="${esc(pf.offer || '')}"></label>
+    <div><button class="btn" type="submit">Save and continue</button> ${hasRole ? '' : back(1)}</div></form>`;
   else if (Number(wiz) === 3) body = `<h1>Import customers</h1>${head}<p class="sub">CSV, a paste of name and phone, or Eka.care. You can skip this and add people later.</p>
     <form class="stack" data-act="setup-import"><label>Paste one person per line<input name="paste" placeholder="Asha Rao, 919000000111"></label>
     <label>CSV file<input name="file" type="file" accept=".csv,text/csv"></label>
-    <div><button class="btn" type="submit">Save import</button> <button class="btn-ghost" type="button" data-act="setup-skip">Skip</button> <button class="btn-ghost" type="button" data-act="sync-eka">Sync Eka.care</button></div></form>
+    <div>${back(2)} <button class="btn" type="submit">Save import</button> <button class="btn-ghost" type="button" data-act="setup-skip">Skip</button> <button class="btn-ghost" type="button" data-act="sync-eka">Sync Eka.care</button></div></form>
     <p class="small">Eka.care stays Available, connect with credentials, until the server has keys. The sample business shows Connected (demo). Sync does not email anyone.</p>`;
   else if (Number(wiz) === 4) body = `<h1>Connect WhatsApp</h1>${head}<p class="sub">${wa.configured ? 'Official WhatsApp (' + esc(wa.provider) + ') is on. Approved drafts can send the template ' + esc(wa.template) + '. Opt-out is honoured.' : 'No provider key is set. Drafts keep a click-to-chat link. Nothing is sent.'}</p>
     <form class="stack" data-act="setup-wa"><label>Business WhatsApp number (10 digits)<input name="phone" required inputmode="numeric" maxlength="16" data-digits10 placeholder="9876543210"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="ack" value="yes" style="width:auto" required> I understand nothing goes out until I approve it.</label>
-    <button class="btn" type="submit">Continue</button></form>`;
+    <div>${back(3)} <button class="btn" type="submit">Continue</button></div></form>`;
   else if (Number(wiz) === 5) body = `<h1>A tone sample</h1>${head}<p class="sub">One message in your voice. Later drafts lean on it.</p>
     <form class="stack" data-act="setup-tone"><label>How you write<textarea name="tone" rows="4" required placeholder="Hi, just checking in. Want me to hold Thursday?"></textarea></label>
-    <button class="btn" type="submit">Continue</button></form>`;
+    <div>${back(4)} <button class="btn" type="submit">Continue</button></div></form>`;
   else if (Number(wiz) === 6) {
     const creditsOn = !(meta && meta.credits === false);
     body = creditsOn
       ? `<h1>AI is ready (150 trial credits included)</h1>${head}
         <p class="sub">Your account includes free hosted AI credits and smart model routing, so you don’t need to paste any API key.</p>
-        <p><button class="btn" type="button" data-act="setup-credits-go">Create my first 3 drafts →</button></p>
+        <p>${back(5)} <button class="btn" type="button" data-act="setup-credits-go">Create my first 3 drafts →</button></p>
         <details style="margin-top:12px"><summary class="small">Use your own AI key instead (optional, advanced)</summary>
           <form class="stack" data-act="setup-key" style="margin-top:10px">${aiKeyFields('setup')}<div><button class="btn-ghost" type="submit">Test &amp; save key</button></div></form>
         </details>`
@@ -3204,7 +3218,7 @@ function render() {
   else if (!state) body = '<div class="auth"><div class="panel"><p class="sub">Loading…</p></div></div>';
   else if (state.role && botMode) body = `<div class="bot-on">${botSwitch()}</div>`;
   else if (state.role && !advanced) body = `<div class="bot-on">${botSwitch()}${chiefPage()}</div>`;
-  else if (!state.role) body = screen === 'setup' ? setupView() : obMode === 'chat' ? cbView() : (new URLSearchParams(location.search).get('full') === '1' ? profileView() : qsPrompt() ? quickStartView() : autoQuickStart());
+  else if (!state.role) body = screen === 'setup' || wizSaved() ? setupView() : obMode === 'chat' ? cbView() : (new URLSearchParams(location.search).get('full') === '1' ? profileView() : qsPrompt() ? quickStartView() : autoQuickStart());
   else {
     screen = route(screen);
     const page = { dash: () => buildCard() + dash(), website, front, crm, outreach: outreachPage, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;
@@ -3568,6 +3582,13 @@ async function act(name, el) {
       token = d.token; localStorage.setItem('aaas_clinic_token', token);
       skipProfile = true; await reload(); if (state && state.role) { screen = 'dash'; applyBot(); render(); } return;
     }
+    if (name === 'setup-industry') {
+      const role = new FormData(el).get('role');
+      if (!role) throw new Error('Pick an industry.');
+      state = await api('/api/clinic/role', { role }); syncPath();
+      wiz = 2; screen = 'setup'; flash((state.roleTitle || 'Industry') + ' saved.'); render(); return;
+    }
+    if (name === 'setup-back') { wiz = Number(el.dataset.wiz) || 1; screen = 'setup'; err = ''; render(); return; }
     if (name === 'setup-details') {
       const f = Object.fromEntries(new FormData(el).entries());
       state = await api('/api/clinic/profile', f);
@@ -3591,8 +3612,8 @@ async function act(name, el) {
       wizTone = new FormData(el).get('tone') || '';
       wiz = 6; screen = 'setup'; render(); return;
     }
-    if (name === 'ob-chat') { obMode = 'chat'; err = ''; render(); return; }
-    if (name === 'ob-quickstart') { obMode = ''; cb = null; err = ''; render(); return; }
+    if (name === 'ob-chat') { obMode = 'chat'; err = ''; wizKeep(''); if (screen === 'setup') screen = 'dash'; render(); return; }
+    if (name === 'ob-quickstart') { obMode = ''; cb = null; err = ''; wizKeep(''); if (screen === 'setup') screen = 'dash'; render(); return; }
     if (name === 'onboard') { await cbSubmit(el); return; }
     if (name === 'setup-credits-go') {
       const r = await api('/api/clinic/setup/finish', { tone: wizTone, phone: wizPhone, paste: wizPaste, csv: wizCsv, ack: true });
