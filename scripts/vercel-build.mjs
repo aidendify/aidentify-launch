@@ -15,6 +15,7 @@ for (const p of ASSETS) {
   else fs.copyFileSync(p, `${OUT}/${p}`);
 }
 for (const f of ['favicon.ico', 'apple-touch-icon.png']) if (fs.existsSync(`brand/${f}`)) fs.copyFileSync(`brand/${f}`, `${OUT}/${f}`);
+fs.copyFileSync('404.html', `${OUT}/404.html`); // Vercel serves it for any unknown path (QA 12 Dec, L2)
 fs.copyFileSync('lib/chief-guard.js', `${OUT}/chief-guard.js`);
 fs.copyFileSync('lib/onboarding-rules.js', `${OUT}/onboarding-rules.js`);
 fs.copyFileSync('lib/agent-catalog.js', `${OUT}/agent-catalog.js`);
