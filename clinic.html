@@ -1225,7 +1225,7 @@ function setupView() {
     <label>CSV file<input name="file" type="file" accept=".csv,text/csv"></label>
     <div>${back(2)} <button class="btn" type="submit">Save import</button> <button class="btn-ghost" type="button" data-act="setup-skip">Skip</button> <button class="btn-ghost" type="button" data-act="sync-eka">Sync Eka.care</button></div></form>
     <p class="small">Eka.care stays Available, connect with credentials, until the server has keys. The sample business shows Connected (demo). Sync does not email anyone.</p>`;
-  else if (Number(wiz) === 4) body = `<h1>Connect WhatsApp</h1>${head}<p class="sub">${wa.configured ? 'Official WhatsApp (' + esc(wa.provider) + ') is on. Approved drafts can send the template ' + esc(wa.template) + '. Opt-out is honoured.' : 'No provider key is set. Drafts keep a click-to-chat link. Nothing is sent.'}</p>
+  else if (Number(wiz) === 4) body = `<h1>${state && state.waqrAvailable === false && !wa.configured ? 'Your WhatsApp number' : 'Connect WhatsApp'}</h1>${head}<p class="sub">${state && state.waqrAvailable === false && !wa.configured ? 'WhatsApp connection is coming soon. Add your business number now: approved drafts open in WhatsApp on your phone, and nothing is sent until you approve it.' : wa.configured ? 'Official WhatsApp (' + esc(wa.provider) + ') is on. Approved drafts can send the template ' + esc(wa.template) + '. Opt-out is honoured.' : 'No provider key is set. Drafts keep a click-to-chat link. Nothing is sent.'}</p>
     <form class="stack" data-act="setup-wa"><label>Business WhatsApp number (10 digits)<input name="phone" required inputmode="numeric" maxlength="16" data-digits10 placeholder="9876543210"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="ack" value="yes" style="width:auto" required> I understand nothing goes out until I approve it.</label>
     <div>${back(3)} <button class="btn" type="submit">Continue</button></div></form>`;
@@ -2722,7 +2722,7 @@ function marketingGuide() {
   const svc = R.split((state.profile || {}).services)[0] || 'SEO';
   const S = [
     ['Lead generation', now, 'Front Desk › Pipeline',
-      ['Press <b>+ New enquiry</b> for a call, referral or a message. Pick the channel (Website, WhatsApp, LinkedIn, Meta Ads, Instagram, Referral).', 'Connect WhatsApp in Settings › Integrations (free, by QR). New messages show on top of the Pipeline: press <b>Accept</b> to make the sender a lead.', state.formPath ? 'Put your booking form link on your website. Entries arrive in the Pipeline by themselves.' : 'Your website booking form sends entries straight into the Pipeline.', 'An existing client who enquires again is added to their own record, not as a duplicate.'],
+      ['Press <b>+ New enquiry</b> for a call, referral or a message. Pick the channel (Website, WhatsApp, LinkedIn, Meta Ads, Instagram, Referral).', (state.waqrAvailable === false ? 'WhatsApp connection is coming soon; until then add WhatsApp enquiries with + New enquiry.' : 'Connect WhatsApp in Settings › Integrations (free, by QR).') + ' New messages show on top of the Pipeline: press <b>Accept</b> to make the sender a lead.', state.formPath ? 'Put your booking form link on your website. Entries arrive in the Pipeline by themselves.' : 'Your website booking form sends entries straight into the Pipeline.', 'An existing client who enquires again is added to their own record, not as a duplicate.'],
       'A bakery owner in Pune messages on WhatsApp: “Need Instagram marketing for Diwali orders.” Press Accept.',
       'Every lead is in one list with name, phone, channel, what they want, score and stage.',
       'No lead stays on “New enquiry” for more than a day. Ask Chief: “pipeline”.'],
@@ -2787,7 +2787,7 @@ function marketingGuide() {
     <h2>A normal day</h2>
     <ol class="guide small-gap"><li>Morning: Dashboard. Then Front Desk › Pipeline: work the Hot leads and everything marked “Follow-up due”.</li><li>Approvals: approve or reject what the team drafted overnight.</li><li>Social Media: check this week’s calendar; draft what is missing.</li><li>Afternoon: strategy calls. Mark each one completed and create the invoice.</li><li>Evening: Billing: mark payments, queue reminders. Ask Chief: “What should I do tomorrow?”</li></ol>
     <h2>First week checklist</h2>
-    <ol class="guide small-gap"><li>Settings › AI & API key: add your key.</li><li>Settings › Integrations: connect WhatsApp by QR (free), then Gmail and your social pages.</li><li>Import your clients (Settings › Privacy & data › Import a CSV).</li><li>Add two Skills so messages sound like your agency.</li><li>Draft this month’s festival posts in Social Media.</li></ol>`;
+    <ol class="guide small-gap"><li>Settings › AI & API key: add your key.</li><li>Settings › Integrations: ${state.waqrAvailable === false ? 'connect Gmail and your social pages (WhatsApp connection is coming soon)' : 'connect WhatsApp by QR (free), then Gmail and your social pages'}.</li><li>Import your clients (Settings › Privacy & data › Import a CSV).</li><li>Add two Skills so messages sound like your agency.</li><li>Draft this month’s festival posts in Social Media.</li></ol>`;
 }
 // Guide: the workflow of this business, in its own words.
 function guidePage() {
@@ -2838,7 +2838,7 @@ function guidePage() {
       <tr><td><b>Settings</b></td><td>Business profile, AI key, Integrations (WhatsApp by QR, Gmail, social), Usage, Privacy & data.</td></tr>
     </tbody></table></div>
     <h2>First week checklist</h2>
-    <ol class="guide small-gap"><li>Settings › AI & API key: add your key so the team can write drafts.</li><li>Settings › Integrations: connect WhatsApp with the QR code (free), then Gmail and your social pages.</li><li>Add or import your ${esc(who)} (Settings › Privacy & data › Import a CSV).</li><li>Add two Skills so messages sound like you.</li><li>Ask Chief: “What should I do today?”</li></ol>`;
+    <ol class="guide small-gap"><li>Settings › AI & API key: add your key so the team can write drafts.</li><li>Settings › Integrations: ${state.waqrAvailable === false ? 'connect Gmail and your social pages (WhatsApp connection is coming soon)' : 'connect WhatsApp with the QR code (free), then Gmail and your social pages'}.</li><li>Add or import your ${esc(who)} (Settings › Privacy & data › Import a CSV).</li><li>Add two Skills so messages sound like you.</li><li>Ask Chief: “What should I do today?”</li></ol>`;
 }
 // ---- Settings › AI credits: balance, model (Auto or fixed), recharge (test mode until payments go live), history ----
 let credLive = null, credBusy = false;
