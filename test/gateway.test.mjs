@@ -16,7 +16,13 @@ test('success charges fixed credits once; tier and usage recorded', async () => 
   const again = await runAgentAction(st, { account: a, action: 'frontdesk_reply', idempotencyKey: 'm1' }, async () => 'hi');
   assert.equal(again.credits, 0); assert.equal(await bal(st, a), 149);
   const ev = (await M.adapterFor(st).listEvents({ account: a })).find((e) => e.id === r.eventId);
-  assert.equal(ev.status, 'done'); assert.equal(ev.tokens_in, 900); assert.deepEqual(ev.models, ['anthropic/claude-haiku-5.5']);
+  assert.equal(ev.status, 'ok'); assert.equal(ev.tokens_in, 900); assert.equal(ev.models, 'anthropic/claude-haiku-5.5');
+  const u = await M.usageSummary(st, a); assert.equal(u.actions[0].action, 'frontdesk_reply'); assert.equal(u.actions[0].credits, 1);
+});
+test('Chief handing work to 2+ agents settles as chief_plan (5 credits)', async () => {
+  const st = memStore(), a = 'd@x.test'; await M.ensureSub(st, a);
+  const r = await runAgentAction(st, { account: a, action: 'agent_reply', idempotencyKey: 'c1' }, async () => { const c = aiCtx(); c.finalAction = 'chief_plan'; return 'ok'; });
+  assert.equal(r.credits, 5); assert.equal(await bal(st, a), 145);
 });
 test('failed model call charges nothing (net 0)', async () => {
   const st = memStore(), a = 'b@x.test'; await M.ensureSub(st, a);
