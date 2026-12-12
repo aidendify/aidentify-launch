@@ -57,7 +57,7 @@ function home() {
       <button class="send" type="submit" aria-label="Generate website">${ico.send}</button></div>
     </form>
     <div class="chips">${meta.niches.filter((n) => EXAMPLES[n.id]).map((n) => `<button class="chip" data-ex="${n.id}">${esc(n.label)}</button>`).join('')}</div>
-    <p class="small muted" style="margin-top:14px">${meta.ai ? 'A new website uses under 1 AI credit, about ₹0.50 (₹1 = 1 credit).' : 'AI is off for this account, so we start from a ready template you can edit.'}</p>
+    <p class="small muted" style="margin-top:14px">${meta.ai ? 'A new AI website uses ' + (meta.buildCredits || 100) + ' credits (₹1 = 1 credit). We ask before using them.' : 'AI is off for this account, so we start from a ready template you can edit.'}</p>
   </section>
   ${sites.length ? `<section class="sec"><h2>Your websites <span class="pill">${sites.length}</span></h2><div class="cards">${sites.map(siteCard).join('')}</div></section>` : ''}
   <section class="sec"><h2>Or start from a template</h2><div class="cards">${meta.niches.map((n) => `<button class="card tpl" data-tpl="${n.id}"><div class="thumb" style="background:${tplBg(n.id)}"><div class="mock"><b class="h"></b><b></b><b style="width:80%"></b><b class="c" style="background:${tplColor(n.id)}"></b></div></div><div class="body"><div class="t">${esc(n.label)}</div><span class="muted small">Ready-made sections, edit everything</span></div></button>`).join('')}</div></section>
