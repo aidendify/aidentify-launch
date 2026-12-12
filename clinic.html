@@ -756,7 +756,7 @@ function freshen(s) {
   if (!state || staffMe || !['dash', 'crm', 'front'].includes(s)) return;
   api('/api/clinic').then((d) => { if (d && screen === s && !modal && !drawer && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { state = d; render(); } }).catch(() => {});
 }
-function go(s, tab) { s = route(s); if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; if (moved) setTimeout(() => freshen(s), 0); screen = s; showAdd = ''; modal = null; drawer = null; err = ''; if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', viewUrl(s)); } catch (e) {} } setView(s); render(); }
+function go(s, tab) { s = route(s); if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; if (moved && screen === 'dash' && chiefTipShown()) chiefTipDone(); /* seen once: leaving the Dashboard dismisses it */ if (moved) setTimeout(() => freshen(s), 0); screen = s; showAdd = ''; modal = null; drawer = null; err = ''; if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', viewUrl(s)); } catch (e) {} } setView(s); render(); }
 function pname(id) { const p = (state.patients || []).find((x) => x.id === id); return p ? p.name : 'Unknown'; }
 function wanted() { const h = viewHint(); return SCREENS.includes(h) && !(h === 'visit' && state && !state.visitKit) ? h : 'dash'; }
 
@@ -3169,6 +3169,7 @@ function syncMini() {
 function chiefTipKey() { return 'aaas_chief_tip:' + ((state && state.account) || ''); }
 function chiefTipShown() {
   if (!state || !state.role || botMode || miniOpen || !advanced) return false;
+  if (screen !== 'dash') return false; // only on the Dashboard: never over Settings › Integrations or other pages (QA 12 Dec, L7)
   if (chiefTipNow) return true;
   try { return localStorage.getItem(chiefTipKey()) !== 'done'; } catch (e) { return false; }
 }
