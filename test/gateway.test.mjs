@@ -57,3 +57,10 @@ test('first metered action of a brand-new account (no subscription row yet) crea
   const r = await runAgentAction(st, { account: a, action: 'frontdesk_reply', idempotencyKey: 'n1' }, async () => 'hi');
   assert.equal(r.credits, 1); assert.equal(await bal(st, a), 149);
 });
+test('a request where every web search failed is not charged; one that found results is', async () => {
+  const st = memStore(), a = 'web@x.test'; await M.ensureSub(st, a);
+  const r = await runAgentAction(st, { account: a, action: 'agent_reply', idempotencyKey: 'w1' }, async () => { const c = aiCtx(); c.webTries = 3; c.webFails = 3; return 'no results'; });
+  assert.equal(r.credits, 0); assert.equal(await bal(st, a), 150);
+  const r2 = await runAgentAction(st, { account: a, action: 'agent_reply', idempotencyKey: 'w2' }, async () => { const c = aiCtx(); c.webTries = 2; c.webFails = 1; return 'ok'; });
+  assert.equal(r2.credits, 1); assert.equal(await bal(st, a), 149);
+});
