@@ -719,7 +719,9 @@ const viewUrl = (v) => homePath() + (v && v !== 'dash' && SCREENS.includes(v) ? 
 function setView(v) {
   try { sessionStorage.setItem('aaas_view', v); } catch (e) {}
   const want = viewUrl(v);
-  if (location.search || location.pathname + location.hash !== want) history.replaceState(history.state, '', want);
+  const hs = history.state || {};
+  // The entry remembers its screen, so Back to it (even the first page load) shows that screen again.
+  if (location.search || location.pathname + location.hash !== want || hs.screen !== v) history.replaceState(Object.assign({}, hs, { screen: v }), '', want);
 }
 function linkPack() { return entryPack(); }
 let miniOpen = false;
@@ -4031,6 +4033,7 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('popstate', (e) => {
   const s = e.state || {};
   if (ob && state && !state.role && token) { const i = typeof s.ob === 'number' ? s.ob : 0; const steps = obSteps(); const firstBad = steps.findIndex((x) => !obStepOk(x.id)); obSave(root.querySelector('.ob-form')); ob.locQ = ''; obShow(Math.min(i, firstBad < 0 ? steps.length - 1 : firstBad), { push: false }); return; }
+  if (state && state.role && token && !s.screen && !s.ob) { const h = location.hash.replace('#', ''); s.screen = h && SCREENS.includes(h) ? h : 'dash'; }
   if (state && state.role && token && s.screen && SCREENS.includes(s.screen)) { botMode = false; advanced = true; screen = s.screen; tabs[s.screen] = s.tab || tabs[s.screen]; modal = null; drawer = null; try { sessionStorage.setItem('aaas_view', screen); } catch (x) {} render(); }
 });
 root.addEventListener('click', (e) => {
