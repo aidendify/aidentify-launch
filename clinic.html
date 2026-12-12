@@ -714,9 +714,12 @@ function viewHint() {
   if (h && !h.includes('=')) return h;
   try { return sessionStorage.getItem('aaas_view') || ''; } catch (e) { return ''; }
 }
+// Each screen has its own address (/Marketing#crm) so it can be bookmarked, shared and reached with Back (QA 12 Dec, L4).
+const viewUrl = (v) => homePath() + (v && v !== 'dash' && SCREENS.includes(v) ? '#' + v : '');
 function setView(v) {
   try { sessionStorage.setItem('aaas_view', v); } catch (e) {}
-  if (location.hash || location.search || location.pathname !== homePath()) history.replaceState(history.state, '', homePath());
+  const want = viewUrl(v);
+  if (location.search || location.pathname + location.hash !== want) history.replaceState(history.state, '', want);
 }
 function linkPack() { return entryPack(); }
 let miniOpen = false;
@@ -753,7 +756,7 @@ function freshen(s) {
   if (!state || staffMe || !['dash', 'crm', 'front'].includes(s)) return;
   api('/api/clinic').then((d) => { if (d && screen === s && !modal && !drawer && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { state = d; render(); } }).catch(() => {});
 }
-function go(s, tab) { s = route(s); if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; if (moved) setTimeout(() => freshen(s), 0); screen = s; showAdd = ''; modal = null; drawer = null; err = ''; setView(s); if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', homePath()); } catch (e) {} } render(); }
+function go(s, tab) { s = route(s); if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; if (moved) setTimeout(() => freshen(s), 0); screen = s; showAdd = ''; modal = null; drawer = null; err = ''; if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', viewUrl(s)); } catch (e) {} } setView(s); render(); }
 function pname(id) { const p = (state.patients || []).find((x) => x.id === id); return p ? p.name : 'Unknown'; }
 function wanted() { const h = viewHint(); return SCREENS.includes(h) && !(h === 'visit' && state && !state.visitKit) ? h : 'dash'; }
 
@@ -3325,7 +3328,7 @@ async function act(name, el) {
     if (name === 'open-chief') { screen = 'chat'; botMode = false; writeBot(false); advanced = false; writeAdvanced(false); setView('chat'); render(); return; }
     if (name === 'drawer') { drawer = { kind: el.dataset.kind, id: el.dataset.id }; render(); return; }
     if (name === 'drawer-close') { drawer = null; render(); return; }
-    if (name === 'tab') { tabs[el.dataset.screen] = el.dataset.tab; modal = null; try { history.replaceState({ screen, tab: el.dataset.tab }, '', homePath()); } catch (e) {} render(); return; }
+    if (name === 'tab') { tabs[el.dataset.screen] = el.dataset.tab; modal = null; try { history.replaceState({ screen, tab: el.dataset.tab }, '', viewUrl(screen)); } catch (e) {} render(); return; }
     if (name === 'modal') { modal = { kind: el.dataset.kind, lead: el.dataset.kind === 'msg' ? el.dataset.lead || '' : undefined, edit: el.dataset.edit || '', inv: el.dataset.inv || '', amount: el.dataset.amount || '', enquiry: el.dataset.enquiry || '', appt: el.dataset.appt || '', patient: el.dataset.patient || '', newPerson: !!el.dataset.new, date: el.dataset.date || '', name: el.dataset.name || '' };
       if (modal.kind === 'festival' && (state.posts || []).some((p) => p.festival === modal.name && dayKey(p.at) === modal.date && p.status !== 'rejected')) { modal = null; flash(el.dataset.name + ' posts are already drafted. They are in Approvals.'); render(); return; } if (modal.kind === 'invoice' && !(state.patients || []).length) { modal = null; const singularWho = Lb().who === 'people' ? 'person' : (Lb().who || 'customer').replace(/s$/, ''); throw new Error('Add a ' + singularWho + ' first: add or book them from Front Desk.'); } render(); if (modal.kind === 'pay') { const m = modal; const r = await fetch('/api/clinic/invoices/' + m.inv + '/pay', { headers: { authorization: 'Bearer ' + token } }); const d = await r.json().catch(() => ({})); if (!r.ok) { modal = null; throw new Error((d.error && d.error.message) || d.message || 'That invoice did not open.'); } if (modal === m) { m.pay = d; render(); } } return; }
     if (name === 'appr-edit') { const ta = el.closest('form') && el.closest('form').querySelector('textarea.grow'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
