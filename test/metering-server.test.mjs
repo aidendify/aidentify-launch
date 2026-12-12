@@ -33,6 +33,7 @@ test('an AI answer costs exactly 1 credit on the FAST model, with the system pro
   assert.equal(c0.status, 200, JSON.stringify(c0.d)); assert.equal(c0.d.metering, true); assert.equal(c0.d.balance, 150);
   const r = await srv.api('/api/ai', { prompt: 'Say hello', use_profile: false }, tok);
   assert.equal(r.status, 200, JSON.stringify(r.d));
+  assert.equal(r.d.text, 'Hello!', 'the caller gets the model answer, not the metering wrapper');
   const chat = or.calls.filter((c) => c.path === '/chat/completions').at(-1);
   assert.equal(chat.body.model, 'anthropic/claude-haiku-5.5');
   const c1 = await srv.api('/api/credits', undefined, tok);
