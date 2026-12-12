@@ -727,12 +727,13 @@ let showAdd = '';
 let skipProfile = false;
 
 const root = document.getElementById('root');
-async function api(path, body) {
+async function api(path, body, confirmed) {
   let r;
-  try { r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type':'application/json', ...(token ? { authorization:'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  try { r = await fetch(path, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type':'application/json', ...(confirmed ? { 'x-confirm-credits': '1' } : {}), ...(token ? { authorization:'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }); }
   catch (e) { throw new Error('The server could not be reached. Check your internet connection, or that the server is running, and try again.'); } // was a bare “Failed to fetch”
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) { const had = !!token && !/\/api\/auth\/(login|signup)$/.test(path); token = ''; localStorage.removeItem('aaas_clinic_token'); state = null; screen = 'login'; if (had) { mode = 'signin'; notice = 'Your session expired. Sign in to continue. Your progress is saved.'; dropBot(); toRoot(); } throw new Error(had ? 'Your session expired. Sign in to continue.' : (d.message || 'Your email or password is incorrect.')); }
+  if (r.status === 409 && d.error === 'confirm' && !confirmed) { if (window.confirm(d.message || 'This uses credits. Continue?')) return api(path, body, true); const e = new Error('Cancelled. No credits were used.'); e.code = 'cancelled'; throw e; } // METER: big actions ask first
   if (!r.ok) { const e = new Error(d.message || 'That did not work.'); e.fields = d.fields || null; e.code = d.error || ''; e.existing = d.existing || null; throw e; }
   return d;
 }
@@ -2801,10 +2802,34 @@ async function loadCredits() {
 const credN = (x) => Number(x || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const CRED_WHAT = { grant: 'Credits added', usage: 'AI use', recharge: 'Recharge', adjust: 'Adjustment', plan: 'Plan credits' };
 const CRED_CLS = { simple: 'chat', vision: 'image', build: 'website / agent work', hard: 'hard reasoning' };
+// METER: Usage & plan while credit metering is on: plan + top-up buckets, renewal, credits per action this period, price list.
+function setMeterUsage(c) {
+  const u = c.usage || {}, b = u.balance || {}, pl = u.plan || {}, per = u.period || {};
+  const d = (t) => (t ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const banner = u.low === 'empty' ? '<p class="err">You are out of credits. Top up or upgrade to keep your AI team working. Front Desk keeps answering for a short while.</p>'
+    : u.low === 'low' ? '<p class="cred-tone">Running low: less than 20% of your credits left.</p>' : '';
+  const acts = (u.actions || []).map((a) => `<tr><td>${esc(a.label)}</td><td>${esc(a.count)}</td><td>${credN(a.credits)}</td></tr>`).join('') || '<tr><td colspan="3" class="small">Nothing used yet this period.</td></tr>';
+  const prices = (u.prices || []).map((p) => `<tr><td>${esc(p.label)}</td><td>${credN(p.credits)}${p.perUnit ? ' each' : ''}</td></tr>`).join('');
+  const plans = (c.plans || []).map((p) => `<div class="cred-pack"><b>${esc(p.name)}</b><span>₹${credN(p.monthly ? p.monthly.netInr : p.priceInr)}/mo · ${credN(p.credits)} credits${p.workspaces > 1 ? ' · ' + p.workspaces + ' workspaces' : ''}</span></div>`).join('');
+  const packs = (c.packs || []).map((p) => `<a class="cred-pack" href="/checkout?pack=${encodeURIComponent(p.id)}"><b>₹${credN(p.priceInr)}</b><span>${credN(p.credits)} credits · 12 months</span></a>`).join('');
+  const lots = (u.lots || []).map((l) => `${credN(l.left)} until ${esc(d(l.expires_at))}`).join(' · ');
+  return `<h2>Usage &amp; plan</h2>${banner}
+    <section class="cred-hero${b.total <= 0 ? ' empty' : u.low ? ' low' : ''}" aria-label="Your credits">
+      <div class="cred-top"><div><div class="k">Credits left</div><div class="cred-big">${credN(b.total)}</div>
+        <p class="small">Plan: <b>${credN(b.plan)}</b> of ${credN(b.plan_granted)} · Top-ups: <b>${credN(b.topup)}</b>${b.grace_debt ? ` · Owed: <b>${credN(b.grace_debt)}</b> (taken from your next credits)` : ''}</p></div>
+        <button class="btn-ghost" type="button" data-act="credits-refresh">Refresh</button></div>
+      <p class="small">${esc(pl.name || '')} plan${per.trial_ends ? ' · trial ends ' + esc(d(per.trial_ends)) : per.renews ? ' · renews ' + esc(d(per.renews)) : per.end ? ' · period ends ' + esc(d(per.end)) : ''}${c.pooled ? ' · credits shared from your agency' : ''}. Plan credits are used first and reset each period; top-ups last 12 months${lots ? ' (' + lots + ')' : ''}.</p>
+    </section>
+    <h3 class="cred-h">This period</h3><table class="tbl"><thead><tr><th>Action</th><th>Times</th><th>Credits</th></tr></thead><tbody>${acts}</tbody></table>
+    <h3 class="cred-h">What things cost</h3><table class="tbl"><tbody>${prices}</tbody></table><p class="small">Actions of ${esc(c.confirmAt || 15)} credits or more ask you first. A failed AI job is never charged.</p>
+    <h3 class="cred-h">Plans</h3><div class="cred-packs">${plans}</div>
+    <h3 class="cred-h">Top up</h3><div class="cred-packs">${packs}</div>`;
+}
 function setCredits() {
   if (!credLive) { loadCredits(); return '<p class="small">Loading AI credits…</p>'; }
   if (credLive.error) return `<p class="err">${esc(credLive.error)}</p><button class="btn-ghost" type="button" data-act="credits-refresh">Try again</button>`;
   const c = credLive;
+  if (c.metering) return setMeterUsage(c);
   if (!c.enabled) return `<h2>AI credits</h2><p class="sub">This workspace runs AI on your own key (Settings › AI & API key), so there are no credits to manage here.</p>`;
   const tone = c.paused ? 'AI is paused on this account. Contact support.' : c.balance <= 0 ? 'You’re out of credits. Recharge to keep using AI. Nothing you’ve built is lost.' : c.low ? 'Running low. Recharge soon so your team keeps working.' : 'Your AI team is ready to work.';
   const test = c.payments === 'test';

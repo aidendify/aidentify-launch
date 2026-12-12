@@ -38,3 +38,16 @@ test('big actions need confirmation; exempt (staff / own key) is logged but free
   assert.equal(await bal(st, a), 50);
   await assert.rejects(runAgentAction(st, { account: a, action: 'website_build', idempotencyKey: 'w3', confirmed: true }, async () => 1), /Not enough credits/);
 });
+test('admin grant, customer view and conversion (dry run, then apply)', async () => {
+  const { customerView, convertAll, adminDashboard } = await import('../lib/meter-api.js');
+  const st = memStore();
+  await st.put('as_users', JSON.stringify({ 'o@x.test': { role: 'customer' }, 'adm@x.test': { role: 'admin' } }), 1);
+  const dry = await convertAll(st); assert.equal(dry.dryRun, true); assert.equal(dry.count, 1); assert.equal(await M.getSub(st, 'o@x.test'), null);
+  await convertAll(st, { dryRun: false });
+  assert.equal(M.balanceOf(await M.getSub(st, 'o@x.test')).total, 150);
+  await M.grantTopup(st, 'o@x.test', null, { credits: 40, idempotencyKey: 'adm1' });
+  await M.grantTopup(st, 'o@x.test', null, { credits: 40, idempotencyKey: 'adm1' });
+  const v = await customerView(st, 'o@x.test'); assert.equal(v.balance, 190); assert.equal(v.metering, true);
+  await runAgentAction(st, { account: 'o@x.test', action: 'chief_plan', idempotencyKey: 'z' }, async () => { noteUsage({ model: 'm', in: 100, out: 10, cost: 0.001, cached: 50 }); return 1; });
+  const d = await adminDashboard(st); assert.equal(d.actions[0].action, 'chief_plan'); assert.equal(d.cacheHitPct, 50);
+});
