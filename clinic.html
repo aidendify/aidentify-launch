@@ -1987,7 +1987,8 @@ function setIntegrations() {
     ${integ.error ? `<p class="err">${esc(integ.error)}</p>` : ''}
     <h2>WhatsApp</h2>
     ${waCard()}
-    <h2>Email, calendar and social</h2>${INTEGRATIONS.map(row).join('')}
+    <h2>Email, calendar and social</h2>
+    <p class="small">${integ.composio ? 'Connect opens the provider’s own permission screen (Google, Meta or LinkedIn) in a small window. You approve there; your password never reaches this app.' : 'How Connect works: the first time, a small window asks you to sign in to Composio, the free and secure connection service this app uses (one time only). Then Google, Meta or LinkedIn shows its own permission screen. Your password never reaches this app.'}</p>${INTEGRATIONS.map(row).join('')}
     ${items.find((x) => x.id === 'gmail') ? '' : `<details class="draft conn"${integMsg.gmailpw ? ' open' : ''}><summary><b>Gmail with an app password</b> <span class="small">(works on your own computer, http://localhost, and on any server)</span></summary>
       <form class="stack" data-act="gmail-pw" novalidate style="margin-top:10px"><p class="small">1. Turn on 2-Step Verification for your Google account. 2. Open <a class="link" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>, create an app password named “AIdentify”. 3. Paste it here. Approved emails then go out from this Gmail.</p>
         <div class="two"><label>Gmail address<input name="user" type="email" maxlength="120" placeholder="you@gmail.com" autocomplete="off"></label><label>App password (16 letters)<input name="pass" type="password" maxlength="40" autocomplete="new-password" placeholder="abcd efgh ijkl mnop"></label></div>
@@ -3452,7 +3453,10 @@ async function act(name, el) {
       return;
     }
     if (name === 'integ-connect') {
-      const id = el.dataset.id; integBusy = id; delete integMsg[id];
+      const id = el.dataset.id; delete integMsg[id];
+      // X cannot use the shared connection (X blocks it), so without this app's own X app there is nothing to open: say so here instead of opening an empty window.
+      if (id === 'cx:twitter' && !(integ && integ.x && integ.x.own)) { integMsg[id] = { t: 'X can’t be connected here yet: X only allows it through this app’s own X developer app, which isn’t set up on this server. Meanwhile use Post on X (free) on Social Media.', err: 1 }; render(); return; }
+      integBusy = id;
       // open the window during the click, so the browser does not block it
       let w = null; try { w = window.open('', 'aaas_connect', 'width=560,height=720'); if (w) w.document.body.innerHTML = '<p style="font:15px system-ui;padding:32px;color:#555">Opening the sign-in…</p>'; } catch (e) {}
       render();
