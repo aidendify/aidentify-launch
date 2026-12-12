@@ -721,7 +721,8 @@ function setView(v) {
   const want = viewUrl(v);
   const hs = history.state || {};
   // The entry remembers its screen, so Back to it (even the first page load) shows that screen again.
-  if (location.search || location.pathname + location.hash !== want || hs.screen !== v) history.replaceState(Object.assign({}, hs, { screen: v }), '', want);
+  const sv = v === 'advanced' ? 'dash' : v; // 'advanced' is the Dashboard
+  if (location.search || location.pathname + location.hash !== want || hs.screen !== sv) history.replaceState(Object.assign({}, hs, { screen: sv }), '', want);
 }
 function linkPack() { return entryPack(); }
 let miniOpen = false;
