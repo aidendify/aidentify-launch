@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runAgentAction } from '../lib/gateway.js';
+import { runAgentAction, settleAs } from '../lib/gateway.js';
 import * as M from '../lib/metering.js';
 import { noteUsage, aiCtx } from '../lib/llm.js';
 function memStore() { const m = new Map(); return {
@@ -63,4 +63,13 @@ test('a request where every web search failed is not charged; one that found res
   assert.equal(r.credits, 0); assert.equal(await bal(st, a), 150);
   const r2 = await runAgentAction(st, { account: a, action: 'agent_reply', idempotencyKey: 'w2' }, async () => { const c = aiCtx(); c.webTries = 2; c.webFails = 1; return 'ok'; });
   assert.equal(r2.credits, 1); assert.equal(await bal(st, a), 149);
+});
+test('settleAs follows the price list and only moves up: AI image post 15, Chief plan 5, never below the base action', async () => {
+  const st = memStore(), a = 'settle@x.test'; await M.ensureSub(st, a);
+  const r = await runAgentAction(st, { account: a, action: 'agent_reply', idempotencyKey: 's1' }, async () => { settleAs('chief_plan'); settleAs('social_post_with_image'); settleAs('chief_plan'); return 'ok'; });
+  assert.equal(r.credits, 15); assert.equal(await bal(st, a), 135);
+  const r2 = await runAgentAction(st, { account: a, action: 'weekly_report', idempotencyKey: 's2', confirmed: true }, async () => { settleAs('chief_plan'); return 'ok'; });
+  assert.equal(r2.credits, 20);
+  const r3 = await runAgentAction(st, { account: a, action: 'lead_capture', idempotencyKey: 's3' }, async () => null);
+  assert.equal(r3.credits, 2);
 });
