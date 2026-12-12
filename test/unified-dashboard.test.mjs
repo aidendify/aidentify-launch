@@ -18,7 +18,7 @@ test('the owner dashboard has the Website tab, AI credits in Settings and an Adm
   assert.match(c, /e\.code !== 'customers_only'/, 'a staff account falls back to the Admin section instead of an error');
   assert.match(c, /sessionStorage\.getItem\('launch_prompt'\)/);
   assert.match(c, /peekPendingPrompt\(\)/, 'the idea typed on the home page reaches the Website builder after sign-up');
-  assert.match(c, /\/api\/clinic\/chat', \{ message, history: \[\] \}/, 'and Chief gets the idea too');
+  assert.match(c, /\/api\/clinic\/chat', \{ message, history: \[\](, welcome: true)? \}/, 'and Chief gets the idea too');
 });
 
 test('/app is only the Bot Mode frame and the Admin tab; everything uses theme.css, light by default', () => {
