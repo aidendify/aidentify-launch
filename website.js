@@ -5,11 +5,16 @@ const token = () => localStorage.getItem('aaas_clinic_token') || localStorage.ge
 const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const app = $('#app');
 
-async function api(path, body, method) {
-  const r = await fetch(path, { method: method || (body === undefined ? 'GET' : 'POST'), headers: { 'content-type': 'application/json', ...(token() ? { authorization: 'Bearer ' + token() } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+async function api(path, body, method, confirmed) {
+  const r = await fetch(path, { method: method || (body === undefined ? 'GET' : 'POST'), headers: { 'content-type': 'application/json', ...(confirmed ? { 'x-confirm-credits': '1' } : {}), ...(token() ? { authorization: 'Bearer ' + token() } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   const ct = r.headers.get('content-type') || '';
   const data = ct.includes('json') ? await r.json().catch(() => ({})) : await r.text();
   if (r.status === 401) { signedOut(); throw new Error('Please sign in again.'); }
+  // Big actions (a website build is 100 credits) ask first: the server answers 409 "confirm" until the owner agrees.
+  if (r.status === 409 && data && data.error === 'confirm' && !confirmed) {
+    if (window.confirm(data.message || 'This uses credits. Continue?')) return api(path, body, method, true);
+    const e = new Error('Cancelled. No credits were used.'); e.code = 'cancelled'; throw e;
+  }
   if (!r.ok) { const e = new Error((data && data.message) || 'Something went wrong.'); e.code = data && data.error; e.recharge = data && data.recharge; throw e; }
   return data;
 }
@@ -98,7 +103,7 @@ async function generate(body) {
     if (out.credits) meta.credits = out.credits;
     if (meta.sites && !meta.sites.some((x) => x.id === out.site.id)) meta.sites.unshift(out.site);
     location.hash = '#/site/' + site.id;
-  } catch (e) { clearInterval(tick); fail(e); home(); }
+  } catch (e) { clearInterval(tick); fail(e); home(); const ta = $('#prompt'); if (ta && body.prompt) ta.value = body.prompt; }
   finally { generating = false; }
 }
 
