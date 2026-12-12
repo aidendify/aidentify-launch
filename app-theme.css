@@ -326,3 +326,26 @@ html:root .tab { color: #A1A1AA; } html:root .tab.on { color: #FAFAFA; } html:ro
 html:root body > form.card > button, html:root button.pri, html:root .btn.pri { background: #FFFFFF; color: #09090B; border-color: #FFFFFF; border-radius: 999px; }
 html:root body > form.card { background: #111115; border-color: var(--d-line-strong); border-radius: 22px; }
 html:root .ms-sso { background: transparent; color: #FAFAFA; border-color: var(--d-line-strong); border-radius: 999px; }
+
+
+/* Mascots (Dec 12 2026): sidebar avatars, Chief pill head, "Your AI team" card. Visual only: no IDs, selectors or behaviour depend on it. */
+html:root .nav button .nv{display:flex;align-items:center;gap:10px;min-width:0}
+html:root .nav button .nv-m{width:24px;height:24px;flex:none;display:block}
+html:root .nav button .nv-i{width:18px;height:18px;margin:0 3px;flex:none;display:block;color:#8E8E98}
+html:root .chat-fab.bot{padding:6px 16px 6px 8px;gap:8px}
+html:root .chat-fab.bot .mascot-head{width:32px;height:32px;border-radius:50%;display:block;flex:none}
+html:root .ct-ico .mascot-head{width:40px;height:40px;border-radius:50%;display:block}
+html:root .chief-mini header .ava .mascot-head,html:root .ava .mascot-head{width:30px;height:30px;border-radius:50%;display:block}
+html:root .ai-team{margin:0 0 20px}
+html:root .ai-say{display:flex;gap:14px;align-items:center;padding:12px 16px;border:1px solid var(--d-line);border-left:3px solid #F97316;border-radius:14px;background:#111115}
+html:root .ai-say img{width:72px;height:72px;flex:none;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(249,115,22,.28))}
+html:root .ai-say b{font:600 15px/1.2 Geist,Inter,sans-serif;color:#FAFAFA}
+html:root .ai-say p{margin:4px 0 0;color:#A1A1AA;font-size:13.5px;line-height:1.5}
+html:root .ai-h{margin:18px 0 10px;font-size:16px}
+html:root .ai-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+html:root .team-card.ai-card{position:relative;overflow:hidden;padding:12px;min-height:168px;align-content:end;gap:3px}
+html:root .team-card.ai-card::before{content:"";position:absolute;left:-30px;top:-30px;width:130px;height:120px;background:radial-gradient(closest-side,rgba(249,115,22,.22),transparent);pointer-events:none}
+html:root .team-card.ai-card img{position:absolute;right:auto;left:10px;top:8px;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(249,115,22,.25))}
+html:root .team-card.ai-card b,html:root .team-card.ai-card span,html:root .team-card.ai-card em{position:relative}
+@media (max-width:900px){html:root .ai-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){html:root .ai-say img{width:56px;height:56px}html:root .team-card.ai-card{min-height:176px}}

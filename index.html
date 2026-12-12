@@ -3806,7 +3806,7 @@ function wpMascotId(a){
 }
 function wpMasc(id,size=40){
   if(!WP_MASC.includes(id))id='base';
-  const flat=size<32,src=flat?'/assets/mascots/flat/'+id+'.svg':'/assets/mascots/'+id+'-'+(size>56?176:112)+'.webp';
+  const flat=size<32,src=flat?'/assets/mascots/flat/'+id+'.svg?v=20261212':'/assets/mascots/'+id+'-'+(size>56?176:112)+'.webp?v=20261212';
   return '<img class="wp-face wp-masc'+(flat?' wp-flat':'')+'" src="'+src+'" width="'+size+'" height="'+size+'" alt="" loading="lazy" decoding="async">';
 }
 function wpAva(a,size=40){

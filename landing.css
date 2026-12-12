@@ -332,3 +332,43 @@ html:has(body.lx){background:#09090B;color-scheme:dark}
 }
 
 .sec.last{padding-bottom:72px}
+
+
+/* Mascots (Dec 12 2026): hero team, "Meet your AI team", small bot icons */
+.team-stage{position:relative;width:min(900px,100%);aspect-ratio:900/430;margin:0 auto 14px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.team-stage .ring{position:absolute;left:50%;top:56%;border:1px solid var(--line2);border-radius:50%;transform:translate(-50%,-50%)}
+.team-stage .ring.r1{width:46%;aspect-ratio:1;animation:spin2 18s linear infinite}
+.team-stage .ring.r2{width:72%;aspect-ratio:1;border-color:rgba(255,255,255,.06)}
+.team-stage .ring.r3{width:98%;aspect-ratio:1;border-color:rgba(255,255,255,.035)}
+.team-stage .ring.r1::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+@keyframes spin2{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.team-stage .ts{position:absolute;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 18px 24px rgba(249,115,22,.3));animation:tsbob 5.5s ease-in-out infinite}
+.team-stage .ts-chief{left:36.7%;top:17%;width:26.6%;animation-duration:4.8s}
+.team-stage .ts-fd{left:1.5%;top:40%;width:17%;animation-delay:-1.2s}
+.team-stage .ts-crm{left:18.5%;top:10%;width:17%;animation-delay:-2.6s}
+.team-stage .ts-web{left:64.5%;top:10%;width:17%;animation-delay:-3.4s}
+.team-stage .ts-soc{left:81.5%;top:40%;width:17%;animation-delay:-4.4s}
+@keyframes tsbob{50%{transform:translateY(-7px)}}
+.team-stage .tl{position:absolute;transform:translateX(-50%);font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);background:rgba(17,17,21,.88);border:1px solid var(--line2);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.tl-chief{left:50%;top:83%;color:var(--acc)!important}.tl-fd{left:10%;top:81%}.tl-crm{left:27%;top:51%}.tl-web{left:73%;top:51%}.tl-soc{left:90%;top:81%}
+@media (prefers-reduced-motion:reduce){.team-stage .ts,.team-stage .ring.r1{animation:none}.team-stage .ring.r1{transform:translate(-50%,-50%)}}
+@media (max-width:600px){
+  .team-stage{aspect-ratio:900/560;margin-bottom:6px}
+  .team-stage .ring{top:54%}
+  .team-stage .ts-chief{left:32%;top:12%;width:36%}
+  .team-stage .ts-fd{left:-1%;top:46%;width:25%}.team-stage .ts-crm{left:12%;top:8%;width:23%}
+  .team-stage .ts-web{left:65%;top:8%;width:23%}.team-stage .ts-soc{left:76%;top:46%;width:25%}
+  .team-stage .tl{display:none}
+}
+.meet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.mc{position:relative;overflow:hidden;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:16px 14px 20px;text-align:center}
+.mc::before{content:"";position:absolute;left:50%;top:-30px;width:210px;height:210px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(249,115,22,.18),transparent);pointer-events:none}
+.mc img{position:relative;width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(249,115,22,.25))}
+.mc b{position:relative;display:block;margin-top:6px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.mc span{position:relative;display:block;margin-top:5px;font-size:13px;line-height:1.45;color:var(--mute)}
+@media (max-width:1000px){.meet{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.meet{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mc{padding:12px 10px 16px;border-radius:18px}.mc img{width:104px;height:104px}.mc span{font-size:12.5px}}
+.eb.has-m{gap:8px}.eb.has-m::before{display:none}.eb.has-m img{width:22px;height:22px;display:block}
+.cap i.mi{border:0;width:auto;height:auto;justify-content:start}.cap i.mi img{width:26px;height:26px;display:block}
+.p-mascot{display:block;margin:0 auto 6px;width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 14px 20px rgba(249,115,22,.3))}
+@media (min-width:601px){.p-mascot{animation:tsbob 5.5s ease-in-out infinite}}@media (prefers-reduced-motion:reduce){.p-mascot{animation:none!important}}

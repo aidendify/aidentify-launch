@@ -28,7 +28,7 @@ test('home page: team-first, neutral sign-in at /start, favicon and link preview
   assert.match(home, /Powered by Intelligence IT/);
   assert.match(home, /href="\/start">Sign in/);
   assert.match(home, /href="\/start#signup">Start free/);
-  assert.match(home, /href="\/landing\.css"/, 'the dark editorial home theme');
+  assert.match(home, /href="\/landing\.css(?:\?v=\d+)?"/, 'the dark editorial home theme');
   assert.match(home, /id="calc" data-gst="\{\{GST_PCT\}\}" data-standard="\{\{STANDARD_AMOUNT\}\}"/, 'calculator prices come from lib/pricing.js');
   assert.doesNotMatch(home, /\/Aesthetic/, 'no link opens the skin clinic workspace');
   assert.doesNotMatch(home, /Get Started Free/);

@@ -717,6 +717,11 @@ function setView(v) {
 }
 function linkPack() { return entryPack(); }
 let miniOpen = false;
+const MV = '?v=20261212';
+const NAV_MASCOT = { dash: 'chief', website: 'website', front: 'front-desk', crm: 'crm', outreach: 'outreach', social: 'social', billing: 'billing', approvals: 'approvals', skills: 'skills' };
+const NAV_ICON = { guide: '<svg class="nv-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>', settings: '<svg class="nv-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>' };
+const navMark = (id) => NAV_MASCOT[id] ? `<img class="nv-m" src="/assets/mascots/flat/${NAV_MASCOT[id]}.svg${MV}" width="24" height="24" alt="" decoding="async">` : (NAV_ICON[id] || '<span class="nv-i"></span>');
+const chiefHead = (px) => `<img class="mascot-head" src="/assets/mascots/chief-112.webp${MV}" width="${px}" height="${px}" alt="" decoding="async">`;
 const ROBOT = '<svg class="robot" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><circle cx="12" cy="2.6" r=".9" fill="currentColor"/><rect x="4" y="6.5" width="16" height="12" rx="4"/><circle cx="9" cy="12.3" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12.3" r="1.4" fill="currentColor" stroke="none"/><path d="M9.5 15.8h5"/><path d="M2 11.5v3M22 11.5v3"/></svg>';
 let botReturn = 'dash';
 let drawer = null;
@@ -1259,7 +1264,7 @@ function side() {
   return `<aside class="side">
     <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${esc(state.biz || '')}</span></div></div>
     <nav class="nav" aria-label="Main">
-      ${NAV.map(([id, label]) => `<button type="button" data-act="go" data-screen="${id}" data-tour="${id}" ${screen === id ? 'aria-current="page"' : ''}>${esc(label)}${id === 'approvals' && pending ? `<span class="badge">${pending}</span>` : ''}</button>`).join('')}
+      ${NAV.map(([id, label]) => `<button type="button" data-act="go" data-screen="${id}" data-tour="${id}" ${screen === id ? 'aria-current="page"' : ''}><span class="nv">${navMark(id)}${esc(label)}</span>${id === 'approvals' && pending ? `<span class="badge">${pending}</span>` : ''}</button>`).join('')}
     </nav>
     <div class="grow"></div>
   </aside>`;
@@ -1327,6 +1332,31 @@ function homeDraft(d) {
   </article>`;
 }
 // Dashboard: the owner's single view. Every figure is counted from this account's records.
+// Dashboard › Your AI team: Chief's one-line status plus a card per agent (each card opens the same screen as its sidebar item).
+function aiTeamCard() {
+  const s = state.stats || {}, pend = (state.pending || []).length, unpaid = (state.invoices || []).filter((i) => i.state !== 'paid').length;
+  const bits = [];
+  if (pend) bits.push(`${pend} draft${pend === 1 ? '' : 's'} waiting in Approvals`);
+  if (unpaid) bits.push(`${unpaid} unpaid invoice${unpaid === 1 ? '' : 's'}`);
+  if (s.recallsDue) bits.push(`${s.recallsDue} follow-up${s.recallsDue === 1 ? '' : 's'} due`);
+  if (s.enquiriesOpen) bits.push(`${s.enquiriesOpen} open enquir${s.enquiriesOpen === 1 ? 'y' : 'ies'}`);
+  const say = bits.length ? bits.join(' · ') + '. Nothing goes out until you approve it.' : 'Nothing needs you right now. I will flag anything that does.';
+  const cards = [
+    ['front', 'front-desk', 'Front Desk', 'Answers enquiries and books visits.', `${s.enquiriesOpen || 0} open`],
+    ['crm', 'crm', 'CRM', 'Every lead, with follow-ups drafted.', `${(state.patients || []).length} on file`],
+    ['outreach', 'outreach', 'Outreach', 'WhatsApp and email you approve first.', 'Open'],
+    ['social', 'social', 'Social Media', 'Posts with images, after your yes.', 'Open'],
+    ['website', 'website', 'Website', 'Your site and chat widget.', 'Open'],
+    ['billing', 'billing', 'Billing & Invoicing', 'Invoices with a UPI QR.', `${unpaid} unpaid`],
+    ['approvals', 'approvals', 'Approvals', 'Nothing goes out until you say yes.', `${pend} waiting`],
+    ['skills', 'skills', 'Skills', 'Teach your team new abilities.', 'Open'],
+  ];
+  return `<section class="ai-team" aria-label="Your AI team">
+    <div class="ai-say"><img src="/assets/mascots/full/chief-256.webp${MV}" width="84" height="84" alt="" loading="lazy" decoding="async"><div><b>Chief says</b><p>${esc(say)}</p></div></div>
+    <h2 class="ai-h">Your AI team</h2>
+    <div class="ai-grid">${cards.map(([scr, m, t, d, e]) => `<button class="team-card ai-card" type="button" data-act="go" data-screen="${scr}" data-tab=""><img src="/assets/mascots/full/${m}-256.webp${MV}" width="64" height="64" alt="" loading="lazy" decoding="async"><b>${esc(t)}</b><span>${esc(d)}</span><em>${esc(e)}</em></button>`).join('')}</div>
+  </section>`;
+}
 function dash() {
   const s = state.stats || {}, chief = state.chief || {}, pending = state.pending || [], today = todayAppts(), L = Lb();
   const unpaid = (state.invoices || []).filter((i) => i.state !== 'paid');
@@ -1345,6 +1375,7 @@ function dash() {
       ${tile('Open enquiries', s.enquiriesOpen || 0, (s.enquiriesWeek || 0) + ' came in this week', 'front', 'enquiries')}
       ${tile(L.recall || 'Follow-ups due', s.recallsDue || 0, 'No ' + visitWord() + ' in 6 months', 'front', 'followups')}
     </div>
+    ${aiTeamCard()}
     ${hasFlow() ? `<section class="card" style="padding:16px;margin-bottom:18px"><h2 style="margin-top:0">Lead pipeline</h2>
       <div class="kpis">${tile('Hot leads', state.flow.report.hot, 'Act today', 'front', 'enquiries')}${tile('Warm leads', state.flow.report.warm, 'Follow up every 3 days', 'front', 'enquiries')}${tile('Cold leads', state.flow.report.cold, 'Monthly check-in', 'front', 'enquiries')}${tile('Follow-ups due', state.flow.report.dueToday, 'Open the pipeline', 'front', 'enquiries')}${tile(FW().won, state.flow.report.won, crore(state.flow.report.wonValue) + ' · ' + state.flow.report.conversion + '% of leads', 'front', 'enquiries')}</div>
       ${funnelHtml()}${Object.keys(state.flow.report.lostReasons).length ? '<p class="small">Lost: ' + Object.entries(state.flow.report.lostReasons).map(([k, n]) => esc(k) + ' ' + n).join(' · ') + '</p>' : ''}</section>` : ''}
@@ -3076,7 +3107,7 @@ function miniEl() {
   m = document.createElement('section');
   m.id = 'chiefMini'; m.className = 'chief-mini'; m.hidden = true;
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Chief orchestrator');
-  m.innerHTML = `<header><span class="ava">${ROBOT}</span><div class="t"><b>Chief</b><span>Orchestrator · runs all your agents</span></div>
+  m.innerHTML = `<header><span class="ava">${chiefHead(30)}</span><div class="t"><b>Chief</b><span>Orchestrator · runs all your agents</span></div>
     <button type="button" data-mini="expand" title="Full screen" aria-label="Full screen" aria-pressed="false">${MINI_EXPAND}</button>
     <button type="button" data-mini="close" title="Close" aria-label="Close Chief"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <iframe title="Chief orchestrator" src="${esc(miniSrc())}"></iframe>`;
@@ -3117,7 +3148,7 @@ function chiefTip() {
   const agents = (state.agents || []).map((a) => a.name);
   return `<div class="chief-tip" role="dialog" aria-labelledby="chiefTipH" aria-describedby="chiefTipP">
     <button type="button" class="ct-x" data-act="chief-tip-close" aria-label="Close">×</button>
-    <div class="ct-head"><span class="ct-ico">${ROBOT}</span><div><b id="chiefTipH">Meet Chief, your team lead</b><small>${esc(state.roleTitle || 'Your')} team · ${(state.agents || []).filter((a) => a.key !== 'insights').length} agents ready</small></div></div>
+    <div class="ct-head"><span class="ct-ico">${chiefHead(40)}</span><div><b id="chiefTipH">Meet Chief, your team lead</b><small>${esc(state.roleTitle || 'Your')} team · ${(state.agents || []).filter((a) => a.key !== 'insights').length} agents ready</small></div></div>
     <p id="chiefTipP">Talk to your team of agents here to get work done. Ask Chief to follow up leads, draft a post, chase an invoice or answer a question about your business, and it hands the job to the right agent.</p>
     <div class="ct-ex">${['“Who needs a follow-up this week?”', '“Draft a Diwali post”', '“Which invoices are unpaid?”'].map((x) => `<span>${x}</span>`).join('')}</div>
     <p class="ct-safe">Nothing goes out until you approve it.</p>
@@ -3176,7 +3207,7 @@ function render() {
   else {
     screen = route(screen);
     const page = { dash: () => buildCard() + dash(), website, front, crm, outreach: outreachPage, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;
-    body = `<div class="app">${side()}<main class="main" data-screen="${esc(screen)}">${page()}</main></div>${botSwitch()}${drawerHtml()}${modalHtml()}${tourHtml()}${tourAt < 0 && screen !== 'website' && !(wbBuild && !wbBuild.hidden) ? chiefTip() : ''}<button class="chat-fab bot${miniOpen ? ' open' : ''}${chiefTipShown() ? ' pulse' : ''}" type="button" data-act="chief-mini" aria-expanded="${miniOpen ? 'true' : 'false'}" aria-controls="chiefMini">${ROBOT}<span>Chief</span></button>`;
+    body = `<div class="app">${side()}<main class="main" data-screen="${esc(screen)}">${page()}</main></div>${botSwitch()}${drawerHtml()}${modalHtml()}${tourHtml()}${tourAt < 0 && screen !== 'website' && !(wbBuild && !wbBuild.hidden) ? chiefTip() : ''}<button class="chat-fab bot${miniOpen ? ' open' : ''}${chiefTipShown() ? ' pulse' : ''}" type="button" data-act="chief-mini" aria-expanded="${miniOpen ? 'true' : 'false'}" aria-controls="chiefMini">${chiefHead(32)}<span>Chief</span></button>`;
   }
   if (toast) body += `<div class="toast" role="status">${esc(toast)}</div>`;
   const navTop = (root.querySelector('.side') || {}).scrollTop || 0;

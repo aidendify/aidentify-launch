@@ -161,7 +161,7 @@ async function serve(req, res) {
       const file = url.pathname.slice(1);
       return send(res, 200, await fs.readFile(path.join(dir, file)), file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8');
     }
-    if (req.method === 'GET' && /^\/assets\/mascots\/(?:flat\/)?[a-z0-9-]+\.(?:webp|svg)$/.test(url.pathname)) { // the mascot avatars (Bot mode)
+    if (req.method === 'GET' && /^\/assets\/mascots\/(?:(?:flat|full)\/)?[a-z0-9-]+\.(?:webp|svg)$/.test(url.pathname)) { // the mascot avatars (Bot mode)
       try { return send(res, 200, await fs.readFile(path.join(dir, url.pathname)), url.pathname.endsWith('.svg') ? 'image/svg+xml' : 'image/webp'); } catch { /* falls through to 404 */ }
     }
     if (req.method === 'GET' && /^\/assets\/landing\/[a-z0-9-]+\.(?:png|webp)$/.test(url.pathname)) {
