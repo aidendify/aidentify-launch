@@ -59,7 +59,7 @@ test('smoke: every owner page, a modal, the Chief panel and Bot Mode render with
       await p.click('[data-act="mode"][data-mode="signin"]').catch(() => {});
       await p.fill('input[name="email"]', email); await p.fill('#auth-password', password); await p.click('button[type="submit"]');
       await p.waitForSelector('[data-act="go"][data-screen="dash"]', { state: 'attached', timeout: 30000 });
-      assert.match(await p.evaluate(() => getComputedStyle(document.body).fontFamily), /Plus Jakarta Sans/);
+      assert.match(await p.evaluate(() => getComputedStyle(document.body).fontFamily), /Inter/); // the signed-in app now uses the landing page's fonts (app-theme.css: Inter body, Geist headings)
       for (const scr of ['dash', 'website', 'front', 'crm', 'social', 'billing', 'approvals', 'skills', 'guide', 'settings']) {
         cur = scr; await p.evaluate((x) => document.querySelector(`[data-act="go"][data-screen="${x}"]`).click(), scr); await p.waitForTimeout(700);
         assert.ok(await p.$('h1'), scr + ' has a heading');

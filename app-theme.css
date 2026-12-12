@@ -1,0 +1,328 @@
+/* AIdentify app theme (Dec 12 2026): the signed-in app and sign-in flow use the SAME dark editorial theme as the landing page
+   (landing.css / auth-theme.css): near-black surfaces, one orange accent, Inter body + Geist headings, hairline borders,
+   white pill primary buttons, mono eyebrows. Loaded LAST by clinic.html (dashboard), index.html (Chief / Bot Mode),
+   settings.html, setup.html, website.html and board.html. Visual only: no markup, IDs, selectors or behaviour depend on it.
+   The old light/dark switch is retired because the app is always dark, like the landing page. Text on the dark surfaces is
+   WCAG AA (body >= 4.5:1: #FAFAFA 19:1, #A1A1AA 7.6:1, #8E8E98 5.4:1 on #111115; dark ink #09090B on #F97316 7.4:1, on white 19:1). */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap");
+
+html:root, html:root[data-theme="dark"], html:root[data-theme="light"] {
+  color-scheme: dark;
+  --lx-sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --lx-disp: Geist, Inter, "Segoe UI", system-ui, sans-serif;
+  --lx-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --on-acc: #09090B;
+  /* dashboard-theme.css tokens (--d-*) */
+  --d-font: var(--lx-sans);
+  --d-bg: #09090B; --d-surface: #111115; --d-surface-2: #16161B; --d-sunken: #0E0E12;
+  --d-line: rgba(255,255,255,.08); --d-line-strong: rgba(255,255,255,.14);
+  --d-ink: #FAFAFA; --d-ink-2: #A1A1AA; --d-ink-3: #8E8E98;
+  --d-primary: #F97316; --d-primary-hover: #EA580C; --d-primary-soft: rgba(249,115,22,.12); --d-primary-line: rgba(249,115,22,.4); --d-primary-text: #FB923C;
+  --d-success: #34D399; --d-success-soft: rgba(52,211,153,.12);
+  --d-warn: #FBBF24; --d-warn-soft: rgba(251,191,36,.12);
+  --d-danger: #F87171; --d-danger-soft: rgba(248,113,113,.12); --d-danger-line: rgba(248,113,113,.35);
+  --d-r-xs: 8px; --d-r-sm: 12px; --d-r: 16px; --d-r-lg: 22px;
+  --d-shadow-1: none; --d-shadow-2: 0 18px 40px -24px rgba(0,0,0,.9); --d-shadow-3: 0 40px 100px -40px rgba(0,0,0,1);
+  --d-ring: 0 0 0 4px rgba(249,115,22,.14);
+  /* clinic.html + clinic-theme.css names */
+  --font: var(--lx-sans);
+  --bg: #09090B; --card: #111115; --side: #0C0C0F; --field: rgba(255,255,255,.03); --hover: rgba(255,255,255,.05);
+  --ink: #FAFAFA; --muted: #A1A1AA; --faint: #8E8E98; --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.14);
+  --soft: rgba(255,255,255,.04); --glow: rgba(249,115,22,.12); --grid: rgba(255,255,255,.04);
+  --primary: #F97316; --primary-d: #EA580C; --primary-soft: rgba(249,115,22,.12); --blue: #F97316; --blue-d: #EA580C;
+  --accent: #34D399; --green: #34D399; --green-bg: rgba(52,211,153,.12); --amber: #FBBF24; --amber-bg: rgba(251,191,36,.12);
+  --red: #F87171; --red-bg: rgba(248,113,113,.12);
+  --shadow: none; --shadow-pop: 0 18px 40px -24px rgba(0,0,0,.9); --radius: 16px;
+  --solid: #FFFFFF; --solid-h: #F4F4F5; --solid-contrast: #09090B;
+  /* /theme.css names (website builder, settings, setup) */
+  --ai-font: var(--lx-sans); --ai-display: var(--lx-disp); --ai-mono: var(--lx-mono);
+  --ai-bg: #09090B; --ai-surface: #111115; --ai-surface-2: #16161B; --ai-line: rgba(255,255,255,.08); --ai-line-strong: rgba(255,255,255,.14);
+  --ai-ink: #FAFAFA; --ai-ink-2: #A1A1AA; --ai-ink-3: #8E8E98;
+  --ai-primary: #F97316; --ai-primary-hover: #EA580C; --ai-primary-ink: #09090B; --ai-primary-soft: rgba(249,115,22,.12); --ai-primary-text: #FB923C;
+  --ai-violet: #FB923C; --ai-sky: #FB923C; --ai-marigold: #F97316;
+  --ai-success: #34D399; --ai-success-soft: rgba(52,211,153,.12); --ai-warn: #FBBF24; --ai-warn-soft: rgba(251,191,36,.12);
+  --ai-danger: #F87171; --ai-danger-soft: rgba(248,113,113,.12);
+  --ai-grad: linear-gradient(120deg, #F97316, #EA580C); --ai-grad-text: linear-gradient(100deg, #FAFAFA, #A1A1AA);
+  --ai-aurora: radial-gradient(60% 50% at 25% 0%, rgba(249,115,22,.14), transparent 70%);
+  --ai-r-sm: 12px; --ai-r: 16px; --ai-r-lg: 22px;
+  --ai-shadow-sm: none; --ai-shadow: 0 18px 40px -24px rgba(0,0,0,.9); --ai-shadow-lg: 0 40px 100px -40px rgba(0,0,0,1);
+  --ai-glow: 0 0 0 1px rgba(249,115,22,.4), 0 24px 70px -24px rgba(249,115,22,.4); --ai-ring: 0 0 0 4px rgba(249,115,22,.14);
+  /* settings.html / setup.html / board.html / index.html names */
+  --acc: #F97316; --ok: #34D399; --bad: #F87171; --warn: #FBBF24; --mute: #A1A1AA; --mute2: #8E8E98;
+  --page: #09090B; --v: rgba(249,115,22,.12); --pv: rgba(249,115,22,.12); --dark: #F97316; --link: #FB923C; --logo-blue: #F97316;
+  --serif: var(--lx-sans); --sans: var(--lx-sans);
+}
+
+/* ---------- base: fonts, background, headings ---------- */
+html, body { background: #09090B; color: #FAFAFA; }
+html:root body { font-family: var(--lx-sans); background: #09090B; background-attachment: scroll; -webkit-font-smoothing: antialiased; }
+html:root body::before { content: ""; position: fixed; left: 50%; top: -300px; width: 1100px; height: 800px; transform: translateX(-50%); z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(249,115,22,.10), rgba(234,88,12,.035) 45%, transparent 72%); }
+.app, .shell, .main, .side { position: relative; z-index: 1; }
+html:root :where(h1, h2, h3) { font-family: var(--lx-disp); font-weight: 600; letter-spacing: -.035em; color: #FAFAFA; }
+html:root h1 { font-size: 30px; line-height: 1.1; letter-spacing: -.04em; }
+html:root :where(b, button, input, select, textarea, label, p, a, td, th) { font-family: var(--lx-sans); }
+html:root ::selection { background: rgba(249,115,22,.3); color: #FAFAFA; }
+html:root :focus-visible { outline: 2px solid #F97316; outline-offset: 3px; }
+html:root a.link, html:root .linkbtn, html:root .small a, html:root .muted a, html:root .sub a, html:root .main p a, html:root .card a:not(.btn):not(.btn-ghost), html:root .callout a { color: #FB923C; }
+html:root .sub, html:root .small, html:root .muted { color: var(--d-ink-2); }
+html:root .small { color: var(--d-ink-3); }
+html:root ::placeholder { color: #8E8E98; }
+html:root ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border: 2px solid transparent; background-clip: padding-box; border-radius: 10px; }
+html:root ::-webkit-scrollbar-track { background: transparent; }
+html:root .side::-webkit-scrollbar-track { background: transparent; }
+html:root .side::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border: 2px solid transparent; background-clip: padding-box; }
+[data-act="theme-toggle"] { display: none !important; }
+
+/* ---------- sidebar + brand ---------- */
+html:root .side { background: #0C0C0F; border-right: 1px solid var(--d-line); }
+html:root .brand-name { font: 600 18px/1 var(--lx-disp); letter-spacing: -.02em; }
+html:root .brand .brand-ai { color: #FAFAFA; }
+html:root .brand .brand-rest { color: #A1A1AA; }
+html:root .brand span:not(.brand-ai):not(.brand-rest) { font: 500 10.5px/1 var(--lx-mono); letter-spacing: .14em; text-transform: uppercase; color: #F97316; margin-top: 6px; }
+html:root .brand-logo { border-radius: 50%; }
+html:root .nav button { color: #A1A1AA; border-radius: 999px; font-weight: 500; }
+html:root .nav button:hover { background: rgba(255,255,255,.04); color: #FAFAFA; }
+html:root .nav button[aria-current="page"] { background: rgba(249,115,22,.12); color: #FB923C; font-weight: 600; box-shadow: none; }
+html:root .nav button[aria-current="page"]::before { background: #F97316; }
+html:root .badge { background: rgba(255,255,255,.08); color: #D4D4D8; }
+html:root .nav button[aria-current="page"] .badge { background: #F97316; color: var(--on-acc); }
+html:root .industry-name, html:root .side select { background: rgba(255,255,255,.03); border: 1px solid var(--d-line-strong); color: #FAFAFA; border-radius: 12px; }
+html:root .out { color: #A1A1AA; }
+html:root .out:hover { color: #FAFAFA; }
+
+/* ---------- surfaces ---------- */
+html:root .card, html:root .tile, html:root .draft, html:root .panel, html:root .drawer, html:root .callout, html:root .day,
+html:root .cal-cell:not(.blank), html:root .fest-row, html:root .cred-plan, html:root .dom, html:root .wb-build {
+  background: #111115; border: 1px solid var(--d-line); box-shadow: none; border-radius: 18px;
+}
+html:root .card, html:root .tile, html:root .draft { border-color: var(--d-line); box-shadow: none; }
+html:root .card .tile { background: #16161B; border-color: transparent; }
+html:root .callout { border-left: 3px solid #F97316; }
+html:root button.tile:hover, html:root .team button.tile:hover { border-color: rgba(249,115,22,.45); box-shadow: none; background: #14141A; }
+html:root .tile .k { color: #A1A1AA; font: 500 11.5px/1.3 var(--lx-mono); letter-spacing: .08em; text-transform: uppercase; }
+html:root .tile .v { font-family: var(--lx-disp); font-weight: 600; color: #FAFAFA; letter-spacing: -.04em; }
+html:root .kpis .tile .k::before { background: #F97316; box-shadow: 0 0 10px rgba(249,115,22,.8); opacity: 1; }
+html:root .tile .hint { color: #8E8E98; }
+html:root .stepbox, html:root .wa-m, html:root .team-card, html:root .ai-box { background: #16161B; border-color: var(--d-line); color: #FAFAFA; }
+html:root .team-card em, html:root .appr-ch { color: #FB923C; }
+html:root .appr-ch { background: rgba(249,115,22,.12); }
+html:root .appr-ch.wa { background: rgba(52,211,153,.12); color: #34D399; }
+html:root .appr-ch.post { background: rgba(167,139,250,.14); color: #C4B5FD; }
+html:root .appr-ch.mail { background: rgba(56,189,248,.12); color: #7DD3FC; }
+html:root .wa-m.out { background: rgba(52,211,153,.12); }
+html:root .appr-msg, html:root .appr .draft-edit textarea.grow { background: #0E0E12; border-color: var(--d-line); color: #FAFAFA; }
+html:root .appr-foot { background: #0E0E12; }
+html:root .funnel i { background: linear-gradient(90deg, #F97316, #FB923C); box-shadow: 0 0 0 4px rgba(255,255,255,.04); }
+html:root .chart i { background: #F97316; }
+html:root .chart i.g { background: #34D399; }
+html:root .obb-card li.on { background: rgba(52,211,153,.12); }
+
+/* ---------- buttons: white pill primary, outlined pill secondary ---------- */
+html:root .btn, html:root .btn.dk, html:root .btn.pri { background: #FFFFFF; color: #09090B; border: 1px solid #FFFFFF; border-radius: 999px; font-weight: 600; box-shadow: none; }
+html:root .btn:hover, html:root .btn.dk:hover, html:root .btn.pri:hover { background: #F4F4F5; border-color: #F4F4F5; box-shadow: none; transform: translateY(-1px); filter: none; }
+html:root .btn-ghost, html:root .btn.gh, html:root .btn.ghost { background: transparent; color: #FAFAFA; border: 1px solid var(--d-line-strong); border-radius: 999px; box-shadow: none; font-weight: 550; }
+html:root .btn-ghost:hover, html:root .btn.gh:hover, html:root .btn.ghost:hover { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.3); }
+html:root .btn-danger { color: #F87171; border-radius: 999px; }
+html:root .btn-danger:hover { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.35); }
+html:root .btn:focus-visible, html:root .btn-ghost:focus-visible, html:root .btn-danger:focus-visible { box-shadow: 0 0 0 4px rgba(249,115,22,.25); }
+html:root .btn:disabled, html:root .btn-ghost:disabled { opacity: .45; }
+html:root .bot-sw { background: #111115; border: 1px solid var(--d-line-strong); color: #FAFAFA; box-shadow: none; border-radius: 999px; }
+html:root .bot-sw.on { background: #FFFFFF; color: #09090B; border-color: #FFFFFF; }
+html:root .chat-fab { background: #FFFFFF; color: #09090B; border-radius: 999px; box-shadow: 0 18px 44px -14px rgba(249,115,22,.55), 0 0 0 1px rgba(255,255,255,.2); }
+html:root .chat-fab:hover { box-shadow: 0 22px 50px -14px rgba(249,115,22,.7), 0 0 0 1px rgba(255,255,255,.3); }
+html:root .chat-fab svg, html:root .chat-fab * { color: #09090B; }
+
+/* ---------- inputs ---------- */
+html:root input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), html:root select, html:root textarea,
+html:root .form input, html:root .form select, html:root .form textarea, html:root .stack input, html:root .stack select, html:root .stack textarea,
+html:root .modal input, html:root .modal select, html:root .modal textarea, html:root .drawer input, html:root .drawer select, html:root .drawer textarea,
+html:root input.in, html:root select.in, html:root textarea.in {
+  background: rgba(255,255,255,.03); border: 1px solid var(--d-line-strong); border-radius: 12px; color: #FAFAFA;
+}
+html:root input:not([type=checkbox]):not([type=radio]):hover, html:root select:hover, html:root textarea:hover { border-color: rgba(255,255,255,.24); }
+html:root input:not([type=checkbox]):not([type=radio]):focus, html:root select:focus, html:root textarea:focus, html:root input.in:focus, html:root select.in:focus, html:root textarea.in:focus {
+  outline: 0; border-color: rgba(249,115,22,.6); box-shadow: 0 0 0 4px rgba(249,115,22,.12);
+}
+html:root select option { background: #111115; color: #FAFAFA; }
+html:root .form label, html:root .stack label, html:root label.f { color: #A1A1AA; }
+html:root input[type="checkbox"], html:root input[type="radio"] { accent-color: #F97316; }
+html:root input:-webkit-autofill { -webkit-text-fill-color: #FAFAFA; box-shadow: 0 0 0 100px #16161B inset; }
+
+/* ---------- tabs, tables, pills ---------- */
+html:root .tabbar { border-bottom-color: var(--d-line); }
+html:root .tabbar button { color: #A1A1AA; }
+html:root .tabbar button:hover { color: #FAFAFA; }
+html:root .tabbar button.on { color: #FB923C; border-bottom-color: #F97316; }
+html:root .tabs button { background: transparent; color: #A1A1AA; border-color: var(--d-line-strong); border-radius: 999px; }
+html:root .tabs button.on { background: #FFFFFF; color: #09090B; border-color: #FFFFFF; }
+html:root table { background: #111115; border-color: var(--d-line); box-shadow: none; }
+html:root th { background: #16161B; color: #A1A1AA; font-family: var(--lx-mono); letter-spacing: .08em; font-weight: 500; }
+html:root tbody tr:hover td, html:root[data-theme="dark"] tbody tr:hover td, html:root[data-theme="light"] tbody tr:hover td { background: rgba(255,255,255,.03); }
+html:root .pill { background: rgba(255,255,255,.07); color: #D4D4D8; }
+html:root .pill.new, html:root .pill.pending, html:root .pill.draft, html:root .pill.queued, html:root .pill.unpaid, html:root .pill.warm { background: rgba(251,191,36,.12); color: #FBBF24; }
+html:root .pill.booked, html:root .pill.scheduled, html:root .pill.approved, html:root .pill.completed, html:root .pill.paid { background: rgba(52,211,153,.12); color: #34D399; }
+html:root .pill.noshow, html:root .pill.rejected, html:root .pill.cancelled, html:root .pill.closed, html:root .pill.overdue, html:root .pill.hot { background: rgba(248,113,113,.12); color: #F87171; }
+html:root .pill.cold { background: rgba(249,115,22,.12); color: #FB923C; }
+html:root .chip, html:root .flow li { background: rgba(255,255,255,.05); color: #D4D4D8; }
+html:root .chipf, html:root .role-switch button { background: transparent; color: #A1A1AA; border-color: var(--d-line-strong); border-radius: 999px; }
+html:root .chipf.on, html:root .role-switch button.on { background: #FFFFFF; color: #09090B; border-color: #FFFFFF; }
+html:root .track span.now { background: #F97316; color: var(--on-acc); border-color: #F97316; }
+html:root .banner, html:root .notice { background: rgba(251,191,36,.10); color: #FBBF24; border-color: rgba(251,191,36,.28); }
+html:root .notice { color: #FAFAFA; }
+html:root .banner.ended { background: rgba(248,113,113,.12); color: #F87171; border-color: rgba(248,113,113,.35); }
+html:root .err { color: #F87171; }
+
+/* ---------- modals, drawers, menus, toast, tour, Chief panel ---------- */
+html:root .drawer-back { background: rgba(0,0,0,.6); backdrop-filter: blur(3px); }
+html:root .modal, html:root .drawer, html:root .me-menu, html:root .chief-mini, html:root .wp-um, html:root .wp-um-sub, html:root .wp-cnd, html:root .wp-set {
+  background: #111115; color: #FAFAFA; border: 1px solid var(--d-line-strong); box-shadow: 0 40px 100px -40px rgba(0,0,0,1);
+}
+html:root .modal { border-radius: 22px; }
+html:root .chief-mini header { background: #16161B; color: #FAFAFA; border-bottom: 1px solid var(--d-line); }
+html:root .toast { background: #FAFAFA; color: #09090B; }
+html:root .tour { background: #16161B; color: #FAFAFA; border: 1px solid var(--d-line-strong); }
+html:root .tour .btn { background: #FFFFFF; color: #09090B; }
+html:root .tour .linkbtn { color: #FB923C; }
+html:root .me-menu button:hover, html:root .wp-um button:hover { background: rgba(255,255,255,.05); }
+html:root .avatar, html:root .avatar-btn, html:root .me-btn { background: linear-gradient(135deg, #F97316, #EA580C) !important; color: #09090B !important; box-shadow: 0 0 0 2px #09090B, 0 0 0 3px var(--d-line-strong); border-color: var(--d-line-strong); }
+
+/* ---------- Chief / Bot Mode (index.html + .wp-*) ---------- */
+html:root .wp, html:root body.wp-full .wp { background: #09090B; border-color: var(--d-line); }
+html:root .wp-side { background: #0C0C0F; border-right: 1px solid var(--d-line); }
+html:root .wp-hd { background: rgba(9,9,11,.8); border-bottom: 1px solid var(--d-line); }
+html:root .wp-search, html:root .wp-new, html:root .wp-comp { background: #111115; border-color: var(--d-line-strong); color: #FAFAFA; box-shadow: none; }
+html:root .wp-search:focus-within, html:root .wp-comp:focus-within { border-color: rgba(249,115,22,.6); box-shadow: 0 0 0 4px rgba(249,115,22,.12); }
+html:root .wp-ag:hover, html:root .wp-row:hover, html:root .wp-cv:hover { background: rgba(255,255,255,.04); }
+html:root .wp-ag.sel, html:root .wp-row.sel, html:root .wp-cv.on { background: rgba(249,115,22,.12); border-color: rgba(249,115,22,.4); box-shadow: none; }
+html:root .wp-cv.on { box-shadow: inset 3px 0 0 #F97316; }
+html:root .wp-ptabs { background: #111115; border-color: var(--d-line); }
+html:root .wp-ptabs .ib.on { background: #FFFFFF; color: #09090B; box-shadow: none; }
+html:root .wp-av, html:root .wp-orb, html:root .wp-chiefav { background: linear-gradient(135deg, #F97316, #EA580C) !important; color: #09090B !important; box-shadow: 0 6px 18px -6px rgba(249,115,22,.5) !important; }
+html:root .wp-m.me .wp-bub { background: rgba(249,115,22,.12); border-color: rgba(249,115,22,.4); color: #FAFAFA; }
+html:root .wp-m.bot .wp-bub { background: #111115; border-color: var(--d-line); color: #FAFAFA; box-shadow: none; }
+html:root .wp-comp .go { background: #FFFFFF !important; color: #09090B !important; border-color: #FFFFFF !important; }
+html:root .wp-comp .go:hover { background: #F4F4F5 !important; }
+html:root .wp-add, html:root .wp-comp .mic { background: rgba(255,255,255,.05); border-color: var(--d-line); color: #A1A1AA; }
+html:root .wp-sugs .chip, html:root .wp-hello .chip { background: #111115; border-color: var(--d-line); color: #FAFAFA; box-shadow: none; }
+html:root .wp-sugs .chip:hover { border-color: rgba(249,115,22,.45); background: rgba(249,115,22,.08); color: #FB923C; }
+html:root .wp-appr, html:root .wp-appr .wp-msg, html:root .wp-appr .wp-mail pre { background: #111115; border-color: var(--d-line); color: #FAFAFA; box-shadow: none; }
+html:root .wp-appr .wp-msg, html:root .wp-appr .wp-mail pre { background: #0E0E12; }
+html:root .wp-apb { background: #0E0E12; border-top-color: var(--d-line); }
+html:root .topbar { background: rgba(9,9,11,.8); border-bottom-color: var(--d-line); }
+html:root .search { background: rgba(255,255,255,.03); }
+html:root .nav-i.on { background: rgba(249,115,22,.12); color: #FB923C; box-shadow: inset 3px 0 0 #F97316; }
+html:root .ms-card { background: #111115; border-color: var(--d-line-strong); box-shadow: 0 40px 100px -50px rgba(0,0,0,1); }
+
+/* ---------- website builder / settings / setup / board pages ---------- */
+html:root .home { background: var(--ai-aurora), #09090B; }
+html:root .logo { font-family: var(--lx-disp); color: #FAFAFA; }
+html:root .btn.pri { background: #FFFFFF; color: #09090B; border: 1px solid #FFFFFF; }
+html:root .pill.live { background: rgba(52,211,153,.12); color: #34D399; }
+html:root .pill.wait { background: rgba(251,191,36,.12); color: #FBBF24; }
+html:root .pill.pri { background: rgba(249,115,22,.12); color: #FB923C; }
+html:root .grad-text { background: none; -webkit-text-fill-color: #FB923C; color: #FB923C; }
+
+/* ---------- sign-in flow already uses auth-theme.css; keep the signed-out screen identical ---------- */
+html:has(.landing) body::before { display: none; }
+
+@media (max-width: 800px) {
+  html:root .side { background: rgba(12,12,15,.94); }
+  html:root .nav button { background: rgba(255,255,255,.05); color: #A1A1AA; }
+  html:root .nav button[aria-current="page"] { background: rgba(249,115,22,.14); color: #FB923C; box-shadow: inset 0 0 0 1px rgba(249,115,22,.4); }
+  html:root h1 { font-size: 24px; }
+}
+
+/* ---------- onboarding wizard (ob-*), build overlay, Chief tip, credits: same dark editorial look ---------- */
+html:root .ob-bar { background: rgba(255,255,255,.06); }
+html:root .ob-bar i { background: linear-gradient(90deg, #FB923C, #F97316); }
+html:root .ob-head { background-color: #0C0C0F; background-image: none; border-bottom: 1px solid var(--d-line); }
+html:root .ob-h { font-family: var(--lx-disp); letter-spacing: -.04em; font-weight: 600; color: #FAFAFA; }
+html:root .ob-h span { background: none; -webkit-text-fill-color: #FB923C; color: #FB923C; }
+html:root .ob-lead, html:root .ob-foot, html:root .ob-sub, html:root .ob-hint, html:root .ob-count, html:root .ob-back, html:root .ob-skip, html:root .ob-field > span, html:root .ob-review dt { color: #A1A1AA; }
+html:root .ob-link, html:root .ob-edit { color: #FB923C; }
+html:root .ob-q { font-family: var(--lx-disp); letter-spacing: -.035em; font-weight: 600; color: #FAFAFA; }
+html:root .ob-q em, html:root .ob-n { color: #FB923C; }
+html:root .ob-flow li:not(:last-child)::after { border-top-color: rgba(255,255,255,.18); }
+html:root .ob-flow li.line-ok:not(:last-child)::after { border-top-color: #34D399; }
+html:root .ob-flow li.line-bad:not(:last-child)::after { border-top-color: #F87171; }
+html:root .ob-flow button { color: #A1A1AA; }
+html:root .ob-node { background: #111115; border-color: var(--d-line-strong); box-shadow: none; }
+html:root .ob-flow button:not(:disabled):hover .ob-node { border-color: rgba(249,115,22,.5); box-shadow: none; }
+html:root .ob-flow li.now .ob-node { border-color: rgba(249,115,22,.6); }
+html:root .ob-flow li.now .ob-lab { color: #FAFAFA; }
+html:root .ob-flow li.ok .ob-lab { color: #34D399; }
+html:root .ob-flow li.bad .ob-lab { color: #F87171; }
+html:root .ob-flow li.ok .ob-node { border-color: rgba(52,211,153,.5); }
+html:root .ob-flow li.ok .ob-badge { background: #34D399; color: #09090B; }
+html:root .ob-flow li.bad .ob-badge { background: #F87171; color: #09090B; }
+html:root .ob-flow li.now.bad .ob-node, html:root .ob-flow li.bad .ob-node { border-color: rgba(248,113,113,.6); box-shadow: 0 0 0 3px rgba(248,113,113,.14); }
+html:root .c-role { background: rgba(244,114,182,.14); color: #F9A8D4; }
+html:root .c-biz, html:root .c-city { background: rgba(56,189,248,.14); color: #7DD3FC; }
+html:root .c-services, html:root .c-audience { background: rgba(251,191,36,.14); color: #FBBF24; }
+html:root .c-ai { background: rgba(249,115,22,.14); color: #FB923C; }
+html:root .c-review { background: rgba(52,211,153,.14); color: #34D399; }
+html:root .ob-input, html:root .ob-tag-in { background: transparent; border: 0; border-bottom: 2px solid var(--d-line-strong); border-radius: 0; color: #FAFAFA; box-shadow: none; }
+html:root .ob-input:focus { border-color: transparent; border-bottom-color: #F97316; box-shadow: 0 2px 0 0 #F97316; }
+html:root .ob-input::placeholder, html:root .ob-tag-in::placeholder { color: #71717A; }
+html:root .ob-tags { border-bottom-color: var(--d-line-strong); }
+html:root .ob-tags:focus-within { border-bottom-color: #F97316; box-shadow: 0 2px 0 0 #F97316; }
+html:root .ob-tags.has, html:root .ob-iw.valid .ob-input { border-bottom-color: #34D399; }
+html:root .ob-tag { background: rgba(249,115,22,.12); color: #FB923C; border-color: rgba(249,115,22,.4); }
+html:root .ob-tagx { background: rgba(249,115,22,.18); color: #FB923C; }
+html:root .ob-tagx:hover { background: #F97316; color: #09090B; }
+html:root .ob-chip { background: transparent; border-color: var(--d-line-strong); color: #FAFAFA; }
+html:root .ob-chip:hover, html:root .ob-chip:focus-visible { border-color: rgba(249,115,22,.6); color: #FB923C; background: rgba(249,115,22,.08); }
+html:root .ob-chip.used { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.4); color: #34D399; }
+html:root .ob-card { background: #111115; border-color: var(--d-line); }
+html:root .ob-card:hover { border-color: rgba(249,115,22,.5); box-shadow: none; }
+html:root .ob-card.sel { border-color: #F97316; background: rgba(249,115,22,.08); box-shadow: 0 0 0 3px rgba(249,115,22,.14); }
+html:root .ob-key { background: #16161B; border-color: var(--d-line-strong); color: #A1A1AA; }
+html:root .ob-card.sel .ob-key { background: #F97316; color: #09090B; border-color: #F97316; }
+html:root .ob-ct small { color: #A1A1AA; }
+html:root .ob-ok, html:root .ob-go { border-radius: 999px; box-shadow: none; background: #FFFFFF; color: #09090B; border: 1px solid #FFFFFF; }
+html:root .ob-ok:hover, html:root .ob-go:hover { background: #F4F4F5; box-shadow: none; }
+html:root .ob-ai, html:root .ob-review > div { background: #111115; border-color: var(--d-line); }
+html:root .ob-msg { background: #FAFAFA; color: #09090B; box-shadow: 0 18px 44px -18px rgba(0,0,0,.9); }
+html:root .ob-okic { background: #34D399; color: #09090B; }
+html:root .ob-cheer, html:root .pv-st, html:root .chief-tip .ct-safe, html:root .ct-safe { color: #34D399; }
+html:root .ob-build { background: rgba(0,0,0,.7); }
+html:root .obb-card { background: #111115; border: 1px solid var(--d-line-strong); box-shadow: 0 40px 100px -40px rgba(0,0,0,1); }
+html:root .obb-card li { background: #16161B; color: #A1A1AA; }
+html:root .obb-card li.on { background: rgba(52,211,153,.12); color: #FAFAFA; }
+html:root .obb-card li.on em { color: #34D399; }
+html:root .obb-card li.on .obb-dot { background: #34D399; box-shadow: 0 0 0 4px rgba(52,211,153,.2); }
+html:root .obb-spin { border-color: rgba(255,255,255,.12); border-top-color: #F97316; }
+html:root .ob-build.ok .obb-spin { border-color: #34D399; background-color: #34D399; }
+html:root .pv-card { background: #111115; border-color: var(--d-line); box-shadow: none; }
+html:root .pv-card::before { background: radial-gradient(closest-side, rgba(249,115,22,.14), transparent); }
+html:root .pv-ico { background: rgba(249,115,22,.12); }
+html:root .pv-live { background: rgba(52,211,153,.12); color: #34D399; }
+html:root .pv-live i { background: #34D399; }
+html:root .pv-svc span { background: rgba(255,255,255,.06); color: #FB923C; }
+html:root .pv-post { background: #16161B; border-color: var(--d-line); color: #FAFAFA; }
+html:root .chief-tip { background: #16161B; border-color: var(--d-line-strong); box-shadow: 0 40px 100px -40px rgba(0,0,0,1); color: #FAFAFA; }
+html:root .chief-tip::after { background: #16161B; border-color: var(--d-line-strong); }
+html:root .ct-ico { background: linear-gradient(135deg, #F97316, #EA580C); color: #09090B; }
+html:root .ct-x:hover { background: rgba(255,255,255,.06); }
+html:root .cred-main.low { border-color: rgba(251,191,36,.5); } html:root .cred-main.empty { border-color: rgba(248,113,113,.5); }
+html:root .cred-packs button.tile:hover, html:root .team button.tile:hover { border-color: rgba(249,115,22,.5); }
+html:root .fest { background: rgba(251,191,36,.12); color: #FBBF24; } html:root .fest.pub { background: rgba(248,113,113,.12); color: #F87171; }
+html:root .btn-danger { background: transparent; border-color: transparent; color: #F87171; }
+html:root .bot-sw i { background: #52525B; } html:root .bot-sw.on i { background: #09090B; }
+html:root .google-mark { color: #FAFAFA; }
+html:root .wb-build.failed .wb-prog i { background: #F87171; }
+
+/* ---------- legacy sign-in card (index.html .ms-card, /app) and /setup, board: same white pill primary, dark text ---------- */
+html:root .btn.dk, html:root .go, html:root .fpill.on, html:root .seg button.on, html:root .ms-act .btn {
+  background: #FFFFFF !important; color: #09090B !important; border-color: #FFFFFF !important; box-shadow: none !important; border-radius: 999px !important;
+}
+html:root .seg { border-color: var(--d-line-strong); border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.02); }
+html:root .seg button { background: transparent; color: #A1A1AA; }
+html:root .btn.dk:hover, html:root .go:hover { background: #F4F4F5 !important; filter: none; }
+html:root .ms-card .ms-in { color: #FAFAFA; border-bottom-color: rgba(255,255,255,.28); }
+html:root .ms-logo .brand-ai { color: #FAFAFA; }
+html:root .tab { color: #A1A1AA; } html:root .tab.on { color: #FAFAFA; } html:root .tab.on::after { background: #F97316; }
+html:root body > form.card > button, html:root button.pri, html:root .btn.pri { background: #FFFFFF; color: #09090B; border-color: #FFFFFF; border-radius: 999px; }
+html:root body > form.card { background: #111115; border-color: var(--d-line-strong); border-radius: 22px; }
+html:root .ms-sso { background: transparent; color: #FAFAFA; border-color: var(--d-line-strong); border-radius: 999px; }
