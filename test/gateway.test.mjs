@@ -51,3 +51,9 @@ test('admin grant, customer view and conversion (dry run, then apply)', async ()
   await runAgentAction(st, { account: 'o@x.test', action: 'chief_plan', idempotencyKey: 'z' }, async () => { noteUsage({ model: 'm', in: 100, out: 10, cost: 0.001, cached: 50 }); return 1; });
   const d = await adminDashboard(st); assert.equal(d.actions[0].action, 'chief_plan'); assert.equal(d.cacheHitPct, 50);
 });
+test('first metered action of a brand-new account (no subscription row yet) creates the trial instead of crashing', async () => {
+  const st = memStore(), a = 'new@x.test';
+  assert.equal(await M.getSub(st, a), null);
+  const r = await runAgentAction(st, { account: a, action: 'frontdesk_reply', idempotencyKey: 'n1' }, async () => 'hi');
+  assert.equal(r.credits, 1); assert.equal(await bal(st, a), 149);
+});
