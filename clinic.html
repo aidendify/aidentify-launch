@@ -3269,7 +3269,7 @@ async function consumeLaunchPrompt() {
   advanced = true; botMode = false; screen = 'dash'; setView('advanced'); startSiteBuild(p);
   const message = 'Here is my business idea from the home page. My website draft is being built from it. Tell me the first steps to get more leads, appointments or bookings: ' + p;
   chatLog.push({ r: 'u', t: message });
-  api('/api/clinic/chat', { message, history: [] }).then((d) => { chatLog.push({ r: 'a', t: d.answer }); if (screen === 'chat') render(); }).catch(() => {});
+  api('/api/clinic/chat', { message, history: [], welcome: true }).then((d) => { chatLog.push({ r: 'a', t: d.answer }); if (screen === 'chat') render(); }).catch(() => {});
   return true;
 }
 async function reload() {
