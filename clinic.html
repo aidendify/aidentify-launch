@@ -759,9 +759,9 @@ function freshen(s) {
   if (!state || staffMe || !['dash', 'crm', 'front'].includes(s)) return;
   api('/api/clinic').then((d) => { if (d && screen === s && !modal && !drawer && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) { state = d; render(); } }).catch(() => {});
 }
-function go(s, tab) { s = route(s); if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; if (moved && screen === 'dash' && chiefTipShown()) chiefTipDone(); /* seen once: leaving the Dashboard dismisses it */ if (moved) setTimeout(() => freshen(s), 0); screen = s; showAdd = ''; modal = null; drawer = null; err = ''; if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', viewUrl(s)); } catch (e) {} } setView(s); render(); }
+function go(s, tab) { s = route(s); if (s !== 'setup' && wizSaved()) wizKeep(''); /* leaving the wizard ends its resume */ if (tab && tabs[s] !== undefined) tabs[s] = tab; const moved = s !== screen; if (moved && screen === 'dash' && chiefTipShown()) chiefTipDone(); /* seen once: leaving the Dashboard dismisses it */ if (moved) setTimeout(() => freshen(s), 0); screen = s; showAdd = ''; modal = null; drawer = null; err = ''; if (moved) { try { history.pushState({ screen: s, tab: tabs[s] || '' }, '', viewUrl(s)); } catch (e) {} } setView(s); render(); }
 function pname(id) { const p = (state.patients || []).find((x) => x.id === id); return p ? p.name : 'Unknown'; }
-function wanted() { const h = viewHint(); return SCREENS.includes(h) && !(h === 'visit' && state && !state.visitKit) ? h : 'dash'; }
+function wanted() { const h = viewHint(); if (state && state.role && wizSaved() && (!h || h === 'dash' || h === 'setup')) return 'setup'; /* a reload mid-wizard continues it (H3) */ return SCREENS.includes(h) && !(h === 'visit' && state && !state.visitKit) ? h : 'dash'; }
 
 function domainsCard(cur) {
   const packs = meta.packs || [];
