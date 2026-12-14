@@ -3266,6 +3266,7 @@ async function consumeLaunchPrompt() {
   if (!p) p = peekPendingPrompt();
   if (!botMode && state && state.role) { try { const h = sessionStorage.getItem('aidentify_plan_hint'); if (h) { planHint = h; sessionStorage.removeItem('aidentify_plan_hint'); } } catch (e) {} }
   if (!p || !state || !state.role || botMode) return false;
+  if (wizSaved()) return false; /* mid step-by-step setup: the home-page idea waits, so a reload does not jump to the dashboard and start a build (H3) */
   try { sessionStorage.removeItem('launch_prompt'); } catch (e) {}
   takePendingPrompt();
   tourAt = -1; chiefTipNow = false; // the Dashboard shows the build progress and meet-your-team cards instead of the tour
