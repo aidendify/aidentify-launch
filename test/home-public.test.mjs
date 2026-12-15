@@ -25,7 +25,7 @@ test('home page: team-first, neutral sign-in at /start, favicon and link preview
   assert.match(home, /Describe your business and what you want help with/);
   assert.match(home, /<form class="prompt" id="idea" action="\/start"/);
   assert.match(home, /<textarea id="ideaText" name="prompt"/);
-  assert.match(home, /Powered by Intelligence IT/);
+  assert.match(home, /Powered by IntelligenzIT/);
   assert.match(home, /href="\/start">Sign in/);
   assert.match(home, /href="\/start#signup">Start free/);
   assert.match(home, /href="\/landing\.css(?:\?v=\d+)?"/, 'the dark editorial home theme');
