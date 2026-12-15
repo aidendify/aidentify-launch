@@ -10,7 +10,7 @@ const PRICING = {
   trial: { id: 'free', name: 'Free trial', credits: Number('{{TRIAL_CREDITS}}'), days: Number('{{TRIAL_DAYS}}'), cta: 'Start free' },
   tiers: [
     { id: 'standard', name: 'Standard', price: Number('{{STANDARD_AMOUNT}}'), credits: Number('{{STANDARD_CREDITS}}'), workspaces: 1, blurb: 'For one business that wants steady leads.', cta: 'Choose Standard', popular: true,
-      features: ['Website on your own domain', 'AI chat widget + Front Desk', 'Lead CRM with follow-ups', 'WhatsApp + email follow-ups', 'Invoices with UPI QR'] },
+      features: ['Funnel on your own domain', 'AI chat widget + Front Desk', 'Lead CRM with follow-ups', 'WhatsApp + email follow-ups', 'Invoices with UPI QR'] },
     { id: 'premium', name: 'Premium', price: Number('{{PREMIUM_AMOUNT}}'), credits: Number('{{PREMIUM_CREDITS}}'), workspaces: 1, blurb: '3x the credits for growing teams.', cta: 'Choose Premium',
       features: ['Everything in Standard', '3x the AI credits', 'Social posts and replies', 'Weekly reports from Chief', 'Priority WhatsApp support'] },
     { id: 'agency', name: 'Agency', price: Number('{{AGENCY_AMOUNT}}'), credits: Number('{{AGENCY_CREDITS}}'), workspaces: Number('{{AGENCY_WORKSPACES}}'), pooled: true, blurb: 'Run it for your clients.', cta: 'Choose Agency',
@@ -20,7 +20,7 @@ const PRICING = {
   topupMonths: Number('{{TOPUP_MONTHS}}'),
   faq: [
     ['How does the free trial work?', 'Every new account gets {{TRIAL_CREDITS}} AI credits for {{TRIAL_DAYS}} days on one workspace, with no card. When the trial ends or the credits are used, pick a plan or add a top-up.'],
-    ['What is a credit?', 'Each completed action uses a fixed number of credits, never a per-token charge. A Front Desk reply is 1 credit, so 2,000 credits is about 2,000 replies. Bigger jobs like a social post with an image or a full website build use more, and we always show the cost before a big job runs.'],
+    ['What is a credit?', 'Each completed action uses a fixed number of credits, never a per-token charge. A Front Desk reply is 1 credit, so 2,000 credits is about 2,000 replies. Bigger jobs like a social post with an image or a full Funnel build use more, and we always show the cost before a big job runs.'],
     ['Do unused credits roll over?', 'Plan credits reset on each billing date and do not roll over. Top-up credits last {{TOPUP_MONTHS}} months and are used only after your plan credits run out.'],
     ['How does annual billing work?', 'You pay {{ANNUAL_MONTHS}} times the monthly price for 12 months, so 2 months are free. Your plan credits are still given every month.'],
     ['What happens when I run out of credits?', 'Your page and chat widget stay online and Front Desk keeps answering for a short grace period. Other AI work pauses until your plan renews or you add a top-up.'],

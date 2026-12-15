@@ -92,7 +92,7 @@ if (mic && SR) {
     const gst = num(calc.dataset.gst, 18) / 100;
     const PLANS = { standard: { name: 'Standard', inr: num(calc.dataset.standard, 0) }, premium: { name: 'Premium', inr: num(calc.dataset.premium, 0) }, agency: { name: 'Agency', inr: num(calc.dataset.agency, 0) } };
     const RANK = { standard: 1, premium: 2, agency: 3 };
-    const HINT = { standard: 'Standard covers websites, chat widget, CRM, WhatsApp + email follow-ups and UPI invoices.', premium: 'Premium adds social posts and replies and 3x the AI credits.', agency: 'Agency runs 5 client workspaces under your own brand, with credits pooled.' };
+    const HINT = { standard: 'Standard covers Funnels, chat widget, CRM, WhatsApp + email follow-ups and UPI invoices.', premium: 'Premium adds social posts and replies and 3x the AI credits.', agency: 'Agency runs 5 client workspaces under your own brand, with credits pooled.' };
     const rupees = (n) => '\u20B9' + Math.round(n).toLocaleString('en-IN');
     const rows = [...calc.querySelectorAll('[data-tool]')];
     const segs = [...calc.querySelectorAll('[data-plan]')];
