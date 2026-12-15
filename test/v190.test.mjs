@@ -57,7 +57,7 @@ test('draft approvals: a new account with no apps gets an approval; approving it
     const c2 = await s.api('/api/workplace/chat', { message: 'card [[mock:propose_action {"app":"trello","summary":"Card","request":"Make a card"}]]' }, t);
     assert.equal(c2.d.approvals[0].kind, 'draft'); assert.equal(c2.d.approvals[0].app, 'trello');
     const ok2 = await s.api('/api/agents/approval', { id: c2.d.approvals[0].id, decision: 'approve' }, t);
-    assert.equal(ok2.d.approval.status, 'done'); assert.match(ok2.d.approval.result, /connect trello/);
+    assert.equal(ok2.d.approval.status, 'done'); assert.match(ok2.d.approval.result, /connect Trello with full access/);
   } finally { await s.stop(); }
 });
 
