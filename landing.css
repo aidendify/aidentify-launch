@@ -271,7 +271,8 @@ html:has(body.lx){background:#09090B;color-scheme:dark}
 .caps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cap{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
 .cap[hidden]{display:none}
-.cap i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);font-style:normal;color:var(--acc);font-size:15px}
+.cap i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(249,115,22,.10);border:1px solid rgba(249,115,22,.25);font-style:normal;color:#F97316}
+.cap i svg{display:block;width:24px;height:24px} /* capability icons: inline Lucide (lucide-static 1.92.0, ISC), 24px, stroke 1.75 */
 .cap b{display:block;margin-top:14px;font-size:15px;font-weight:600}
 .cap span{display:block;margin-top:4px;font-size:13px;color:var(--mute);line-height:1.45}
 .cap small{display:inline-block;margin-top:10px;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
