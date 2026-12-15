@@ -1226,6 +1226,7 @@ function setupView() {
     <label>Business name<input name="biz" required value="${esc(bizNow)}"></label><label>City<select name="city" required>${R.CITIES.map((c) => `<option ${c === cityNow ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
     <label>Services<input name="services" required value="${esc(pf.services || qv.services || '')}"></label>
     <label>Who you want to reach<input name="audience" required value="${esc(pf.audience || '')}"></label><label>The offer<input name="offer" required value="${esc(pf.offer || '')}"></label>
+    ${siteQ({ hasSite: pf.hasSite || qv.hasSite || '', website: pf.website || qv.website || '' }, !!qsPrompt())}
     <div><button class="btn" type="submit">Save and continue</button> ${hasRole ? '' : back(1)}</div></form>`;
   else if (Number(wiz) === 3) body = `<h1>Import customers</h1>${head}<p class="sub">CSV, a paste of name and phone, or Eka.care. You can skip this and add people later.</p>
     <form class="stack" data-act="setup-import"><label>Paste one person per line<input name="paste" placeholder="Asha Rao, 919000000111"></label>
@@ -2235,14 +2236,34 @@ function guessServices(p) {
   return m[1].replace(/\s+(?:in|at|near|for|from)\s+[\p{Lu}].*$/u, '').split(/,|\band\b|&|\//i).map((x) => R.clean(x).replace(/^(?:a|an|the)\s+/i, '')).filter((x) => x.length >= 3 && x.length <= 40 && R.service(x).ok).slice(0, 6);
 }
 function qsPrompt() { let p = ''; try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {} return p || peekPendingPrompt() || ''; }
+// "Do you already have a website?" (asked in every setup path). Yes: no Funnel is built, so no credits are spent, and the
+// link is saved as the business website. No: a Funnel is built as before when there is an idea to build it from.
+function siteQ(v0, idea) {
+  const hs = v0.hasSite || '', url = v0.website || '';
+  return `<fieldset class="qs-site" style="border:0;padding:0;margin:0"><legend style="font-weight:600;padding:0">Do you already have a website?</legend>
+    <p class="qs-line" style="margin:4px 0"><label style="display:inline-flex;align-items:center;gap:6px;margin-right:16px"><input type="radio" name="hasSite" value="yes" style="width:auto" ${hs === 'yes' ? 'checked' : ''}> Yes</label><label style="display:inline-flex;align-items:center;gap:6px"><input type="radio" name="hasSite" value="no" style="width:auto" ${hs === 'no' ? 'checked' : ''}> No</label></p>
+    <label>Your website link <span class="small" style="font-weight:400">(optional, if you have one)</span><input name="website" value="${esc(url)}" maxlength="120" placeholder="e.g. www.yourbusiness.com" autocomplete="url" inputmode="url"></label>
+    <p class="small" style="margin:0">${idea ? 'Yes: we don’t build a Funnel, so no credits are used. No: we build you a Funnel (a page with a lead form and your AI chat) from your idea.' : 'Yes: we don’t build a Funnel for you, so no credits are used. No: build a Funnel from the Funnel tab whenever you are ready.'}</p></fieldset>`;
+}
+// Reads the website answer from a setup form: a link without a choice counts as yes; a no drops the link.
+function siteAnswer(f) {
+  let hs = String(f.hasSite || ''), url = R.clean(f.website || '');
+  if (url && !hs) hs = 'yes';
+  if (hs !== 'yes') url = '';
+  if (url) { const w = R.website(url); if (!w.ok) return { error: w.message }; url = w.value; }
+  return { hasSite: hs, website: url };
+}
+// The saved answer: 'yes' (has a website, skip the automatic Funnel build), 'no', or '' (not asked: behave as before).
+function siteChoice() { const p = (state && state.profile) || {}; return p.hasSite === 'yes' || p.hasSite === 'no' ? p.hasSite : ''; }
 let qsVals = null; // QA Dec 8 #12/A: what the owner typed survives an error message
 function quickStartView(short) {
   const p = qsPrompt(), ep0 = entryPack(), v0 = qsVals || {}, role = v0.role || (p ? inferRole(p) : ((ep0 && ep0.id) || 'other')), packs = obPacks(), nm = v0.biz != null ? v0.biz : (guessName(p) || R.clean((state && state.biz) || ''));
   const opt = packs.map((x) => `<option value="${esc(x.id)}" ${x.id === role ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
   if (short) return `<div class="qs"><form class="qs-card" data-act="quickstart" novalidate>
-    <p class="qs-step">One optional question · you can skip it</p>
+    <p class="qs-step">Two optional questions · you can skip them</p>
     <h1>What is your business called?</h1>
     <label>Business name<input name="biz" value="${esc(nm)}" placeholder="e.g. Smile Bright Dental" maxlength="60" autocomplete="organization" autofocus></label>
+    ${siteQ(v0, false)}
     <p class="qs-line">We’ll set your team up as a <select name="role" aria-label="Type of business" style="display:inline-block;width:auto;padding:6px 10px">${opt}</select>. You can change this and everything else in Settings.</p>
     <div class="qs-acts"><button class="btn ob-go" type="submit">Go to my dashboard <span aria-hidden="true">→</span></button><button class="btn-ghost" type="button" data-act="qs-skip">Skip</button></div>
     ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
@@ -2254,6 +2275,7 @@ function quickStartView(short) {
     <label>City <span class="small" style="font-weight:400">(optional${p && R.guessCity && R.guessCity(p) ? ', guessed from your idea, change it if wrong' : ''})</span><input name="city" value="${esc(v0.city != null ? v0.city : ((R.guessCity && R.guessCity(p)) || (state && state.city) || ''))}" maxlength="60" placeholder="e.g. Pune" autocomplete="address-level2"></label>
     <label>Phone <span class="small" style="font-weight:400">(optional, shown on your website)</span><input name="phone" inputmode="tel" maxlength="16" placeholder="10-digit mobile" autocomplete="tel" value="${esc(v0.phone || '')}"></label>
     <label>Services <span class="small" style="font-weight:400">(optional, comma separated; add prices like “Facial ₹1500”)</span><input name="services" value="${esc(v0.services != null ? v0.services : guessServices(p).join(', '))}" maxlength="900" placeholder="e.g. Haircut, Facial ₹1500, Bridal makeup"></label>
+    ${siteQ(v0, true)}
     ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your website from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts.">${esc(v0.about || '')}</textarea></label>`}
     <p class="qs-line">We’ll set your team up as a <select name="role" aria-label="Type of business" style="display:inline-block;width:auto;padding:6px 10px">${opt}</select>${p ? ' based on what you wrote.' : '.'} Everything else has sensible defaults you can change in Settings.</p>
     <div class="qs-acts"><button class="btn ob-go" type="submit">Go to my dashboard <span aria-hidden="true">→</span></button><button class="btn-ghost" type="button" data-act="qs-skip">Skip</button></div>
@@ -2368,6 +2390,7 @@ async function quickStart(form) {
   if (!biz || !R.bizName(biz).ok) { if (form && R.clean(f.biz || '')) { err = R.MSG.biz; render(); return; } biz = 'My Business'; }
   const go = root.querySelector('.qs-card .ob-go'); if (go) { go.disabled = true; go.textContent = 'Setting up your team…'; }
   const body = { biz, role }; if (role === 'other') body.businessType = inferType(prompt);
+  if (form) { const sa = siteAnswer(f); if (sa.error) { err = sa.error; render(); return; } if (sa.hasSite) body.hasSite = sa.hasSite; if (sa.website) body.website = sa.website; }
   const ph = R.clean(f.phone || ''); if (ph) { const r = R.phone10(ph, 'Phone'); if (!r.ok) { err = r.message; render(); return; } body.phone = ph; }
   const sv = R.clean(f.services || '') || (form ? '' : guessServices(prompt).join(', ')); if (sv) { const chk = R.profile({ services: sv }, [], role); if (!chk.ok) { if (form) { err = chk.message; render(); return; } } else body.services = sv; }
   const city = form ? R.clean(f.city || '') : (R.guessCity ? R.guessCity(prompt) : ''); if (city) { const lc = R.location ? R.location(city) : { ok: true }; if (!lc.ok && form) { err = lc.message; render(); return; } if (lc.ok) body.locations = [city]; }
@@ -3278,6 +3301,14 @@ async function consumeLaunchPrompt() {
   if (wizSaved()) return false; /* mid step-by-step setup: the home-page idea waits, so a reload does not jump to the dashboard and start a build (H3) */
   try { sessionStorage.removeItem('launch_prompt'); } catch (e) {}
   takePendingPrompt();
+  if (siteChoice() === 'yes') { // they already have a website: no Funnel is built and no credits are spent; Chief still gets the idea
+    const url = ((state && state.profile) || {}).website || '';
+    const message = 'Here is my business idea from the home page. I already have a website' + (url ? ' (' + url + ')' : '') + ', so no Funnel is being built. Tell me the first steps to get more leads, appointments or bookings: ' + p;
+    chatLog.push({ r: 'u', t: message });
+    api('/api/clinic/chat', { message, history: [], welcome: true }).then((d) => { chatLog.push({ r: 'a', t: d.answer }); if (screen === 'chat') render(); }).catch(() => {});
+    flash('You already have a website, so we didn’t build a Funnel and no credits were used. You can build one any time in the Funnel tab.');
+    return false;
+  }
   tourAt = -1; chiefTipNow = false; // the Dashboard shows the build progress and meet-your-team cards instead of the tour
   advanced = true; botMode = false; screen = 'dash'; setView('advanced'); startSiteBuild(p);
   const message = 'Here is my business idea from the home page. My website draft is being built from it. Tell me the first steps to get more leads, appointments or bookings: ' + p;
@@ -3624,6 +3655,8 @@ async function act(name, el) {
     if (name === 'setup-back') { wiz = Number(el.dataset.wiz) || 1; screen = 'setup'; err = ''; render(); return; }
     if (name === 'setup-details') {
       const f = Object.fromEntries(new FormData(el).entries());
+      const sa = siteAnswer(f); if (sa.error) throw new Error(sa.error);
+      delete f.hasSite; delete f.website; if (sa.hasSite) { f.hasSite = sa.hasSite; f.website = sa.website; }
       state = await api('/api/clinic/profile', f);
       wiz = 3; screen = 'setup'; flash('Business details saved.'); render(); return;
     }
