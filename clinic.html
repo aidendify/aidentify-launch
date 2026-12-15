@@ -2864,7 +2864,7 @@ function guidePage() {
     ['After the visit', '<b>Ready to proceed</b> hands the lead to your sales team with a full brief. <b>Not ready yet</b> plans a follow-up. <b>Did not come</b> offers a new time.'],
     ['Negotiation and sale', 'Your sales team negotiates and does the paperwork. <b>Sale confirmed</b> marks the lead Closed Won and the property sold. Then create the booking-amount invoice, and the thank-you with a review and referral request is ready to approve.'],
     ['Leads that go quiet', 'Three follow-ups without an answer move a lead to monthly nurturing. Mark a lead <b>Lost</b> with the reason. If a customer says stop, press <b>Customer said stop</b> and no more messages are drafted.'],
-    ['See how you are doing', 'The Dashboard shows hot, warm and cold leads, follow-ups due, the funnel from enquiry to Closed Won, and why leads were lost. Ask Chief “hot leads” or “site visits”.']);
+    ['See how you are doing', 'The Dashboard shows hot, warm and cold leads, follow-ups due, how many leads reach each stage from enquiry to Closed Won, and why leads were lost. Ask Chief “hot leads” or “site visits”.']);
   return `<h1>Guide</h1><p class="sub">How ${esc(state.biz || 'your business')} (${esc(state.roleTitle || '')}) runs on AIdentify. ${isRE() ? 'Ten steps, from enquiry to Closed Won.' : hasFlow() ? steps.length + ' steps, from the first enquiry to a returning ' + esc(one) + '.' : 'Seven steps, the same every day.'}</p>
     <ol class="guide">${steps.map(([t, d]) => `<li><b>${esc(t)}</b><p>${d}</p></li>`).join('')}</ol>
     <h2>Where everything is</h2>
