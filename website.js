@@ -1,4 +1,4 @@
-// AIdentify Website builder (the "Website" tab). Plain JS, no framework. Talks to /api/sites (lib/sites/routes.js).
+// AIdentify Funnel builder (the "Funnel" tab; the files and /api/sites keep the old website/site names). Plain JS, no framework. Talks to /api/sites (lib/sites/routes.js).
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const token = () => localStorage.getItem('aaas_clinic_token') || localStorage.getItem('aidentify_launch_token') || '';
@@ -30,7 +30,7 @@ const ico = {
 let meta = null, site = null, pageId = '', sel = '', tab = 'ai', device = 'd', chat = [], saveTimer = null, saving = '', domainPoll = null, generating = false;
 
 function signedOut() {
-  app.innerHTML = `<div class="gen"><h2>Sign in to build your website</h2><p class="muted">Your websites live inside your AIdentify account.</p><p><a class="btn pri" href="/start">Sign in</a></p></div>`;
+  app.innerHTML = `<div class="gen"><h2>Sign in to build your Funnel</h2><p class="muted">Your Funnels live inside your AIdentify account.</p><p><a class="btn pri" href="/start">Sign in</a></p></div>`;
 }
 
 // ---------- Home: prompt, templates, your sites ----------
@@ -48,20 +48,20 @@ function home() {
   stopPoll();
   const sites = meta.sites;
   app.innerHTML = `<div class="home" id="main">
-  ${EMBED ? '' : `<div class="top"><a class="logo" href="/dashboard"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="28" height="28">AIdentify</a><span class="pill pri">Website</span><span class="sp"></span>${meta.credits ? `<span class="pill" title="AI credits">${meta.credits.balance} credits</span>` : ''}<a class="btn ghost" href="/dashboard"><span>Back to dashboard</span> ↩</a></div>`}
+  ${EMBED ? '' : `<div class="top"><a class="logo" href="/dashboard"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="28" height="28">AIdentify</a><span class="pill pri">Funnel</span><span class="sp"></span>${meta.credits ? `<span class="pill" title="AI credits">${meta.credits.balance} credits</span>` : ''}<a class="btn ghost" href="/dashboard"><span>Back to dashboard</span> ↩</a></div>`}
   <section class="hero">
-    <h1>Describe it. <span class="grad-text">Get a website.</span></h1>
-    <p class="lead">A real website or landing page for your business in under a minute, with a lead form that drops into your CRM and your AI chat assistant built in.</p>
+    <h1>Describe it. <span class="grad-text">Get a Funnel.</span></h1>
+    <p class="lead">A real Funnel for your business in under a minute: a page with a lead form that drops into your CRM and your AI chat assistant built in.</p>
     <form class="pbox" id="pform">
       <label class="sr" for="prompt">Describe your business</label>
       <textarea id="prompt" rows="3" placeholder="${esc(EXAMPLES[ROLE_EXAMPLE[meta.role] || ''] || 'Describe your business: its name, what you offer, where, and who it is for')}"></textarea>
-      <div class="row"><div class="gets"><span>Website</span><span>Lead form → CRM</span><span>AI chat widget</span><span>Your domain</span></div>
-      <button class="send" type="submit" aria-label="Generate website">${ico.send}</button></div>
+      <div class="row"><div class="gets"><span>Funnel</span><span>Lead form → CRM</span><span>AI chat widget</span><span>Your domain</span></div>
+      <button class="send" type="submit" aria-label="Generate Funnel">${ico.send}</button></div>
     </form>
     <div class="chips">${meta.niches.filter((n) => EXAMPLES[n.id]).map((n) => `<button class="chip" data-ex="${n.id}">${esc(n.label)}</button>`).join('')}</div>
-    <p class="small muted" style="margin-top:14px">${meta.ai ? 'A new AI website uses ' + (meta.buildCredits || 100) + ' credits (₹1 = 1 credit). We ask before using them.' : 'AI is off for this account, so we start from a ready template you can edit.'}</p>
+    <p class="small muted" style="margin-top:14px">${meta.ai ? 'A new AI Funnel uses ' + (meta.buildCredits || 100) + ' credits (₹1 = 1 credit). We ask before using them.' : 'AI is off for this account, so we start from a ready template you can edit.'}</p>
   </section>
-  ${sites.length ? `<section class="sec"><h2>Your websites <span class="pill">${sites.length}</span></h2><div class="cards">${sites.map(siteCard).join('')}</div></section>` : ''}
+  ${sites.length ? `<section class="sec"><h2>Your Funnels <span class="pill">${sites.length}</span></h2><div class="cards">${sites.map(siteCard).join('')}</div></section>` : ''}
   <section class="sec"><h2>Or start from a template</h2><div class="cards">${meta.niches.map((n) => `<button class="card tpl" data-tpl="${n.id}"><div class="thumb" style="background:${tplBg(n.id)}"><div class="mock"><b class="h"></b><b></b><b style="width:80%"></b><b class="c" style="background:${tplColor(n.id)}"></b></div></div><div class="body"><div class="t">${esc(n.label)}</div><span class="muted small">Ready-made sections, edit everything</span></div></button>`).join('')}</div></section>
   </div>`;
   const ta = $('#prompt');
@@ -77,16 +77,16 @@ const tplColor = (id) => (TPL[id] || TPL.local)[0];
 const tplBg = (id) => `linear-gradient(135deg, ${(TPL[id] || TPL.local)[1]}, ${(TPL[id] || TPL.local)[0]}33)`;
 function siteCard(s) {
   const url = s.urls && (s.urls.custom || s.urls.subdomain || s.urls.pathUrl || s.urls.path);
-  return `<div class="card" role="button" tabindex="0" data-open="${s.id}" style="cursor:pointer"><div class="thumb" style="background:linear-gradient(135deg, ${s.theme.primary}22, ${s.theme.accent}44)"><div class="mock"><b class="h"></b><b></b><b style="width:80%"></b><b class="c" style="background:${s.theme.primary}"></b></div></div><div class="body"><div class="t"><span>${esc(s.name)}</span><span style="display:flex;align-items:center;gap:4px">${s.status === 'live' ? '<span class="pill live">Live</span>' : '<span class="pill">Draft</span>'}<button class="ic-btn" type="button" data-del-site="${s.id}" data-name="${esc(s.name)}" title="Delete website" aria-label="Delete ${esc(s.name)}">${ico.del}</button></span></div>${s.status === 'live' && url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a>` : `<span class="muted small">${s.pages} page${s.pages > 1 ? 's' : ''} · edited ${ago(s.updatedAt)}</span>`}</div></div>`;
+  return `<div class="card" role="button" tabindex="0" data-open="${s.id}" style="cursor:pointer"><div class="thumb" style="background:linear-gradient(135deg, ${s.theme.primary}22, ${s.theme.accent}44)"><div class="mock"><b class="h"></b><b></b><b style="width:80%"></b><b class="c" style="background:${s.theme.primary}"></b></div></div><div class="body"><div class="t"><span>${esc(s.name)}</span><span style="display:flex;align-items:center;gap:4px">${s.status === 'live' ? '<span class="pill live">Live</span>' : '<span class="pill">Draft</span>'}<button class="ic-btn" type="button" data-del-site="${s.id}" data-name="${esc(s.name)}" title="Delete Funnel" aria-label="Delete ${esc(s.name)}">${ico.del}</button></span></div>${s.status === 'live' && url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a>` : `<span class="muted small">${s.pages} page${s.pages > 1 ? 's' : ''} · edited ${ago(s.updatedAt)}</span>`}</div></div>`;
 }
 function ago(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
 async function deleteSite(id, name) {
-  if (!confirm('Delete "' + (name || 'this website') + '"? This removes all its pages and versions.')) return false;
+  if (!confirm('Delete "' + (name || 'this Funnel') + '"? This removes all its pages and versions.')) return false;
   try {
     await api('/api/sites/' + id, undefined, 'DELETE');
     if (meta && Array.isArray(meta.sites)) meta.sites = meta.sites.filter((x) => x.id !== id);
     if (site && site.id === id) { site = null; location.hash = '#/'; } else home();
-    toast('Website deleted');
+    toast('Funnel deleted');
     return true;
   } catch (e) { fail(e); return false; }
 }
@@ -94,7 +94,7 @@ async function deleteSite(id, name) {
 async function generate(body) {
   if (generating) return; generating = true;
   const steps = body.template ? ['Loading the template', 'Adding your details', 'Wiring lead form + chat'] : ['Understanding your business', 'Writing the copy', 'Designing sections and colours', 'Wiring lead form + AI chat'];
-  app.innerHTML = `<div class="gen" id="main"><span class="logo" style="justify-content:center"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="40" height="40"></span><h2 style="margin-top:14px">Building your website…</h2><p class="muted">${body.prompt ? esc(body.prompt.slice(0, 140)) : 'Starting from a template'}</p><ol class="steps">${steps.map((s, i) => `<li class="${i ? '' : 'on'}"><span class="dot"></span>${s}</li>`).join('')}</ol></div>`;
+  app.innerHTML = `<div class="gen" id="main"><span class="logo" style="justify-content:center"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="40" height="40"></span><h2 style="margin-top:14px">Building your Funnel…</h2><p class="muted">${body.prompt ? esc(body.prompt.slice(0, 140)) : 'Starting from a template'}</p><ol class="steps">${steps.map((s, i) => `<li class="${i ? '' : 'on'}"><span class="dot"></span>${s}</li>`).join('')}</ol></div>`;
   let i = 0;
   const lis = [...app.querySelectorAll('.steps li')];
   const tick = setInterval(() => { if (i < lis.length - 1) { lis[i].className = 'done'; i++; lis[i].className = 'on'; } }, body.template ? 350 : 4000);
@@ -123,9 +123,9 @@ async function openSite(id) {
 function editor() {
   app.innerHTML = `<div class="ed" id="main">
   <div class="bar">
-    <button class="btn ghost sm" id="back" title="All websites">←</button>
+    <button class="btn ghost sm" id="back" title="All Funnels">←</button>
     <button class="btn ghost sm mob-only" id="panelBtn">Edit</button>
-    <input class="name" id="sname" value="${esc(site.name)}" aria-label="Website name">
+    <input class="name" id="sname" value="${esc(site.name)}" aria-label="Funnel name">
     <span class="pill ${site.status === 'live' ? 'live' : ''} desk-only" id="stat">${site.status === 'live' ? (site.dirty ? 'Live · unpublished changes' : 'Live') : 'Draft'}</span>
     <span class="sp"></span>
     <span class="save desk-only" id="save"></span>
@@ -136,7 +136,7 @@ function editor() {
   </div>
   <div class="main">
     <aside class="side"><div class="tabs" role="tablist">${[['ai', '✦ AI'], ['sections', 'Sections'], ['pages', 'Pages'], ['style', 'Style'], ['seo', 'SEO'], ['domain', 'Domain'], ['history', 'History']].map(([k, v]) => `<button role="tab" data-tab="${k}" class="${tab === k ? 'on' : ''}">${v}</button>`).join('')}</div><div class="panel" id="panel"></div></aside>
-    <div class="stage"><div class="frame ${device === 'm' ? 'm' : ''}" id="frame"><iframe id="pv" title="Website preview" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>
+    <div class="stage"><div class="frame ${device === 'm' ? 'm' : ''}" id="frame"><iframe id="pv" title="Funnel preview" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>
   </div></div>
   <dialog id="dlg"></dialog>`;
   $('#back').onclick = () => { location.hash = '#/'; };
@@ -297,7 +297,7 @@ function imagesBox(s) {
 function publishDialog() {
   const d = $('#dlg'), u = site.urls || {};
   const live = site.status === 'live';
-  d.innerHTML = `<div class="dlg"><h2>${live ? 'Update your live website' : 'Publish your website'}</h2>
+  d.innerHTML = `<div class="dlg"><h2>${live ? 'Update your live Funnel' : 'Publish your Funnel'}</h2>
   <p class="muted" style="margin:0">${site.pages.length} page${site.pages.length > 1 ? 's' : ''}. Lead form → CRM${site.settings && site.settings.chat === false ? '' : ' and AI chat assistant'} included. Publishing is free.</p>
   <div class="box"><h3>Where it will be live</h3>
    <div class="link"><span class="pill ${live ? 'live' : ''}">${live ? 'Live' : 'Free'}</span><a href="${esc(u.pathUrl || u.path || '#')}" target="_blank" rel="noopener">${esc((u.pathUrl || (location.origin + (u.path || '/s/your-site'))).replace(/^https?:\/\//, ''))}</a></div>
@@ -316,7 +316,7 @@ function publishDialog() {
       const out = await api(`/api/sites/${site.id}/publish`, {});
       site = out.site; status(); setSave('');
       const url = out.urls.custom || out.urls.subdomain || out.urls.pathUrl || (location.origin + out.urls.path);
-      d.innerHTML = `<div class="dlg"><h2>🎉 Your website is live</h2><div class="link"><span class="pill live">Live</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a><button class="copy" data-copy="${esc(url)}">Copy</button></div>${site.pages.length > 1 ? `<div class="small muted">Landing pages: ${site.pages.slice(1).map((p) => esc(url + '/' + p.slug).replace(/^https?:\/\//, '')).join(', ')}</div>` : ''}<p class="muted small" style="margin:0">Share it on WhatsApp, Instagram and Google Business. New leads show up in your CRM.</p><div class="acts">${site.domain ? '' : '<button class="btn" id="toDomain2">Connect a domain</button>'}<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Open website</a></div></div>`;
+      d.innerHTML = `<div class="dlg"><h2>🎉 Your Funnel is live</h2><div class="link"><span class="pill live">Live</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ''))}</a><button class="copy" data-copy="${esc(url)}">Copy</button></div>${site.pages.length > 1 ? `<div class="small muted">Landing pages: ${site.pages.slice(1).map((p) => esc(url + '/' + p.slug).replace(/^https?:\/\//, '')).join(', ')}</div>` : ''}<p class="muted small" style="margin:0">Share it on WhatsApp, Instagram and Google Business. New leads show up in your CRM.</p><div class="acts">${site.domain ? '' : '<button class="btn" id="toDomain2">Connect a domain</button>'}<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Open Funnel</a></div></div>`;
       d.querySelectorAll('[data-copy]').forEach((c) => c.onclick = () => { navigator.clipboard.writeText(c.dataset.copy); toast('Link copied'); });
       const t2 = $('#toDomain2'); if (t2) t2.onclick = () => { d.close(); $('#domainBtn').click(); };
     } catch (e) { fail(e); b.disabled = false; b.textContent = 'Publish now'; }
@@ -332,7 +332,7 @@ function domainPanel(el) {
     el.innerHTML = `<div class="box soft"><h3>Connect your own domain</h3><span class="small muted">Use a domain you already own (from GoDaddy, Hostinger, BigRock, Namecheap…). SSL (https) is set up for you.</span></div>
     <form class="box" id="domForm"><label class="f">Your domain<input class="in" id="domIn" placeholder="mybusiness.in or www.mybusiness.com" autocomplete="off" inputmode="url"></label><button class="btn pri">Connect domain</button>
     ${meta.hosting.customDomains ? '' : '<span class="small muted">Custom domains open soon, when AIdentify moves to its own servers. You can save your domain now: we show the records to add and switch it on automatically once they point to us.</span>'}</form>
-    <div class="box"><h3>Don’t have a domain?</h3><span class="small muted">Your site is already live for free at ${esc((site.urls && (site.urls.pathUrl || site.urls.path)) || 'your free link after publishing')}. A .in domain costs about ₹500–₹900 a year.</span></div>`;
+    <div class="box"><h3>Don’t have a domain?</h3><span class="small muted">Your Funnel is already live for free at ${esc((site.urls && (site.urls.pathUrl || site.urls.path)) || 'your free link after publishing')}. A .in domain costs about ₹500–₹900 a year.</span></div>`;
     $('#domForm').onsubmit = async (e) => {
       e.preventDefault(); const v = $('#domIn').value.trim(); if (!v) return;
       const b = $('#domForm button'); b.disabled = true; b.textContent = 'Connecting…';
@@ -342,11 +342,11 @@ function domainPanel(el) {
   }
   const live = d.status === 'live';
   el.innerHTML = `<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:16px">${esc(d.name)}</h3><span class="pill ${live ? 'live' : 'wait'}">${live ? 'Connected · SSL on' : d.verified && d.misconfigured ? 'Waiting for DNS' : d.verified ? 'Checking' : 'Waiting for DNS'}</span></div>
-  ${live ? `<span class="small muted">Visitors to ${esc(d.name)} now see this website.</span>` : `<span class="small muted">Add ${d.records.length > 1 ? 'these records' : 'this record'} at your domain provider (DNS settings). It usually takes 5–30 minutes, sometimes up to 24 hours. We check automatically.</span>`}</div>
+  ${live ? `<span class="small muted">Visitors to ${esc(d.name)} now see this Funnel.</span>` : `<span class="small muted">Add ${d.records.length > 1 ? 'these records' : 'this record'} at your domain provider (DNS settings). It usually takes 5–30 minutes, sometimes up to 24 hours. We check automatically.</span>`}</div>
   ${live ? '' : `<div class="box" style="overflow:auto"><table class="recs"><thead><tr><th>Type</th><th>Name / Host</th><th>Value / Points to</th></tr></thead><tbody>${d.records.map((r) => `<tr><td>${esc(r.type)}</td><td>${esc(r.name)}<button class="copy" data-copy="${esc(r.name)}">Copy</button></td><td>${esc(r.value)}<button class="copy" data-copy="${esc(r.value)}">Copy</button></td></tr>`).join('')}</tbody></table><span class="small muted">${d.records.map((r) => esc(r.why)).filter((x, i, a) => a.indexOf(x) === i).join(' ')}</span></div>`}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="domCheck">${live ? 'Re-check' : 'Check now'}</button><a class="btn sm" href="https://${esc(d.name)}" target="_blank" rel="noopener">Open ${esc(d.name)}</a><button class="btn ghost sm danger" id="domRm">Remove</button></div>
   <span class="small muted" id="domWhen">Last checked ${d.checkedAt ? ago(d.checkedAt) : 'not yet'}${meta.hosting.customDomains ? '' : ' · custom domains open soon'}</span>
-  ${site.status === 'live' ? '' : '<div class="box soft"><span class="small">Publish the website too, so the domain has something to show.</span></div>'}`;
+  ${site.status === 'live' ? '' : '<div class="box soft"><span class="small">Publish the Funnel too, so the domain has something to show.</span></div>'}`;
   el.querySelectorAll('[data-copy]').forEach((c) => c.onclick = () => { navigator.clipboard.writeText(c.dataset.copy); toast('Copied'); });
   const check = async (quiet) => {
     try { const out = await api(`/api/sites/${site.id}/domain`); const was = site.domain && site.domain.status; site.domain = out.domain; if (out.urls) site.urls = out.urls; if (tab === 'domain') panel(); if (out.domain && out.domain.status === 'live' && was !== 'live') toast('🎉 ' + out.domain.name + ' is connected'); else if (!quiet) toast(out.domain.status === 'live' ? 'Connected' : 'Not yet. DNS changes can take a little while.'); } catch (e) { if (!quiet) fail(e); }
