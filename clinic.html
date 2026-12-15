@@ -2236,9 +2236,17 @@ function guessServices(p) {
 }
 function qsPrompt() { let p = ''; try { p = sessionStorage.getItem('launch_prompt') || ''; } catch (e) {} return p || peekPendingPrompt() || ''; }
 let qsVals = null; // QA Dec 8 #12/A: what the owner typed survives an error message
-function quickStartView() {
+function quickStartView(short) {
   const p = qsPrompt(), ep0 = entryPack(), v0 = qsVals || {}, role = v0.role || (p ? inferRole(p) : ((ep0 && ep0.id) || 'other')), packs = obPacks(), nm = v0.biz != null ? v0.biz : (guessName(p) || R.clean((state && state.biz) || ''));
   const opt = packs.map((x) => `<option value="${esc(x.id)}" ${x.id === role ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
+  if (short) return `<div class="qs"><form class="qs-card" data-act="quickstart" novalidate>
+    <p class="qs-step">One optional question · you can skip it</p>
+    <h1>What is your business called?</h1>
+    <label>Business name<input name="biz" value="${esc(nm)}" placeholder="e.g. Smile Bright Dental" maxlength="60" autocomplete="organization" autofocus></label>
+    <p class="qs-line">We’ll set your team up as a <select name="role" aria-label="Type of business" style="display:inline-block;width:auto;padding:6px 10px">${opt}</select>. You can change this and everything else in Settings.</p>
+    <div class="qs-acts"><button class="btn ob-go" type="submit">Go to my dashboard <span aria-hidden="true">→</span></button><button class="btn-ghost" type="button" data-act="qs-skip">Skip</button></div>
+    ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+  </form></div>`;
   return `<div class="qs"><form class="qs-card" data-act="quickstart" novalidate>
     <p class="qs-step">One quick step · you can skip it</p>
     <h1>Your business, in one step</h1>
@@ -2254,7 +2262,7 @@ function quickStartView() {
   </form></div>`;
 }
 let cb = null, obMode = '';
-function cbReset() { cb = null; obMode = ''; }
+function cbReset() { cb = null; obMode = ''; qsAuto = false; qsVals = null; }
 const SIGN_IN_DOOR = '/aesthetic';
 function cbPackHint() { const ep = entryPack(); return ep && ep.id !== 'other' && String(ep.path || '').toLowerCase() !== SIGN_IN_DOOR ? ep.id : ''; }
 function cbNo() { if (cb && cb.step === 'confirm') return 'Review & confirm'; const p = cb.progress || { n: 1, of: 8 }; return Math.min(p.n, p.of) + ' of ' + p.of; }
@@ -2348,6 +2356,7 @@ function autoQuickStart() {
   return `<div class="qs"><div class="qs-card"><h1>Setting up your team…</h1><p class="qs-step">A few seconds. You can change everything later in Settings.</p>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}</div></div>`;
 }
 async function quickStart(form) {
+  if (!form) qsAuto = true; // Skip: show the short "setting up" screen, not the question again
   const f = form ? Object.fromEntries(new FormData(form).entries()) : {};
   if (form) qsVals = { ...f };
   const about = R.clean(f.about || '');
@@ -2367,7 +2376,7 @@ async function quickStart(form) {
   state = await api('/api/clinic/role', { role }); syncPath(); ob = null; obDraftClear();
   if (body.services && /\d/.test(body.services)) { try { state = { ...state, ...(await api('/api/clinic/profile', { services: body.services })) }; } catch (e) { /* prices can be added in the Catalogue */ } }
   if (about && !qsPrompt().trim()) { try { sessionStorage.setItem('launch_prompt', about); } catch (e) {} }
-  qsVals = null;
+  qsVals = null; qsAuto = false;
   advanced = true; writeAdvanced(true); botMode = false; screen = 'dash'; setView('advanced'); tourAt = -1; chiefTipNow = false;
   flash((state.roleTitle || 'Your') + ' team is ready.');
   if (!(await consumeLaunchPrompt())) render();
@@ -3237,7 +3246,7 @@ function render() {
   else if (!state) body = '<div class="auth"><div class="panel"><p class="sub">Loading…</p></div></div>';
   else if (state.role && botMode) body = `<div class="bot-on">${botSwitch()}</div>`;
   else if (state.role && !advanced) body = `<div class="bot-on">${botSwitch()}${chiefPage()}</div>`;
-  else if (!state.role) body = screen === 'setup' || wizSaved() ? setupView() : obMode === 'chat' ? cbView() : (new URLSearchParams(location.search).get('full') === '1' ? profileView() : qsPrompt() ? quickStartView() : autoQuickStart());
+  else if (!state.role) body = screen === 'setup' || wizSaved() ? setupView() : obMode === 'chat' ? cbView() : (new URLSearchParams(location.search).get('full') === '1' ? profileView() : qsPrompt() ? quickStartView() : qsAuto ? autoQuickStart() : quickStartView(true));
   else {
     screen = route(screen);
     const page = { dash: () => buildCard() + dash(), website, front, crm, outreach: outreachPage, skills: skillsPage, guide: guidePage, social, billing, approvals, settings, setup: setupView, chat: chiefPage }[screen] || dash;

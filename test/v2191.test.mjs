@@ -27,7 +27,8 @@ test('sign-in at /start is neutral; the idea picks the workspace; no idea means 
   assert.match(html, /function toRoot\(\) \{ if \(location\.pathname !== '\/start'/);
   assert.doesNotMatch(html, /\/Aesthetic/);
   assert.doesNotMatch(html, /<code>\$\{esc\(p\.path\)\}<\/code>/, 'industry tiles show names, not raw paths');
-  assert.match(html, /qsPrompt\(\) \? quickStartView\(\) : autoQuickStart\(\)/, 'no idea: nothing is asked');
+  // Dec 15 clinic test: the landing form promises "one optional question", so no idea means one skippable question, not silence
+  assert.match(html, /qsPrompt\(\) \? quickStartView\(\) : qsAuto \? autoQuickStart\(\) : quickStartView\(true\)/, 'no idea: one optional question');
   // the same rules the page uses
   const rules = html.match(/const QS_RULES = (\[[\s\S]*?\]\]);/)[1];
   const QS = Function('return ' + rules)();
