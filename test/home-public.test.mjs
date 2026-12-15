@@ -17,9 +17,8 @@ const RETIRED = [['/waitlist', '/start#signup'], ['/waitlist.html', '/start#sign
 test('home page: team-first, neutral sign-in at /start, favicon and link preview', () => {
   const home = read('home.html');
   const homeBrand = home.match(/<a class="brand"[^>]*>([\s\S]*?)<\/a>/)?.[1] || '';
-  assert.match(homeBrand, /src="\/brand\/aidentify-logo\.svg"/);
-  assert.match(homeBrand, /class="brand-ai">AI<\/span>/);
-  assert.match(homeBrand, /class="brand-rest">dentify<\/span>/);
+  assert.match(homeBrand, /<img class="brand-lockup" src="\/aidentify-logo-horizontal-on-dark\.svg" alt="AIdentify"/); // brand kit Dec 15: one horizontal lockup
+  assert.doesNotMatch(homeBrand, /aidentify-logo\.svg|brand-rest/);
   assert.match(home, /Describe your business\.<br><span class="grad">Get your AI team\.<\/span>/);
   assert.match(home, /href="\/theme\.css"/, 'the home page uses the one global theme');
   assert.match(home, /Describe your business and what you want help with/);
@@ -48,13 +47,18 @@ test('home page: team-first, neutral sign-in at /start, favicon and link preview
   assert.match(read('home.js'), /SpeechRecognition/);
   assert.match(read('home.css'), /grid-template-columns:\s*repeat\(3,/);
   for (const page of [home, read('pricing.html')]) {
-    assert.match(page, /<meta property="og:image" content="https:\/\/aidentify\.vercel\.app\/brand\/og-image\.png">/);
+    assert.match(page, /<meta property="og:image" content="https:\/\/aidentify\.vercel\.app\/og-image\.png">/);
+    assert.match(page, /<meta name="twitter:image" content="https:\/\/aidentify\.vercel\.app\/og-image\.png">/);
+    assert.match(page, /<link rel="manifest" href="\/site\.webmanifest">/);
+    assert.equal((page.match(/rel="icon"/g) || []).length, 4, 'one icon set');
+    assert.equal((page.match(/property="og:image"/g) || []).length, 1, 'one og:image');
     assert.match(page, /<meta property="og:image:width" content="1200">/);
     assert.match(page, /<meta name="twitter:card" content="summary_large_image">/);
     assert.match(page, /<link rel="icon" href="\/favicon\.ico"/);
     assert.match(page, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
   }
-  for (const f of ['favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-192.png', 'favicon-512.png', 'apple-touch-icon.png', 'og-image.png']) assert.ok(fs.existsSync(path.join(ROOT, 'brand', f)), f);
+  for (const f of ['favicon.ico', 'favicon.svg', 'favicon-16x16.png', 'favicon-32x32.png', 'favicon-48x48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'site.webmanifest', 'og-image.png', 'aidentify-logo-horizontal-on-dark.svg', 'aidentify-logo-horizontal-on-light.svg', 'aidentify-mark.svg']) assert.ok(fs.existsSync(path.join(ROOT, 'site-root', f)), f);
+  assert.ok(fs.existsSync(path.join(ROOT, 'brand', 'og-image.png')));
 });
 
 test('pricing: one price source, no developer note, no "free forever", FAQ matches', () => {
@@ -104,13 +108,14 @@ test('build: retired pages are gone, prices and favicon are in the output', () =
     assert.equal(pub('index.html'), applyPriceTokens(read('home.html')), 'the home page is served at /');
     assert.equal(pub('app.html'), read('index.html'), 'the workplace app moves to /app');
     for (const f of ['waitlist.html', 'white-label.html', 'landing-v2.html']) assert.equal(fs.existsSync(path.join(ROOT, 'public', f)), false, f);
-    for (const f of ['favicon.ico', 'apple-touch-icon.png', 'brand/og-image.png', 'brand/favicon-32.png']) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f);
+    for (const f of ['favicon.ico', 'favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png', 'site.webmanifest', 'og-image.png', 'aidentify-logo-horizontal-on-dark.svg', 'brand/og-image.png', 'brand/aidentify-mark-small.svg']) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f);
     assert.equal(pub('pricing.js'), applyPriceTokens(read('pricing.js')));
     assert.equal(pub('pricing.html'), applyPriceTokens(read('pricing.html')));
     assert.deepEqual(fs.readFileSync(path.join(ROOT, 'public', 'brand', 'aidentify-logo.svg')), fs.readFileSync(path.join(ROOT, 'brand', 'aidentify-logo.svg')));
-    for (const f of ['index.html', 'clinic.html', 'app.html']) {
+    assert.match(pub('index.html'), /<img class="brand-lockup" src="\/aidentify-logo-horizontal-on-dark\.svg" alt="AIdentify"/, 'home header uses the horizontal logo');
+    for (const f of ['clinic.html', 'app.html']) {
       const html = pub(f);
-      assert.match(html, /src="\/brand\/aidentify-logo\.svg"/, f);
+      assert.match(html, /src="\/brand\/aidentify-mark-small\.svg"/, f);
       assert.match(html, /class="brand-ai">AI<\/span>/, f);
     }
     for (const f of ['home.css', 'home.js', 'landing.css', 'assets/landing/chief.png', 'assets/landing/dashboard.png', 'assets/landing/crm.png', 'assets/landing/approvals.png']) assert.ok(fs.existsSync(path.join(ROOT, 'public', f)), f);
@@ -132,7 +137,7 @@ test('server: retired pages redirect, /start is the sign-in, favicon and priced 
   const start = await fetch(s.base + '/start');
   assert.equal(start.status, 200);
   assert.match(await start.text(), /const ON_ROOT = \/\^\\\/\(index\(\\\.html\)\?\|start\)\?\$\//);
-  for (const f of ['/favicon.ico', '/apple-touch-icon.png', '/brand/og-image.png', '/brand/favicon-32.png']) {
+  for (const f of ['/favicon.ico', '/apple-touch-icon.png', '/og-image.png', '/favicon-32x32.png', '/brand/og-image.png', '/favicon.svg']) {
     const r = await fetch(s.base + f);
     assert.equal(r.status, 200, f);
     assert.match(r.headers.get('content-type'), /image\//, f);
