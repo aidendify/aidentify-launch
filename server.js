@@ -158,9 +158,6 @@ async function serve(req, res) {
     if (req.method === 'GET' && (url.pathname === '/brand/aidentify-logo.svg' || url.pathname === '/brand/aidentify-mark-small.svg')) {
       return send(res, 200, await fs.readFile(path.join(dir, 'brand', path.basename(url.pathname))), 'image/svg+xml; charset=utf-8');
     }
-    if (req.method === 'GET' && url.pathname === '/logos/aidentify.png') {
-      return send(res, 200, await fs.readFile(path.join(dir, 'logos', 'aidentify.png')), 'image/png');
-    }
     if (req.method === 'GET' && ['/theme.css', '/dashboard-theme.css', '/app-theme.css', '/clinic-theme.css', '/legal.css', '/website.css', '/website.js', '/checkout.js', '/home.css', '/home.js', '/landing.css', '/auth-theme.css'].includes(url.pathname)) {
       const file = url.pathname.slice(1);
       return send(res, 200, await fs.readFile(path.join(dir, file)), file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8');

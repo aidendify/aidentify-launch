@@ -23,9 +23,9 @@ html body .landing .back-home{display:inline-flex;align-items:center;gap:6px;fon
 html body .landing .back-home:hover{color:#FAFAFA}
 html body .landing .hero .brand{padding:0 0 24px;gap:10px}
 html body .landing .hero .brand-logo{width:32px;height:32px;border-radius:50%}
-html body .landing .hero .brand-name{font:600 19px/1 var(--lx-disp);letter-spacing:-.02em}
-html body .landing .brand .brand-ai{color:#FAFAFA}
-html body .landing .brand .brand-rest{color:#A1A1AA}
+html body .landing .hero .brand-name{font:700 19px/1 var(--lx-sans);font-feature-settings:"cv08";letter-spacing:-.02em}
+html body .landing .brand .brand-ai{color:#F97316}
+html body .landing .brand .brand-rest{color:#FAFAFA}
 html body .landing .hero .brand span:not(.brand-ai):not(.brand-rest){font:500 11px/1 var(--lx-mono);letter-spacing:.14em;text-transform:uppercase;color:#F97316;margin-top:6px}
 html body .landing .hero h1{font:600 clamp(36px,4.6vw,60px)/1.02 var(--lx-disp);letter-spacing:-.045em;color:#FAFAFA;margin:0}
 html body .landing .hero .sub{color:#A1A1AA;font-size:17px;line-height:1.6;max-width:540px;margin:20px 0 0}

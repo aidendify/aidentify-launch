@@ -48,7 +48,7 @@ function home() {
   stopPoll();
   const sites = meta.sites;
   app.innerHTML = `<div class="home" id="main">
-  ${EMBED ? '' : `<div class="top"><a class="logo" href="/dashboard"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="28" height="28">AIdentify</a><span class="pill pri">Funnel</span><span class="sp"></span>${meta.credits ? `<span class="pill" title="AI credits">${meta.credits.balance} credits</span>` : ''}<a class="btn ghost" href="/dashboard"><span>Back to dashboard</span> ↩</a></div>`}
+  ${EMBED ? '' : `<div class="top"><a class="logo" href="/dashboard"><img class="brand-logo" src="/brand/aidentify-mark-small.svg" alt="" width="28" height="28">AIdentify</a><span class="pill pri">Funnel</span><span class="sp"></span>${meta.credits ? `<span class="pill" title="AI credits">${meta.credits.balance} credits</span>` : ''}<a class="btn ghost" href="/dashboard"><span>Back to dashboard</span> ↩</a></div>`}
   <section class="hero">
     <h1>Describe it. <span class="grad-text">Get a Funnel.</span></h1>
     <p class="lead">A real Funnel for your business in under a minute: a page with a lead form that drops into your CRM and your AI chat assistant built in.</p>
@@ -94,7 +94,7 @@ async function deleteSite(id, name) {
 async function generate(body) {
   if (generating) return; generating = true;
   const steps = body.template ? ['Loading the template', 'Adding your details', 'Wiring lead form + chat'] : ['Understanding your business', 'Writing the copy', 'Designing sections and colours', 'Wiring lead form + AI chat'];
-  app.innerHTML = `<div class="gen" id="main"><span class="logo" style="justify-content:center"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="40" height="40"></span><h2 style="margin-top:14px">Building your Funnel…</h2><p class="muted">${body.prompt ? esc(body.prompt.slice(0, 140)) : 'Starting from a template'}</p><ol class="steps">${steps.map((s, i) => `<li class="${i ? '' : 'on'}"><span class="dot"></span>${s}</li>`).join('')}</ol></div>`;
+  app.innerHTML = `<div class="gen" id="main"><span class="logo" style="justify-content:center"><img class="brand-logo" src="/aidentify-mark.svg" alt="" width="40" height="40"></span><h2 style="margin-top:14px">Building your Funnel…</h2><p class="muted">${body.prompt ? esc(body.prompt.slice(0, 140)) : 'Starting from a template'}</p><ol class="steps">${steps.map((s, i) => `<li class="${i ? '' : 'on'}"><span class="dot"></span>${s}</li>`).join('')}</ol></div>`;
   let i = 0;
   const lis = [...app.querySelectorAll('.steps li')];
   const tick = setInterval(() => { if (i < lis.length - 1) { lis[i].className = 'done'; i++; lis[i].className = 'on'; } }, body.template ? 350 : 4000);

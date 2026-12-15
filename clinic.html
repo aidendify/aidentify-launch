@@ -792,7 +792,7 @@ function loginView() {
   const cur = idea ? null : entryPack(); // with a home-page idea the industry is read from the idea, not from the link's path
   return `<div class="landing${idea || mode === 'create' ? ' focus' : ''}"><section class="hero">
     <a class="back-home" href="/">← Back to home</a>
-    <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${cur ? esc(cur.title) : 'For the owner'}</span></div></div>
+    <div class="brand"><img class="brand-logo" src="/brand/aidentify-mark-small.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${cur ? esc(cur.title) : 'For the owner'}</span></div></div>
     <h1>${esc(hero)}</h1>
     <p class="sub">${cur ? esc(cur.blurb) + ' ' : ''}A personal AI team for a small business: daily sales, follow-up, marketing and billing. Not an enterprise suite. You approve anything that would leave the building.</p>
     <p class="lx-micro"><span>150 AI credits</span><span>14-day free trial</span><span>No card needed</span></p>
@@ -1087,7 +1087,7 @@ function profileView() {
     <div class="ob-bar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
     <header class="ob-head">
       <div class="ob-headrow">
-        <div class="brand ob-brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${esc(pk ? (ob.role === 'other' && ob.businessType ? ob.businessType : pk.title) : 'Your AI team')}</span></div></div>
+        <div class="brand ob-brand"><img class="brand-logo" src="/brand/aidentify-mark-small.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${esc(pk ? (ob.role === 'other' && ob.businessType ? ob.businessType : pk.title) : 'Your AI team')}</span></div></div>
         <p class="ob-foot">About 2 minutes · <button type="button" class="ob-link" data-act="go" data-screen="setup" data-wiz="call">Prefer a setup call?</button> · <button type="button" class="ob-link" data-act="logout">Sign out</button></p>
       </div>
       <h1 class="ob-h">Let’s build your team${nm.ok ? ` for <span>${esc(nm.value)}</span>` : ''}.</h1>
@@ -1290,7 +1290,7 @@ function tabBar(scr, list) {
 function side() {
   const pending = (state.pending || []).length;
   return `<aside class="side">
-    <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${esc(state.biz || '')}</span></div></div>
+    <div class="brand"><img class="brand-logo" src="/brand/aidentify-mark-small.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${esc(state.biz || '')}</span></div></div>
     <nav class="nav" aria-label="Main">
       ${NAV.map(([id, label]) => `<button type="button" data-act="go" data-screen="${id}" data-tour="${id}" ${screen === id ? 'aria-current="page"' : ''}><span class="nv">${navMark(id)}${esc(label)}</span>${id === 'approvals' && pending ? `<span class="badge">${pending}</span>` : ''}</button>`).join('')}
     </nav>
@@ -1309,7 +1309,7 @@ function adminView() {
   const t = tabs.admin, email = (staffMe && staffMe.email) || '';
   const src = '/app?embed=admin&tab=' + encodeURIComponent(t); // no token or email in the address: the frame asks this page for the session (postMessage handshake)
   return `<div class="app admin-app"><aside class="side">
-    <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>Platform admin</span></div></div>
+    <div class="brand"><img class="brand-logo" src="/brand/aidentify-mark-small.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>Platform admin</span></div></div>
     <nav class="nav" aria-label="Main"><button type="button" data-act="tab" data-screen="admin" data-tab="${esc(list[0])}" aria-current="page">Admin</button></nav>
     <div class="grow"></div>
     <div class="small" style="padding:8px">Signed in as<div class="industry-name">${esc(email)}</div></div>
@@ -2319,7 +2319,7 @@ function cbView() {
   return `<div class="cb">
     <div class="cb-bar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${cbPct()}"><i style="width:${cbPct()}%"></i></div>
     <header class="cb-head">
-      <div class="brand"><img class="brand-logo" src="/brand/aidentify-logo.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${esc(ep ? ep.title : 'Your AI team')}</span></div></div>
+      <div class="brand"><img class="brand-logo" src="/brand/aidentify-mark-small.svg" alt="" width="36" height="36"><div><b class="brand-name"><span class="brand-ai">AI</span><span class="brand-rest">dentify</span></b><span>${esc(ep ? ep.title : 'Your AI team')}</span></div></div>
       <p class="cb-foot"><button type="button" class="cb-link" data-act="ob-quickstart">Back to 1-step setup</button> · <button type="button" class="cb-link" data-act="go" data-screen="setup" data-wiz="call">Prefer a setup call?</button> · <button type="button" class="cb-link" data-act="logout">Sign out</button></p>
     </header>
     <main class="cb-main">

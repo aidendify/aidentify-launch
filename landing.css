@@ -50,6 +50,8 @@ html:has(body.lx){background:#09090B;color-scheme:dark}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
 .brand{display:inline-flex;align-items:center;gap:9px;font:600 18px/1 var(--disp);letter-spacing:-.02em}
 .brand-logo{width:28px;height:28px;border-radius:50%}
+.brand-lockup{display:block;height:32px;width:auto}.foot .brand-lockup{height:28px}
+@media (max-width:640px){.top .brand-lockup{height:28px}}
 .brand-ai{color:var(--ink)}.brand-rest{color:var(--ink2)}
 .nav{display:none;gap:4px}
 .nav a{padding:8px 12px;border-radius:999px;font-size:14px;color:var(--ink2);transition:color .15s,background .15s}

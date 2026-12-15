@@ -4,7 +4,7 @@
    settings.html, setup.html, website.html and board.html. Visual only: no markup, IDs, selectors or behaviour depend on it.
    The old light/dark switch is retired because the app is always dark, like the landing page. Text on the dark surfaces is
    WCAG AA (body >= 4.5:1: #FAFAFA 19:1, #A1A1AA 7.6:1, #8E8E98 5.4:1 on #111115; dark ink #09090B on #F97316 7.4:1, on white 19:1). */
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600;700&display=swap");
 
 html:root, html:root[data-theme="dark"], html:root[data-theme="light"] {
   color-scheme: dark;
@@ -76,9 +76,9 @@ html:root .side::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); bo
 
 /* ---------- sidebar + brand ---------- */
 html:root .side { background: #0C0C0F; border-right: 1px solid var(--d-line); }
-html:root .brand-name { font: 600 18px/1 var(--lx-disp); letter-spacing: -.02em; }
-html:root .brand .brand-ai { color: #FAFAFA; }
-html:root .brand .brand-rest { color: #A1A1AA; }
+html:root .brand-name { font: 700 18px/1 var(--lx-sans); font-feature-settings: "cv08"; letter-spacing: -.02em; } /* live-text wordmark (brand kit Dec 15): Inter 700, cv08 so "AI" never reads "Al" */
+html:root .brand .brand-ai { color: #F97316; }
+html:root .brand .brand-rest { color: #FAFAFA; }
 html:root .brand span:not(.brand-ai):not(.brand-rest) { font: 500 10.5px/1 var(--lx-mono); letter-spacing: .14em; text-transform: uppercase; color: #F97316; margin-top: 6px; }
 html:root .brand-logo { border-radius: 50%; }
 html:root .nav button { color: #A1A1AA; border-radius: 999px; font-weight: 500; }
@@ -321,7 +321,7 @@ html:root .seg { border-color: var(--d-line-strong); border-radius: 999px; overf
 html:root .seg button { background: transparent; color: #A1A1AA; }
 html:root .btn.dk:hover, html:root .go:hover { background: #F4F4F5 !important; filter: none; }
 html:root .ms-card .ms-in { color: #FAFAFA; border-bottom-color: rgba(255,255,255,.28); }
-html:root .ms-logo .brand-ai { color: #FAFAFA; }
+html:root .ms-logo .brand-ai { color: #F97316; }
 html:root .tab { color: #A1A1AA; } html:root .tab.on { color: #FAFAFA; } html:root .tab.on::after { background: #F97316; }
 html:root body > form.card > button, html:root button.pri, html:root .btn.pri { background: #FFFFFF; color: #09090B; border-color: #FFFFFF; border-radius: 999px; }
 html:root body > form.card { background: #111115; border-color: var(--d-line-strong); border-radius: 22px; }
