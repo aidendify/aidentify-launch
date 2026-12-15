@@ -14,7 +14,8 @@ for (const p of ASSETS) {
   if (p === 'pricing.js') fs.writeFileSync(`${OUT}/${p}`, applyPriceTokens(fs.readFileSync(p, 'utf8')));
   else fs.copyFileSync(p, `${OUT}/${p}`);
 }
-for (const f of ['favicon.ico', 'apple-touch-icon.png']) if (fs.existsSync(`brand/${f}`)) fs.copyFileSync(`brand/${f}`, `${OUT}/${f}`);
+// Brand icons, manifest and OG image (Dec 15 brand kit) are served from the site root: favicon.ico, favicon.svg, site.webmanifest, og-image.png and the rest of site-root/
+for (const f of fs.readdirSync('site-root')) fs.copyFileSync('site-root/' + f, OUT + '/' + f);
 fs.copyFileSync('404.html', `${OUT}/404.html`); // Vercel serves it for any unknown path (QA 12 Dec, L2)
 fs.copyFileSync('lib/chief-guard.js', `${OUT}/chief-guard.js`);
 fs.copyFileSync('lib/onboarding-rules.js', `${OUT}/onboarding-rules.js`);

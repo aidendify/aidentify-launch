@@ -147,12 +147,16 @@ async function serve(req, res) {
     if (req.method === 'GET' && url.pathname === '/agent-catalog.js') { // the saved-agent template rules shared by the page and the server
       return send(res, 200, await fs.readFile(path.join(dir, 'lib', 'agent-catalog.js')), 'text/javascript; charset=utf-8');
     }
-    if (req.method === 'GET' && (url.pathname === '/favicon.ico' || url.pathname === '/apple-touch-icon.png' || /^\/brand\/(favicon-(16|32|48|192|512)|og-image|apple-touch-icon)\.png$/.test(url.pathname))) {
-      const f = path.join(dir, 'brand', path.basename(url.pathname));
-      return send(res, 200, await fs.readFile(f), f.endsWith('.ico') ? 'image/x-icon' : 'image/png');
+    if (req.method === 'GET' && /^\/(favicon\.ico|favicon\.svg|favicon-(16x16|32x32|48x48)\.png|apple-touch-icon\.png|icon-(192|512|maskable-512)\.png|site\.webmanifest|og-image\.png|aidentify-logo-horizontal-on-(dark|light)\.svg|aidentify-mark\.svg)$/.test(url.pathname)) { // brand kit at the site root (Dec 15)
+      const f = path.join(dir, 'site-root', path.basename(url.pathname));
+      const type = f.endsWith('.ico') ? 'image/x-icon' : f.endsWith('.svg') ? 'image/svg+xml; charset=utf-8' : f.endsWith('.webmanifest') ? 'application/manifest+json; charset=utf-8' : 'image/png';
+      return send(res, 200, await fs.readFile(f), type);
     }
-    if (req.method === 'GET' && url.pathname === '/brand/aidentify-logo.svg') {
-      return send(res, 200, await fs.readFile(path.join(dir, 'brand', 'aidentify-logo.svg')), 'image/svg+xml; charset=utf-8');
+    if (req.method === 'GET' && url.pathname === '/brand/og-image.png') {
+      return send(res, 200, await fs.readFile(path.join(dir, 'brand', 'og-image.png')), 'image/png');
+    }
+    if (req.method === 'GET' && (url.pathname === '/brand/aidentify-logo.svg' || url.pathname === '/brand/aidentify-mark-small.svg')) {
+      return send(res, 200, await fs.readFile(path.join(dir, 'brand', path.basename(url.pathname))), 'image/svg+xml; charset=utf-8');
     }
     if (req.method === 'GET' && url.pathname === '/logos/aidentify.png') {
       return send(res, 200, await fs.readFile(path.join(dir, 'logos', 'aidentify.png')), 'image/png');
