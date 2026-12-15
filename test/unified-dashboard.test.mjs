@@ -9,15 +9,15 @@ import { startServer, ROOT } from './helpers.mjs';
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const PW = 'Unified-Dash-Test-Pass-2026!';
 
-test('the owner dashboard has the Website tab, AI credits in Settings and an Admin section for staff', () => {
+test('the owner dashboard has the Funnel tab (the website builder, renamed Dec 15 2026), AI credits in Settings and an Admin section for staff', () => {
   const c = read('clinic.html');
-  assert.match(c, /const NAV = \[\['dash', 'Dashboard'\], \['website', 'Website'\], \['front', 'Front Desk'\], \['crm', 'CRM'\], \['outreach', 'Outreach'\], \['social', 'Social Media'\]/);
+  assert.match(c, /const NAV = \[\['dash', 'Dashboard'\], \['website', 'Funnel'\], \['front', 'Front Desk'\], \['crm', 'CRM'\], \['outreach', 'Outreach'\], \['social', 'Social Media'\]/);
   assert.match(c, /\['credits', 'AI credits'\]/);
   assert.match(c, /const ADMIN_TABS = \['Overview', 'Customers', 'Payments', 'AI credits', 'Quote requests', 'Plans & pricing', 'Agents & usage', 'Support', 'Team & roles', 'Settings'\]/);
   assert.match(c, /'\/app\?embed=admin&tab='/);
   assert.match(c, /e\.code !== 'customers_only'/, 'a staff account falls back to the Admin section instead of an error');
   assert.match(c, /sessionStorage\.getItem\('launch_prompt'\)/);
-  assert.match(c, /peekPendingPrompt\(\)/, 'the idea typed on the home page reaches the Website builder after sign-up');
+  assert.match(c, /peekPendingPrompt\(\)/, 'the idea typed on the home page reaches the Funnel builder after sign-up');
   assert.match(c, /\/api\/clinic\/chat', \{ message, history: \[\](, welcome: true)? \}/, 'and Chief gets the idea too');
 });
 
