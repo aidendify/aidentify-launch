@@ -778,7 +778,7 @@ function peekPendingPrompt() {
 function takePendingPrompt() { const t = peekPendingPrompt(); try { localStorage.removeItem(PENDING_PROMPT); } catch (e) {} return t; }
 function ideaSavedNote() {
   const t = peekPendingPrompt();
-  return t ? `<div class="idea-saved" role="note"><div><b>Your idea is saved</b><q>${esc(t)}</q><span class="small">${mode === 'create' ? 'Create your account and we set up your AI team and website from it.' : 'Sign in and we build your website from it.'}</span></div></div>` : '';
+  return t ? `<div class="idea-saved" role="note"><div><b>Your idea is saved</b><q>${esc(t)}</q><span class="small">${mode === 'create' ? 'Create your account and we set up your AI team and Funnel from it.' : 'Sign in and we build your Funnel from it.'}</span></div></div>` : '';
 }
 function loginView() {
   const hero = meta.hero || "A small team's work, without hiring one";
@@ -1265,7 +1265,7 @@ function setupView() {
 let tabs = { front: 'enquiries', settings: 'business', crm: 'people' };
 let modal = null; // { kind: 'enquiry' | 'appointment' | 'invoice', ...prefill }
 let enqFilter = 'open';
-const NAV = [['dash', 'Dashboard'], ['website', 'Website'], ['front', 'Front Desk'], ['crm', 'CRM'], ['outreach', 'Outreach'], ['social', 'Social Media'], ['billing', 'Billing & Invoicing'], ['approvals', 'Approvals'], ['skills', 'Skills'], ['guide', 'Guide'], ['settings', 'Settings']];
+const NAV = [['dash', 'Dashboard'], ['website', 'Funnel'], ['front', 'Front Desk'], ['crm', 'CRM'], ['outreach', 'Outreach'], ['social', 'Social Media'], ['billing', 'Billing & Invoicing'], ['approvals', 'Approvals'], ['skills', 'Skills'], ['guide', 'Guide'], ['settings', 'Settings']];
 // older screens and links land on their new home
 const MOVED = { recall: ['front', 'followups'], reviews: ['front', 'reviews'], insights: ['dash'], connections: ['settings', 'integrations'], pricing: ['settings', 'usage'], usage: ['settings', 'usage'], credits: ['settings', 'credits'], privacy: ['settings', 'privacy'], visit: ['dash'] };
 function route(s) { const m = MOVED[s]; if (m) { if (m[1]) tabs[m[0]] = m[1]; return m[0]; } return s; }
@@ -1368,7 +1368,7 @@ function aiTeamCard() {
     ['crm', 'crm', 'CRM', 'Every lead, with follow-ups drafted.', `${(state.patients || []).length} on file`],
     ['outreach', 'outreach', 'Outreach', 'WhatsApp and email you approve first.', 'Open'],
     ['social', 'social', 'Social Media', 'Posts with images, after your yes.', 'Open'],
-    ['website', 'website', 'Website', 'Your site and chat widget.', 'Open'],
+    ['website', 'website', 'Funnel', 'Your Funnel and chat widget.', 'Open'],
     ['billing', 'billing', 'Billing & Invoicing', 'Invoices with a UPI QR.', `${unpaid} unpaid`],
     ['approvals', 'approvals', 'Approvals', 'Nothing goes out until you say yes.', `${pend} waiting`],
     ['skills', 'skills', 'Skills', 'Teach your team new abilities.', 'Open'],
@@ -2107,7 +2107,7 @@ function timeOpts(from, to, sel) {
 // Visible, editable per-day hours (Settings). Prefills from Address / Front Desk / site Contact.
 function hoursEditorHtml() {
   const H = hoursOf();
-  const note = H.set && H.source === 'address' ? 'Read from your Address. Change any day below and save. These hours are used for bookings, the website chat and new sites.' : H.set ? 'These hours are used for bookings, the website chat and your website. Change a day and save.' : 'Nothing set yet. The times below are a starting point you can edit. Until you save, the chat will not invent opening hours.';
+  const note = H.set && H.source === 'address' ? 'Read from your Address. Change any day below and save. These hours are used for bookings, the Funnel chat and new Funnels.' : H.set ? 'These hours are used for bookings, the Funnel chat and your Funnel. Change a day and save.' : 'Nothing set yet. The times below are a starting point you can edit. Until you save, the chat will not invent opening hours.';
   const rows = DAYN.map((name, d) => {
     const on = hoursOnDay(H, d);
     const open = !!on;
@@ -2187,7 +2187,7 @@ async function startSiteBuild(prompt) {
   try {
     const d = await api('/api/sites', { prompt: wbBuild.prompt }); const site = (d && d.site) || d || {};
     wbBuild = { ...wbBuild, status: 'ready', id: site.id || '', name: site.name || '' };
-    if (screen !== 'dash' && screen !== 'website') flash('Your website is ready. Open it from the Dashboard or the Website tab.');
+    if (screen !== 'dash' && screen !== 'website') flash('Your Funnel is ready. Open it from the Dashboard or the Funnel tab.');
   } catch (e) { wbBuild = { ...wbBuild, status: 'failed', err: e.message || 'The build stopped.' }; }
   saveBuild(); if (screen === 'website' && wbBuild.id) wbOpen = wbBuild.id; render();
 }
@@ -2203,14 +2203,14 @@ async function resumeBuild() {
 function buildCard() {
   const b = wbBuild; if (!b || b.hidden) return '';
   const st = b.status, card = (scr, title, text, act) => `<button class="team-card" type="button" data-act="${act || 'go'}" ${act ? '' : `data-screen="${scr}"`}><b>${esc(title)}</b><span>${esc(text)}</span><em>${act === 'bot-mode' ? 'Try it →' : act === 'chief-mini' ? 'Chat →' : 'Open →'}</em></button>`;
-  const head = st === 'building' ? ['Your website is building…', 'About 20 seconds. Meanwhile, meet your AI team.'] : st === 'ready' ? ['Your website is ready', (b.name ? b.name + ' · ' : '') + 'a draft only you can see until you publish it.'] : ['The website build stopped', b.err || 'Try again.'];
+  const head = st === 'building' ? ['Your Funnel is building…', 'About 20 seconds. Meanwhile, meet your AI team.'] : st === 'ready' ? ['Your Funnel is ready', (b.name ? b.name + ' · ' : '') + 'a draft only you can see until you publish it.'] : ['The Funnel build stopped', b.err || 'Try again.'];
   return `<section class="wb-build ${st}" aria-live="polite">
     <div class="wb-build-top"><div><b>${esc(head[0])}</b><span class="small">${esc(head[1])}</span></div>
-      ${st === 'ready' ? '<button class="btn" type="button" data-act="wb-view">View website</button>' : st === 'failed' ? '<button class="btn" type="button" data-act="wb-retry">Try again</button>' : ''}
+      ${st === 'ready' ? '<button class="btn" type="button" data-act="wb-view">View Funnel</button>' : st === 'failed' ? '<button class="btn" type="button" data-act="wb-retry">Try again</button>' : ''}
       <button class="btn-ghost x" type="button" data-act="wb-hide" aria-label="Hide this card">×</button></div>
-    <div class="wb-prog" role="progressbar" aria-label="Website build progress" aria-valuemin="0" aria-valuemax="100" ${st === 'ready' ? 'aria-valuenow="100"' : ''}><i></i></div>
+    <div class="wb-prog" role="progressbar" aria-label="Funnel build progress" aria-valuemin="0" aria-valuemax="100" ${st === 'ready' ? 'aria-valuenow="100"' : ''}><i></i></div>
     <div class="team-cards">
-      ${card('front', 'Front Desk', 'Answers enquiries from your website and WhatsApp, and books appointments.')}
+      ${card('front', 'Front Desk', 'Answers enquiries from your Funnel and WhatsApp, and books appointments.')}
       ${card('crm', 'CRM', 'Every lead and customer in one list, with follow-ups drafted for you.')}
       ${card('social', 'Social Media', 'A festival calendar and post drafts for Instagram, Facebook and LinkedIn.')}
       ${card('', 'Chief', 'Your team lead. Ask “Who needs a follow-up this week?”', 'chief-mini')}
@@ -2273,10 +2273,10 @@ function quickStartView(short) {
     <h1>Your business, in one step</h1>
     <label>Business name<input name="biz" value="${esc(nm)}" placeholder="e.g. Smile Bright Dental" maxlength="60" autocomplete="organization"></label>
     <label>City <span class="small" style="font-weight:400">(optional${p && R.guessCity && R.guessCity(p) ? ', guessed from your idea, change it if wrong' : ''})</span><input name="city" value="${esc(v0.city != null ? v0.city : ((R.guessCity && R.guessCity(p)) || (state && state.city) || ''))}" maxlength="60" placeholder="e.g. Pune" autocomplete="address-level2"></label>
-    <label>Phone <span class="small" style="font-weight:400">(optional, shown on your website)</span><input name="phone" inputmode="tel" maxlength="16" placeholder="10-digit mobile" autocomplete="tel" value="${esc(v0.phone || '')}"></label>
+    <label>Phone <span class="small" style="font-weight:400">(optional, shown on your Funnel)</span><input name="phone" inputmode="tel" maxlength="16" placeholder="10-digit mobile" autocomplete="tel" value="${esc(v0.phone || '')}"></label>
     <label>Services <span class="small" style="font-weight:400">(optional, comma separated; add prices like “Facial ₹1500”)</span><input name="services" value="${esc(v0.services != null ? v0.services : guessServices(p).join(', '))}" maxlength="900" placeholder="e.g. Haircut, Facial ₹1500, Bridal makeup"></label>
     ${siteQ(v0, true)}
-    ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your website from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts.">${esc(v0.about || '')}</textarea></label>`}
+    ${p ? `<p class="qs-idea">Your idea: “${esc(p.length > 180 ? p.slice(0, 180) + '…' : p)}”</p>` : `<label>What does your business do? <span class="small" style="font-weight:400">(optional, we build your Funnel from it)</span><textarea name="about" rows="3" maxlength="2000" placeholder="e.g. A unisex salon in Pune. I want more weekend bookings and regular Instagram posts.">${esc(v0.about || '')}</textarea></label>`}
     <p class="qs-line">We’ll set your team up as a <select name="role" aria-label="Type of business" style="display:inline-block;width:auto;padding:6px 10px">${opt}</select>${p ? ' based on what you wrote.' : '.'} Everything else has sensible defaults you can change in Settings.</p>
     <div class="qs-acts"><button class="btn ob-go" type="submit">Go to my dashboard <span aria-hidden="true">→</span></button><button class="btn-ghost" type="button" data-act="qs-skip">Skip</button></div>
     <p class="small" style="margin:0;text-align:center"><button type="button" class="cb-link" data-act="ob-chat">Prefer guided chat with Chief?</button> · <button type="button" class="cb-link" data-act="go" data-screen="setup" data-wiz="1">Step-by-step setup</button></p>
@@ -2405,7 +2405,7 @@ async function quickStart(form) {
   if (!(await consumeLaunchPrompt())) render();
 }
 function website() {
-  return `<div class="wb-head"><h1>Website</h1><p class="sub">Describe your business and get a real website with a lead form and your AI chat assistant. Publish free, or on your own domain.</p></div><div id="wbslot" class="wb-slot" aria-label="Website builder"></div>`;
+  return `<div class="wb-head"><h1>Funnel</h1><p class="sub">Describe your business and get a real Funnel: a page with a lead form and your AI chat assistant. Publish free, or on your own domain.</p></div><div id="wbslot" class="wb-slot" aria-label="Funnel builder"></div>`;
 }
 function placeWb() {
   const slot = document.getElementById('wbslot');
@@ -2414,7 +2414,7 @@ function placeWb() {
   if (!wbFrame || wbIdea || wbOpen) {
     const src = '/website?embed=1' + (wbIdea ? '&idea=' + encodeURIComponent(wbIdea) : '') + (wbOpen ? '#/site/' + wbOpen : '');
     wbIdea = ''; wbOpen = '';
-    if (!wbFrame) { wbFrame = document.createElement('iframe'); wbFrame.className = 'wb-frame'; wbFrame.title = 'Website builder'; wbFrame.setAttribute('allow', 'clipboard-write'); document.body.appendChild(wbFrame); }
+    if (!wbFrame) { wbFrame = document.createElement('iframe'); wbFrame.className = 'wb-frame'; wbFrame.title = 'Funnel builder'; wbFrame.setAttribute('allow', 'clipboard-write'); document.body.appendChild(wbFrame); }
     wbFrame.src = src;
   }
   const r = slot.getBoundingClientRect();
@@ -2435,7 +2435,7 @@ function crmPipeline() {
     return `<section class="pipe-col" aria-label="${esc(title)}"><h3>${esc(title)} <span class="small">${list.length}</span></h3>${list.slice(0, 40).map((l) => `<button class="pipe-card" type="button" data-act="lead-open" data-id="${l.id}"><b>${esc(l.name)}</b>${l.demo ? ' <span class="pill">SAMPLE</span>' : ''}<span class="small">${esc(l.channel || '')}${l.phone ? ' · ' + esc(ph(l.phone)) : ''}</span>${l.message ? `<span class="small">“${esc(String(l.message).slice(0, 80))}”</span>` : ''}${l.due ? '<span class="small" style="color:#b42318">Follow-up due</span>' : ''}</button>`).join('') || '<p class="small">None</p>'}</section>`;
   }).join('');
   const lost = ((state.flow && state.flow.leads) || []).filter((l) => l.stage === 'lost').length;
-  return `<p class="sub">Every lead of ${esc(state.biz || 'your business')}. Website chats and form enquiries start in <b>New enquiry</b>. Open a card to move it on, ${esc(bookAct().toLowerCase())} or draft a message.</p>
+  return `<p class="sub">Every lead of ${esc(state.biz || 'your business')}. Funnel chats and form enquiries start in <b>New enquiry</b>. Open a card to move it on, ${esc(bookAct().toLowerCase())} or draft a message.</p>
     <div class="primary-row"><button class="btn" type="button" data-act="modal" data-kind="enquiry">+ New enquiry</button></div>
     <div class="pipe">${cols}</div>${lost ? `<p class="small">${lost} lost lead${lost === 1 ? '' : 's'} not shown.</p>` : ''}`;
 }
@@ -2451,10 +2451,10 @@ function crmInbox() {
   if (Date.now() - (inbox.at || 0) > 20000) loadInbox();
   const list = inbox.conversations || [];
   const ai = inbox.siteChatAi !== false;
-  const head = `<p class="sub">Chats from your website${ai ? ', answered by your AI assistant (marked AI). It hands over to you when unsure' : '. The AI assistant is off: visitors are told the team will reply'}. Replies by WhatsApp, SMS or email are drafted for your approval.</p>
-    <div class="row-actions"><button class="btn-ghost" type="button" data-act="inbox-refresh">Refresh</button><button class="btn-ghost" type="button" data-act="sitechat-toggle" data-on="${ai ? '0' : '1'}">${ai ? 'Turn website chat AI off' : 'Turn website chat AI on'}</button></div>`;
+  const head = `<p class="sub">Chats from your Funnel${ai ? ', answered by your AI assistant (marked AI). It hands over to you when unsure' : '. The AI assistant is off: visitors are told the team will reply'}. Replies by WhatsApp, SMS or email are drafted for your approval.</p>
+    <div class="row-actions"><button class="btn-ghost" type="button" data-act="inbox-refresh">Refresh</button><button class="btn-ghost" type="button" data-act="sitechat-toggle" data-on="${ai ? '0' : '1'}">${ai ? 'Turn Funnel chat AI off' : 'Turn Funnel chat AI on'}</button></div>`;
   if (inbox.error) return head + `<p class="err">${esc(inbox.error)}</p>`;
-  if (!list.length) return head + '<p class="small">No conversations yet. When someone uses the chat on your website, it shows here.</p>';
+  if (!list.length) return head + '<p class="small">No conversations yet. When someone uses the chat on your Funnel, it shows here.</p>';
   return head + list.map((c) => `<details class="inbox-c"${c === list[0] ? ' open' : ''}><summary><b>${esc(c.name)}</b> <span class="small">${esc(c.channel)}${c.phone ? ' · ' + esc(ph(c.phone)) : ''} · ${esc(when(new Date(c.at).toISOString()))}</span></summary>
     <div class="inbox-log">${c.messages.map((m) => `<div class="im ${m.dir}"><span>${esc(m.body)}</span><small>${m.dir === 'out' ? (m.ai ? 'AI' : 'Team') : 'Visitor'} · ${esc(when(new Date(m.at).toISOString()))}</small></div>`).join('')}</div>
     <div class="row-actions">${c.leadId ? `<button class="btn" type="button" data-act="lead-open" data-id="${c.leadId}">Open lead</button><button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-lead="${c.leadId}">Draft message</button>` : c.patientId ? `<button class="btn-ghost" type="button" data-act="modal" data-kind="msg" data-patient="${c.patientId}">Draft message</button>` : ''}${c.patientId ? `<button class="btn-ghost" type="button" data-act="modal" data-kind="appointment" data-patient="${c.patientId}">${esc(bookAct())}</button>` : ''}</div></details>`).join('');
@@ -2525,7 +2525,7 @@ const actPill = (a) => {
 const actList = (a) => (a && a.recent && a.recent.length ? `<p class="small"><b>Activity</b></p>${a.recent.map((e) => `<p class="small">${esc(e.text)}</p>`).join('')}` : '<p class="small"><b>Activity:</b> nothing sent to, or received from, this person yet.</p>');
 function crm() {
   const tab = tabs.crm || 'people';
-  const bar = `<h1>CRM</h1>${tabBar('crm', [['people', 'People'], ['pipeline', 'Pipeline'], ['inbox', 'Website Chats'], ['socialinbox', 'Social & WA Inbox', ixWaiting() || '']])}`;
+  const bar = `<h1>CRM</h1>${tabBar('crm', [['people', 'People'], ['pipeline', 'Pipeline'], ['inbox', 'Funnel Chats'], ['socialinbox', 'Social & WA Inbox', ixWaiting() || '']])}`;
   if (tab === 'pipeline') return bar + crmPipeline();
   if (tab === 'inbox') return bar + crmInbox();
   if (tab === 'socialinbox') return bar + inboxPage();
@@ -2543,7 +2543,7 @@ function crm() {
   };
   const canPick = (r) => String(r.phone || '').replace(/\D/g, '').length >= 10 && !(ACT.rows[r.key] && ACT.rows[r.key].optOut);
   const extra = ACT.extra.filter((x) => (!q || (x.name + ' ' + x.handle + ' ' + x.phone + ' ' + x.email).toLowerCase().includes(q)) && (!ACT.filter || actHas(x, ACT.filter)));
-  return `${bar}<p class="sub">${/^leads?$/i.test(Lb().whoSingular || '') ? 'Every lead' : 'Every ' + esc(Lb().whoSingular || 'customer') + ' and lead'} of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices, and what happened with each person. Website chats are in Website Chats; leads by stage in Pipeline.</p>
+  return `${bar}<p class="sub">${/^leads?$/i.test(Lb().whoSingular || '') ? 'Every lead' : 'Every ' + esc(Lb().whoSingular || 'customer') + ' and lead'} of ${esc(state.biz || 'your business')} in one place: contact details, ${esc(visitWord())}s, invoices, and what happened with each person. Funnel chats are in Funnel Chats; leads by stage in Pipeline.</p>
     <div class="primary-row"><button class="btn big" type="button" data-act="modal" data-kind="enquiry">+ New enquiry</button><button class="btn big" type="button" data-act="modal" data-kind="appointment" data-new="1">+ New ${esc(Lb().whoSingular || 'customer')}</button><button class="btn-ghost big" type="button" data-act="crm-bulk" title="Tick people in the list first">Message ticked people</button></div>
     <label class="crm-search">Search<input data-crm-q value="${esc(crmQ)}" placeholder="Name, phone or email" autocomplete="off"></label>
     <label class="crm-search">Show<select data-crm-filter>${ACT_FILTERS.map(([v, l]) => `<option value="${v}" ${ACT.filter === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
@@ -2763,7 +2763,7 @@ function marketingGuide() {
   const svc = R.split((state.profile || {}).services)[0] || 'SEO';
   const S = [
     ['Lead generation', now, 'Front Desk › Pipeline',
-      ['Press <b>+ New enquiry</b> for a call, referral or a message. Pick the channel (Website, WhatsApp, LinkedIn, Meta Ads, Instagram, Referral).', (state.waqrAvailable === false ? 'WhatsApp connection is coming soon; until then add WhatsApp enquiries with + New enquiry.' : 'Connect WhatsApp in Settings › Integrations (free, by QR).') + ' New messages show on top of the Pipeline: press <b>Accept</b> to make the sender a lead.', state.formPath ? 'Put your booking form link on your website. Entries arrive in the Pipeline by themselves.' : 'Your website booking form sends entries straight into the Pipeline.', 'An existing client who enquires again is added to their own record, not as a duplicate.'],
+      ['Press <b>+ New enquiry</b> for a call, referral or a message. Pick the channel (Website, WhatsApp, LinkedIn, Meta Ads, Instagram, Referral).', (state.waqrAvailable === false ? 'WhatsApp connection is coming soon; until then add WhatsApp enquiries with + New enquiry.' : 'Connect WhatsApp in Settings › Integrations (free, by QR).') + ' New messages show on top of the Pipeline: press <b>Accept</b> to make the sender a lead.', state.formPath ? 'Put your booking form link on your Funnel or your own website. Entries arrive in the Pipeline by themselves.' : 'Your Funnel booking form sends entries straight into the Pipeline.', 'An existing client who enquires again is added to their own record, not as a duplicate.'],
       'A bakery owner in Pune messages on WhatsApp: “Need Instagram marketing for Diwali orders.” Press Accept.',
       'Every lead is in one list with name, phone, channel, what they want, score and stage.',
       'No lead stays on “New enquiry” for more than a day. Ask Chief: “pipeline”.'],
@@ -2855,7 +2855,7 @@ function guidePage() {
     [`${W.won}`, `Press <b>${esc(W.closeYes)}</b> when it is agreed, then <b>${esc(W.invoice)}</b>. A thank-you with a review and referral request is ready to approve.`],
     ['Leads that go quiet', 'Three follow-ups without an answer move a lead to monthly nurturing. Mark a lead <b>Lost</b> with the reason. If someone says stop, press <b>Customer said stop</b> and no more messages are drafted.']); }
   if (isRE()) steps.splice(0, steps.length,
-    ['An enquiry comes in', 'Website, WhatsApp, Facebook, Instagram, LinkedIn, a call or a walk-in. Front Desk › <b>+ New enquiry</b>, or press <b>Accept</b> on a WhatsApp message. If the number is already a lead, the enquiry is added to that lead. No duplicates.'],
+    ['An enquiry comes in', 'Your Funnel, WhatsApp, Facebook, Instagram, LinkedIn, a call or a walk-in. Front Desk › <b>+ New enquiry</b>, or press <b>Accept</b> on a WhatsApp message. If the number is already a lead, the enquiry is added to that lead. No duplicates.'],
     ['Collect what the buyer wants', 'Open the lead in Front Desk › <b>Pipeline</b> and fill budget, locations, BHK, size and when they want to buy. If something is missing, a message asking for it is drafted for you.'],
     ['Properties are matched and ranked', 'On <b>Save and find properties</b> the lead is checked against your Catalogue (Front Desk › Catalogue): available, within 10% of budget, right area, right BHK. Best fit first. If nothing fits, you are told which wish blocks it and a message asking the buyer to adjust is drafted.'],
     ['The lead is scored: Hot, Warm or Cold', 'Budget fit, urgency, complete details, WhatsApp consent and interest give a score out of 100. <b>Hot</b> (70+): act today. <b>Warm</b> (40–69): follow up every 3 days. <b>Cold</b>: one check-in a month.'],
@@ -2898,7 +2898,7 @@ function creditCue() {
 }
 const credN = (x) => Number(x || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const CRED_WHAT = { grant: 'Credits added', usage: 'AI use', recharge: 'Recharge', adjust: 'Adjustment', plan: 'Plan credits' };
-const CRED_CLS = { simple: 'chat', vision: 'image', build: 'website / agent work', hard: 'hard reasoning' };
+const CRED_CLS = { simple: 'chat', vision: 'image', build: 'Funnel / agent work', hard: 'hard reasoning' };
 // METER: Usage & plan while credit metering is on: plan + top-up buckets, renewal, credits per action this period, price list.
 function setMeterUsage(c) {
   const u = c.usage || {}, b = u.balance || {}, pl = u.plan || {}, per = u.period || {};
@@ -2964,8 +2964,8 @@ async function loadUsage() {
 }
 let dnsText = '', domApproval = '';
 function setDomains() {
-  return `<h2>Domains</h2><p class="sub">Each website connects its own domain. Open <b>Website › Domain</b>: we show the DNS records to add at your domain provider (GoDaddy, Hostinger, BigRock…) and switch the domain on once they point to us. Until then every published site is live for free at its own /s/ link.</p>
-    <div class="row-actions"><button class="btn" type="button" data-act="go" data-screen="website">Open Website</button></div>`;
+  return `<h2>Domains</h2><p class="sub">Each Funnel connects its own domain. Open <b>Funnel › Domain</b>: we show the DNS records to add at your domain provider (GoDaddy, Hostinger, BigRock…) and switch the domain on once they point to us. Until then every published Funnel is live for free at its own /s/ link.</p>
+    <div class="row-actions"><button class="btn" type="button" data-act="go" data-screen="website">Open Funnel</button></div>`;
 }
 function setUsage() {
   if (!usageLive) { loadUsage(); return '<p class="small">Loading usage…</p>'; }
@@ -2973,12 +2973,12 @@ function setUsage() {
   const u = usageLive.usage || {}, p = usageLive.provider || {}, k = usageLive.aiKey || {};
   if (aiIncluded()) { // one story: AI is included and paid with credits. No key, no model names, no dollars.
     // QA 8 Dec 2026 (item 8 / re-test F): each job says what it was, the agent rows add up to the total, times in IST
-    const JOB = { chief: 'Chief reply', kb: 'Knowledge search', website: 'Website build', site: 'Website build', social: 'Social post', followup: 'Follow-up draft', recall: 'Follow-up draft', reviews: 'Review request', insights: 'Weekly summary', billing: 'Invoice', front: 'Front Desk reply', image: 'Picture for a post' };
+    const JOB = { chief: 'Chief reply', kb: 'Knowledge search', website: 'Funnel build', site: 'Funnel build', social: 'Social post', followup: 'Follow-up draft', recall: 'Follow-up draft', reviews: 'Review request', insights: 'Weekly summary', billing: 'Invoice', front: 'Front Desk reply', image: 'Picture for a post' };
     const job = (r) => JOB[String(r.agent || r.name || '').toLowerCase()] || (String(r.name || '').length > 2 ? r.name + ' job' : 'AI job');
     const at = (t) => { const d = new Date(Number(t) || Date.parse(t)); return isNaN(d) ? '' : d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST'; };
     const runs = (u.runs || []).slice(0, 25).map((r) => `<tr><td>${esc(job(r))}</td><td>${esc(at(r.at))}</td></tr>`).join('');
     const ag = (u.byAgent || []).filter((r) => r.calls), sumA = ag.reduce((a, r) => a + Number(r.calls || 0), 0), rest = Math.max(0, Number(u.calls || 0) - sumA);
-    const byA1 = ag.map((r) => `<tr><td><b>${esc(job(r))}</b></td><td>${esc(r.calls)}</td></tr>`).join('') + (rest ? `<tr><td><b>Other jobs</b> <span class="small">(website, drafts, summaries)</span></td><td>${rest}</td></tr>` : '');
+    const byA1 = ag.map((r) => `<tr><td><b>${esc(job(r))}</b></td><td>${esc(r.calls)}</td></tr>`).join('') + (rest ? `<tr><td><b>Other jobs</b> <span class="small">(Funnel, drafts, summaries)</span></td><td>${rest}</td></tr>` : '');
     return `<h2>AI usage</h2><p class="sub">AI is included in your plan and paid with credits. Your balance and recharges are in <button class="linkbtn" type="button" data-act="tab" data-screen="settings" data-tab="credits">Settings › AI credits</button>. <button class="btn-ghost" type="button" data-act="usage-refresh">Refresh</button></p>
     <div class="kpis"><div class="tile"><div class="k">AI jobs this month</div><div class="v">${esc(u.calls || 0)}</div><div class="hint">Chief and every agent</div></div></div>
     ${byA1 ? `<h2>By job</h2><div class="scroll"><table><thead><tr><th>Job</th><th>AI jobs</th></tr></thead><tbody>${byA1}</tbody></table></div>` : ''}
@@ -3311,7 +3311,7 @@ async function consumeLaunchPrompt() {
   }
   tourAt = -1; chiefTipNow = false; // the Dashboard shows the build progress and meet-your-team cards instead of the tour
   advanced = true; botMode = false; screen = 'dash'; setView('advanced'); startSiteBuild(p);
-  const message = 'Here is my business idea from the home page. My website draft is being built from it. Tell me the first steps to get more leads, appointments or bookings: ' + p;
+  const message = 'Here is my business idea from the home page. My Funnel draft is being built from it. Tell me the first steps to get more leads, appointments or bookings: ' + p;
   chatLog.push({ r: 'u', t: message });
   api('/api/clinic/chat', { message, history: [], welcome: true }).then((d) => { chatLog.push({ r: 'a', t: d.answer }); if (screen === 'chat') render(); }).catch(() => {});
   return true;
@@ -3363,7 +3363,7 @@ async function act(name, el) {
     if (name === 'wb-view') { wbOpen = (wbBuild && wbBuild.id) || ''; if (wbBuild) { wbBuild.seen = true; saveBuild(); } go('website'); return; }
     if (name === 'dismiss-plan-hint') { planHint = ''; try { sessionStorage.removeItem('aidentify_plan_hint'); } catch (e) {} render(); return; }
     if (name === 'inbox-refresh') { inbox = null; render(); return; }
-    if (name === 'sitechat-toggle') { await api('/api/clinic/sitechat', { on: el.dataset.on === '1' }); flash(el.dataset.on === '1' ? 'Website chat AI is on.' : 'Website chat AI is off. Visitors are told the team will reply.'); inbox = null; await reload(); return; }
+    if (name === 'sitechat-toggle') { await api('/api/clinic/sitechat', { on: el.dataset.on === '1' }); flash(el.dataset.on === '1' ? 'Funnel chat AI is on.' : 'Funnel chat AI is off. Visitors are told the team will reply.'); inbox = null; await reload(); return; }
     if (name === 'wb-hide') { if (wbBuild) { wbBuild.hidden = true; saveBuild(); } render(); return; }
     if (name === 'wb-retry') { const p = (wbBuild && wbBuild.prompt) || ''; if (p) startSiteBuild(p); return; }
     if (name === 'quickstart' || name === 'qs-skip') { await quickStart(name === 'quickstart' ? el : null); return; }
@@ -3618,7 +3618,7 @@ async function act(name, el) {
     }
     if (name === 'dom-verify') {
       const out = await api('/api/launch/domain/verify', {});
-      flash(out.verified ? 'DNS matches. The domain now opens your site.' : 'DNS does not match yet.');
+      flash(out.verified ? 'DNS matches. The domain now opens your Funnel.' : 'DNS does not match yet.');
       web = null; render(); return;
     }
     if (name === 'chat-toggle') { chatOpen = !chatOpen; render(); return; }
