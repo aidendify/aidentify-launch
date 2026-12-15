@@ -1169,7 +1169,7 @@ function renderTab(){
   else if(tab==='Suggestions')h=`<div class="sec first"><h2>Suggestions</h2><p class="muted">Once a week, this account’s own timeline is read and turned into a few plain suggestions. Apply saves a draft or a change you still confirm. Nothing is sent.</p></div><div id="cosPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Playbooks')h=`<div class="sec first"><h2>Playbooks</h2><p class="muted">A playbook packages workflows, agent notes, pipeline stages, fields and email templates. Preview first. Install only after you confirm. Nothing is turned on or sent.</p></div><div id="pbPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Inbox')h=`<div class="sec first"><h2>Inbox</h2><p class="muted">WhatsApp, SMS, email, Telegram and Slack for this account. Your own Telegram and Slack messages go to the Chief. Customer replies wait in Approvals. WhatsApp connects free by QR code; customer messages land in Front Desk › Enquiries.</p></div><div id="inbPage"><p class="muted">Loading…</p></div>`;
-  else if(tab==='Front desk')h=`<div class="sec first"><h2>Front desk</h2><p class="muted">Answers WhatsApp, Telegram, Slack and the website chat from your business profile and FAQs. Replies wait for approval unless you turn on auto within limits. Full auto is not available. A message from a visitor cannot change that.</p></div><div id="fdPage"><p class="muted">Loading…</p></div>`;
+  else if(tab==='Front desk')h=`<div class="sec first"><h2>Front desk</h2><p class="muted">Answers WhatsApp, Telegram, Slack and the Funnel chat from your business profile and FAQs. Replies wait for approval unless you turn on auto within limits. Full auto is not available. A message from a visitor cannot change that.</p></div><div id="fdPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Agency')h=`<div class="sec first"><h2>Agency</h2><p class="muted">Client workspaces stay separate from each other and from other agencies. Mail to a client’s contacts sends only from the Gmail that client connects. Nothing on this page takes a payment.</p></div><div id="agPage"><p class="muted">Loading…</p></div>`;
   else if(tab==='Requests'||tab==='Quotes'){loadReqs();loadA();const team=isTeam();const L=reqs.filter(r=>team||r.by===user.email);
     h=`<div class="sec first"><h2>${team?'Quote requests':'My requests'}</h2>${team?'':`<button class="btn dk" data-act="newReq">${ic('plus',18)} New request</button>`}</div>`+(L.length?`<div class="reqs">${L.map(r=>reqCard(r,team)).join('')}</div>`:`<div class="empty">${team?'No requests yet.':'No requests yet. Use “Request custom agent” to send your first one.'}</div>`)}
@@ -1923,9 +1923,9 @@ function accHitsHtml(){
   if(accErr)return `<p class="err">${esc(accErr)}</p>`;
   if(accHits===null)return '';
   if(!accHits.length)return '<p class="muted">No customer matches that email or site.</p>';
-  return `<table class="tbl" style="margin-top:12px"><thead><tr><th>Account</th><th>Websites</th><th></th></tr></thead><tbody>${accHits.map(a=>`<tr>
+  return `<table class="tbl" style="margin-top:12px"><thead><tr><th>Account</th><th>Funnels</th><th></th></tr></thead><tbody>${accHits.map(a=>`<tr>
     <td><b>${esc(a.name||a.email)}</b><br><small class="mu">${esc(a.email)}</small></td>
-    <td>${(a.sites||[]).length?(a.sites.map(x=>`${esc(x.name||'Site')}${x.slug?` · <code>/s/${esc(x.slug)}</code>`:''} · ${esc(x.status||'')}`).join('<br>')):'No website'}</td>
+    <td>${(a.sites||[]).length?(a.sites.map(x=>`${esc(x.name||'Site')}${x.slug?` · <code>/s/${esc(x.slug)}</code>`:''} · ${esc(x.status||'')}`).join('<br>')):'No Funnel'}</td>
     <td><button class="btn danger sm" data-a="accDel" data-email="${esc(a.email)}" data-name="${esc(a.name||a.email)}">Delete account</button></td>
   </tr>`).join('')}</tbody></table>`;
 }
@@ -1953,7 +1953,7 @@ function custHtml(){
   return `<div class="sec first"><h2>Customers</h2></div>
   <div class="card panel" style="margin:0 0 18px;padding:16px 18px">
     <h3 style="margin:0 0 8px">Delete an account</h3>
-    <p class="muted">Search by email or by a published site address (for example <code>/s/glow-skin-clinic-2</code>). Deleting removes the account and takes its websites offline. Type the email to confirm. This cannot be undone.</p>
+    <p class="muted">Search by email or by a published site address (for example <code>/s/glow-skin-clinic-2</code>). Deleting removes the account and takes its Funnels offline. Type the email to confirm. This cannot be undone.</p>
     <div class="tools" style="margin:8px 0 0"><input id="accQ" type="search" placeholder="Email or /s/site-slug" aria-label="Search by email or site slug" value="${esc(accQ||'')}" style="min-width:280px"><button class="btn sm" data-a="accFind">Find</button></div>
     <div id="accHits">${accHitsHtml()}</div>
   </div>
@@ -3795,7 +3795,7 @@ function wpFace(seed,size=40){
 const wpSeed=a=>(a.avatar&&a.avatar.seed)||(a.kind+':'+a.id);
 /* Mascot family (assets/mascots): the glossy orange bots. Head crops (webp, 2x) for 32px and up, flat SVG under 32px. */
 const WP_MASC=['chief','front-desk','crm','reviews','social','billing','reports','outreach','website','approvals','skills','base'];
-const WP_MASC_NAME={chief:'Chief','front-desk':'Front Desk',crm:'CRM',reviews:'Reviews',social:'Social',billing:'Billing',reports:'Reports',outreach:'Outreach',website:'Website',approvals:'Approvals',skills:'Skills',base:'Helper'};
+const WP_MASC_NAME={chief:'Chief','front-desk':'Front Desk',crm:'CRM',reviews:'Reviews',social:'Social',billing:'Billing',reports:'Reports',outreach:'Outreach',website:'Funnel',approvals:'Approvals',skills:'Skills',base:'Helper'};
 const WP_MASC_BY_NAME=[[/chief|orchestrat/,'chief'],[/front ?desk|reception|enquir/,'front-desk'],[/review|referral|reputation/,'reviews'],[/social|instagram|content/,'social'],[/billing|invoice|payment/,'billing'],[/insight|report|weekly|analytic/,'reports'],[/outreach|whatsapp|campaign|email/,'outreach'],[/website|\bsite\b|web ?page/,'website'],[/approval/,'approvals'],[/follow|recall|retention|crm|\blead|nudge|client/,'crm']];
 const WP_MASC_BY_KIND={formfirst:'front-desk',nudge:'crm',afterjob:'reviews',social:'social',finance:'reports',crm:'crm',support:'front-desk',research:'base',browser:'base',app:'base',changeslip:'billing',openping:'crm',partping:'base'};
 function wpMascotId(a){
