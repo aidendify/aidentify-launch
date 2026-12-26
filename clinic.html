@@ -1252,7 +1252,7 @@ function setupView() {
     <label>CSV file<input name="file" type="file" accept=".csv,text/csv"></label>
     <div>${back(2)} <button class="btn" type="submit">Save import</button> <button class="btn-ghost" type="button" data-act="setup-skip">Skip</button>${/^(dental|aesthetic)$/.test((state && state.role) || '') ? ' <button class="btn-ghost" type="button" data-act="sync-eka">Sync Eka.care</button>' : ''}</div></form>
     ${/^(dental|aesthetic)$/.test((state && state.role) || '') ? '<p class="small">Eka.care stays Available, connect with credentials, until the server has keys. The sample business shows Connected (demo). Sync does not email anyone.</p>' : ''}`;
-  else if (Number(wiz) === 4) body = `<h1>${state && state.waqrAvailable === false && !wa.configured ? 'Your WhatsApp number' : 'Connect WhatsApp'}</h1>${head}<p class="sub">${state && state.waqrAvailable === false && !wa.configured ? 'WhatsApp connection is coming soon. Add your business number now: approved drafts open in WhatsApp on your phone, and nothing is sent until you approve it.' : wa.configured ? 'Official WhatsApp (' + esc(wa.provider) + ') is on. Approved drafts can send the template ' + esc(wa.template) + '. Opt-out is honoured.' : 'No provider key is set. Drafts keep a click-to-chat link. Nothing is sent.'}</p>
+  else if (Number(wiz) === 4) body = `<h1>${state && state.waqrAvailable === false && !wa.configured ? 'Your WhatsApp number' : 'Connect WhatsApp'}</h1>${head}<p class="sub">${state && state.waqrAvailable === false && !wa.configured ? 'Add your business WhatsApp number. Approved drafts open in WhatsApp on your phone with one tap, and you can connect your official WhatsApp Business API (Meta Cloud API or Gupshup) anytime in Settings › Integrations.' : wa.configured ? 'Official WhatsApp (' + esc(wa.provider) + ') is on. Approved drafts can send the template ' + esc(wa.template) + '. Opt-out is honoured.' : 'No provider key is set. Drafts keep a click-to-chat link. Nothing is sent.'}</p>
     <form class="stack" data-act="setup-wa"><label>Business WhatsApp number (10 digits)<input name="phone" required inputmode="numeric" maxlength="16" data-digits10 placeholder="9876543210"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="ack" value="yes" style="width:auto" required> I understand nothing goes out until I approve it.</label>
     <div>${back(3)} <button class="btn" type="submit">Continue</button></div></form>`;
@@ -1486,7 +1486,7 @@ function front() {
 }
 function waInboxHtml() {
   const ib = state.waInbox || { triage: [], threads: [] };
-  if (!state.waqrLinked && !ib.triage.length && !ib.threads.length && state.waqrAvailable === false) return `<p class="small wa-hint">WhatsApp connection is coming soon. Until then, approved drafts open in WhatsApp on your phone, and new customer messages will appear here once it is connected.</p>`; // COS-19 d: matches Settings
+  if (!state.waqrLinked && !ib.triage.length && !ib.threads.length && state.waqrAvailable === false) return `<p class="small wa-hint">One-tap WhatsApp follow-ups are active: approved drafts open directly in WhatsApp on your phone. Connect your official WhatsApp Business API (Meta Cloud API or Gupshup) in Settings › Integrations for automated delivery. <button class="btn-ghost" type="button" data-act="go" data-screen="settings" data-tab="integrations">WhatsApp API setup</button></p>`;
   if (!state.waqrLinked && !ib.triage.length && !ib.threads.length) return `<p class="small wa-hint">Connect your WhatsApp in Settings › Integrations (free, scan a QR code) and new customer messages appear here. <button class="btn-ghost" type="button" data-act="go" data-screen="settings" data-tab="integrations">Connect WhatsApp</button></p>`;
   const cards = ib.triage.map((t) => `<article class="draft wa-new"><b>New contact: ${esc(ph(t.phone))}</b>${t.name ? ' · ' + esc(t.name) : ''} <span class="small">${esc(when(t.at))}${t.count > 1 ? ' · ' + t.count + ' messages' : ''}</span>
       <p>“${esc(t.preview)}”</p>
@@ -1936,8 +1936,12 @@ const INTEGRATIONS = [
   ['cx:linkedin', 'LinkedIn', 'Posts text and a picture as yourself, and checks the picture is on the post. Posting as your company Page needs LinkedIn’s approval first.'],
   ['cx:twitter', 'X (Twitter)', 'Posts with the picture, replies to comments and finds business posts. X charges per post and per read. Free alternative: Post on X (free) on Social Media.'],
 ];
-let integ = null, integBusy = '', integMsg = {}, waq = null, waqPoll = 0;
-async function loadWaq() { try { waq = (await api('/api/channels/whatsapp-qr')).whatsapp_qr || {}; } catch (e) { waq = { error: e.message }; } return waq; }
+let integ = null, integBusy = '', integMsg = {}, waq = null, waApi = null, waqPoll = 0;
+async function loadWaq() {
+  try { waq = (await api('/api/channels/whatsapp-qr')).whatsapp_qr || {}; } catch (e) { waq = { error: e.message }; }
+  try { const ch = await api('/api/channels'); waApi = (ch && ch.channels && ch.channels.whatsapp) || {}; } catch { waApi = {}; }
+  return waq;
+}
 const OWN_ALIAS = { 'cx:twitter': 'x', 'cx:linkedin': 'li' };
 // LinkedIn with your own LinkedIn app: pictures go through LinkedIn's own upload (Composio's tool drops them)
 function liSetup() {
@@ -2026,16 +2030,36 @@ function setIntegrations() {
 }
 // WhatsApp: the free QR link is the main way in. The paid official API is only for bulk marketing.
 function waCard() {
-  const w = waq || {}, api = state.whatsapp || {}, lim = w.limits || { perHour: 20, perDay: 100 };
+  const w = waq || {}, srvApi = state.whatsapp || {}, ownApi = waApi || {}, lim = w.limits || { perHour: 20, perDay: 100 };
+  if (!w.available && !w.linked) {
+    const webhookUrl = location.origin + '/api/channels/whatsapp/webhook';
+    const statusPill = ownApi.connected
+      ? `<span class="pill approved">Connected · Phone ID ${esc(ownApi.phone_number_id || '')}${ownApi.hint ? ' · token ' + esc(ownApi.hint) : ''}</span>`
+      : srvApi.configured
+        ? `<span class="pill approved">Connected · ${esc(srvApi.provider === 'gupshup' ? 'Gupshup' : 'Meta Cloud API')}${srvApi.template ? ' (' + esc(srvApi.template) + ')' : ''}</span>`
+        : `<span class="pill pending">One-tap WhatsApp active · API optional</span>`;
+    const intro = ownApi.connected || srvApi.configured
+      ? '<p class="small">Your official WhatsApp Business API is connected. Approved drafts send directly from your business number, and one-tap WhatsApp links remain available as fallback.</p>'
+      : '<p class="small">Approved drafts open directly in WhatsApp on your phone via one-tap links right now. To send and receive automatically from your business number, connect your official <b>Meta WhatsApp Cloud API</b> credentials below (or Gupshup via support).</p>';
+    return `<div class="draft conn wa-card"><div style="flex:1"><b>WhatsApp Business API</b> <span class="pill">Meta Cloud API · Gupshup</span> ${statusPill}${intro}
+      <form class="stack" data-act="wa-api-save" style="margin-top:10px;max-width:460px">
+        <label>Meta Phone Number ID<input name="phone_number_id" required inputmode="numeric" autocomplete="off" placeholder="e.g. 109988776655443" value="${esc(ownApi.phone_number_id || '')}"></label>
+        <label>Permanent Access Token<input name="access_token" required type="password" autocomplete="off" placeholder="Paste Meta Cloud API access token"></label>
+        <label>App Secret<input name="app_secret" required type="password" autocomplete="off" placeholder="Paste Meta App Secret"></label>
+        <label>Webhook Verify Token <span class="small">(optional — auto-generated if blank)</span><input name="verify_token" autocomplete="off" placeholder="Optional custom verify token"></label>
+        <div class="row-actions"><button class="btn" type="submit">${ownApi.connected ? 'Update WhatsApp API' : 'Save WhatsApp API'}</button>${ownApi.connected ? '<button class="btn-danger" type="button" data-act="wa-api-off">Disconnect API</button>' : ''}</div>
+      </form>
+      <p class="small" style="margin-top:8px">Webhook URL for Meta Developer Dashboard: <code>${esc(webhookUrl)}</code></p>
+      <p class="small">Using Gupshup instead of Meta Cloud API? Contact support with your Gupshup App Name, Source Number, and API Key to activate it.</p></div></div>`;
+  }
   let body;
   if (w.error) body = `<p class="err">${esc(w.error)}</p>`;
   else if (w.linked) body = `<span class="pill approved">Connected · number ending ${esc(String(w.hint || '').replace(/\D/g, ''))}</span><p class="small">Customer messages land in Front Desk › Enquiries. Approved replies and reminders go out from this number, at most ${lim.perHour} an hour and ${lim.perDay} a day. Message yourself to talk to Chief.</p>`;
-  else if (!w.available) body = `<span class="pill pending">Coming soon</span><p class="small">WhatsApp connection is coming soon. Until then, drafts open in WhatsApp on your phone when you approve them.</p>`; // plain wording for customers (QA 8 Dec 2026, item 9)
   else if (w.status === 'qr' && w.qr_image) body = `<p><b>Scan with your business phone:</b> WhatsApp › Settings › Linked devices › Link a device.</p><img class="wa-qr" src="${esc(w.qr_image)}" alt="WhatsApp link code" width="220" height="220"><p class="small" role="status">Waiting for the scan… the code refreshes on its own.</p>`;
   else body = `<span class="pill pending">Not connected</span><p class="small">Link the WhatsApp number your business already uses. Free: no API and no per-message fees.</p>`;
   const btn = w.linked ? `<button class="btn-danger" type="button" data-act="wa-off">Disconnect</button>` : (w.available && !w.error ? `<button class="btn" type="button" data-act="wa-start" ${w.status === 'qr' ? 'disabled' : ''}>${w.status === 'qr' ? 'Waiting for scan…' : 'Connect with QR (free)'}</button>` : '');
   return `<div class="draft conn wa-card"><div><b>WhatsApp (your number)</b> <span class="pill">Free · QR</span>${body}<p class="small rnote">${esc(w.warning || '')}</p>
-      <details><summary class="small">Bulk marketing (official API, paid)</summary><p class="small">${api.configured ? 'Connected: ' + esc(api.provider === 'gupshup' ? 'Gupshup' : 'Meta Cloud API') + ', template ' + esc(api.template || '') + '. Used only when your own number is not linked.' : 'Not set up. For campaigns to many people at once, the official WhatsApp Business API (Meta Cloud API or Gupshup) is required. Meta charges per conversation and needs approved templates. Ask AIdentify support to turn it on for your account.'}</p></details></div>
+      <details><summary class="small">Bulk marketing (official API, paid)</summary><p class="small">${srvApi.configured ? 'Connected: ' + esc(srvApi.provider === 'gupshup' ? 'Gupshup' : 'Meta Cloud API') + ', template ' + esc(srvApi.template || '') + '. Used only when your own number is not linked.' : 'Not set up. For campaigns to many people at once, the official WhatsApp Business API (Meta Cloud API or Gupshup) is required. Meta charges per conversation and needs approved templates. Ask AIdentify support to turn it on for your account.'}</p></details></div>
     <div class="actions">${btn}</div></div>`;
 }
 function connState(c) {
@@ -3521,6 +3545,10 @@ async function act(name, el) {
       if (!confirm('Disconnect WhatsApp? Messages stop being read and sent on this number.')) return;
       await api('/api/channels/disconnect', { which: 'whatsapp_qr' }); await loadWaq(); flash('WhatsApp disconnected.'); await reload(); return;
     }
+    if (name === 'wa-api-off') {
+      if (!confirm('Disconnect WhatsApp Business API? Approved drafts will fall back to one-tap WhatsApp links.')) return;
+      await api('/api/channels/disconnect', { which: 'whatsapp' }); await loadWaq(); flash('WhatsApp Business API disconnected.'); render(); return;
+    }
     if (name === 'wa-triage') { state = await api('/api/clinic/wa/triage', { id: el.dataset.id, decision: el.dataset.decision }); flash(el.dataset.decision === 'accept' ? 'Added as a lead.' : 'Declined. Messages from this number are ignored from now on.'); render(); return; }
     if (name === 'usage-refresh') { usageLive = null; render(); return; }
     if (name === 'credits-refresh') { credLive = null; render(); return; }
@@ -3710,6 +3738,20 @@ async function act(name, el) {
       wizPaste = new FormData(el).get('paste') || '';
       wizCsv = file ? await file.text() : '';
       wiz = 4; screen = 'setup'; flash(wizPaste || wizCsv ? 'Import saved for the last step.' : 'No rows yet. You can add them later.'); render(); return;
+    }
+    if (name === 'wa-api-save') {
+      const f = Object.fromEntries(new FormData(el).entries());
+      const r = await api('/api/channels/whatsapp', {
+        phone_number_id: String(f.phone_number_id || '').trim(),
+        access_token: String(f.access_token || '').trim(),
+        app_secret: String(f.app_secret || '').trim(),
+        verify_token: String(f.verify_token || '').trim() || undefined,
+      });
+      await loadWaq();
+      const vt = r && r.whatsapp && r.whatsapp.verify_token;
+      flash(vt ? 'WhatsApp API saved. Copy your webhook verify token now: ' + vt : 'WhatsApp Business API saved.');
+      render();
+      return;
     }
     if (name === 'setup-wa') {
       const f = Object.fromEntries(new FormData(el).entries());
