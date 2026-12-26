@@ -4,7 +4,7 @@ import { handle, HttpError } from '../lib/backend.js';
 import { mockOn } from '../lib/llm.js';
 import { obsScope, obs, obsDone } from '../lib/obs.js';
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };
 clearPlaceholders(); // ENV-1: a pasted keyyyy placeholder counts as not set (the environment is read per request, so doing it once here is enough)
 
 async function rawBody(req) {
