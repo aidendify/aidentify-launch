@@ -3712,6 +3712,52 @@ async function agActivity(){
       +(a.lastError?'<div style="color:#c0392b"><small>Last error ('+when(a.lastError.at)+'): '+esc(a.lastError.msg)+'</small></div>':'')+'</div>').join(''))}
   catch(e){box('<p>'+esc(e.message||'Could not load activity.')+'</p>')}
 }
+/* CHIEF_RECOVERY_START */
+// Reply recovery: on a phone, a long POST /api/workplace/chat can lose its connection (screen lock, app switch, carrier)
+// even though the server finishes and saves the reply under run_id. Pick that saved reply up from GET /api/agents/run?id=.
+function wpIsNetworkDrop(e){
+  if(!e||e.status||e.recovered)return false; // an HTTP error from the server is a real answer, not a dropped connection
+  if(e.name==='AbortError'||e.code==='cancelled'||e.code==='ABORT_ERR')return false;
+  const msg=String(e.message||e||'');
+  return e instanceof TypeError||/failed to fetch|load failed|network\s?error|network request failed|fetch failed|connection (was )?(lost|closed|reset)|internet connection/i.test(msg);
+}
+async function wpRecoverRun(rid,opt){
+  opt=opt||{};
+  const api=opt.api,now=opt.now||(()=>Date.now()),maxMs=opt.maxMs==null?310000:opt.maxMs,missingMs=opt.missingMs==null?14000:opt.missingMs,gapMs=opt.interval==null?900:opt.interval,onSteps=opt.onSteps;
+  const doc=opt.doc!==undefined?opt.doc:(typeof document!=='undefined'?document:null),win=opt.win!==undefined?opt.win:(typeof window!=='undefined'?window:null);
+  const online=opt.online||(()=>typeof navigator==='undefined'||navigator.onLine!==false);
+  const fail=(message,code,extra)=>{const err=Object.assign({message,code,recovered:true},extra||{});return err};
+  const start=now();let missingSince=null,wake=null,pollFails=0;
+  const onVis=()=>{if((!doc||doc.visibilityState==='visible')&&wake)wake()};
+  const onOn=()=>{if(wake)wake()};
+  if(doc&&doc.addEventListener)doc.addEventListener('visibilitychange',onVis);
+  if(win&&win.addEventListener)win.addEventListener('online',onOn);
+  try{
+    for(;;){
+      if(now()-start>=maxMs)throw fail('Chief may have finished, but this phone lost the connection for too long. Please try again.','recover_timeout');
+      let j=null,bad=false;
+      try{j=await api('/api/agents/run?id='+encodeURIComponent(rid))}
+      catch(e){if(e&&e.status&&e.status!==502&&e.status!==503&&e.status!==504)throw e;bad=true}
+      if(!bad){
+        pollFails=0;
+        const run=j&&j.run;
+        if(run&&run.result&&typeof run.result==='object')return run.result;
+        if(run&&run.error&&run.result===undefined)throw fail(String(run.error),run.errorCode||'run_error',run.errorStatus?{status:run.errorStatus}:{});
+        if(run){missingSince=null;if(onSteps){try{onSteps(run)}catch(_){}}}
+        else if(online()){
+          // the run never showed up after the network came back: the question probably never reached the server
+          if(missingSince==null)missingSince=now();
+          else if(now()-missingSince>=missingMs)throw fail('The connection dropped before this question reached Chief. Please try again.','run_missing');
+        }else missingSince=null;
+      }else{pollFails++;missingSince=null}
+      await new Promise(res=>{const t=setTimeout(()=>{wake=null;res()},gapMs);wake=()=>{clearTimeout(t);wake=null;res()}});
+    }
+  }finally{
+    if(doc&&doc.removeEventListener)doc.removeEventListener('visibilitychange',onVis);
+    if(win&&win.removeEventListener)win.removeEventListener('online',onOn);
+  }
+}
+/* CHIEF_RECOVERY_END */
 async function wpSend(text,retryOf,opt){opt=opt||{};
   let c=wpConv();
   if(!c){c={id:Date.now(),title:text.replace(/\s+/g,' ').slice(0,60),at:Date.now(),msgs:[]};wp.convs.unshift(c);wp.cur=c.id;renderTab()}
@@ -3743,7 +3789,13 @@ async function wpSend(text,retryOf,opt){opt=opt||{};
       const rid='r'+Date.now().toString(36)+secureRandomId().slice(0,8);const pol={on:true};
       wpLive={aid:ag?String(ag.id):'assistant',name:ag?ag.name:'Chief',q:text.slice(0,140),steps:[],m,at:Date.now(),switched:false};wpPcActPaint();
       (async()=>{await new Promise(z=>setTimeout(z,900));while(pol.on&&m.st==='thinking'){try{const j=await SYNC.api('/api/agents/run?id='+rid);if(j.run&&pol.on&&m.st==='thinking'){wpLive.steps=j.run.steps||[];wpPcActPaint();wpLiveFollow();if(!m.t){m.live=j.run.steps;wpStream(m)}}}catch(e){}await new Promise(z=>setTimeout(z,900))}})();
-      const r=await SYNC.api('/api/workplace/chat',{run_id:rid,message:full,history:wpHistWithImages(c,hist),agent_id:ag?ag.id:undefined,tz,app:(ag?appSpec(ag):appSpecAll()).slice(0,9000),apps:wpAppsAll()});
+      let r;
+      try{r=await SYNC.api('/api/workplace/chat',{run_id:rid,message:full,history:wpHistWithImages(c,hist),agent_id:ag?ag.id:undefined,tz,app:(ag?appSpec(ag):appSpecAll()).slice(0,9000),apps:wpAppsAll()})}
+      catch(e){
+        if(ctl.signal.aborted||!wpIsNetworkDrop(e))throw e;
+        // the connection dropped, but the server may still finish: recover the saved reply by run_id
+        r=await wpRecoverRun(rid,{api:(p)=>SYNC.api(p),onSteps:(run)=>{if(pol.on&&m.st==='thinking'){wpLive.steps=run.steps||[];wpPcActPaint();wpLiveFollow();if(!m.t){m.live=run.steps;wpStream(m)}}}});
+      }
       if(r&&r.dataRev!=null)dataRev=Math.max(dataRev,Number(r.dataRev)||0);
       pol.on=false;delete m.live;if(wpLive&&wpLive.m===m){wpLive.steps=r.steps||wpLive.steps;wpLiveFollow(true);wpLive.end=Date.now();wpPcActPaint()}m.src=r.sources||[];m.t=r.answer||'';m.mode=r.mode;m.live=r.live||null;
       if(ag&&r.kb&&r.kb.length)kbAddDocs(ag,r.kb,'learned');
