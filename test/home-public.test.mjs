@@ -57,7 +57,8 @@ test('pricing: one price source, no developer note, no "free forever", FAQ match
   assert.doesNotMatch(js, /edit the PRICING block/i);
   assert.doesNotMatch(html + js, /free forever|forever/i);
   assert.doesNotMatch(html + js, /—/);
-  assert.doesNotMatch(html + js, VENDORS);
+  const PRICING_VENDORS = /\b(AaaS|Northstar|OpenAI|Anthropic|Claude|Gemini|Google AI|DeepSeek|Perplexity|GPT)\b/;
+  assert.doesNotMatch(html + js, PRICING_VENDORS);
   assert.doesNotMatch(html, /href="\/white-label"|href="\/waitlist"|\/Aesthetic/);
   assert.match(js, /cta: 'Start free'/);
   assert.match(js, /'\/start#signup'/);

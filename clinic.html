@@ -628,7 +628,12 @@ let wiz = 1, wizPaste = '', wizCsv = '', wizPhone = '', wizTone = '', wizDrafts 
 let mode = 'signin';
 let authEmail = '', authName = ''; // carried across auth errors and mode switches
 let resetTok = '', notice = '', planHint = '';
-try { planHint = sessionStorage.getItem('aidentify_plan_hint') || ''; } catch (e) {}
+try {
+  const qp = (new URLSearchParams(location.search).get('plan') || '').trim().toLowerCase();
+  if (/^(free|free_byok|standard|premium|agency)$/.test(qp)) { planHint = qp; sessionStorage.setItem('aidentify_plan_hint', qp); }
+  else planHint = sessionStorage.getItem('aidentify_plan_hint') || '';
+} catch (e) {}
+function isByokSignup() { return !!((state && state.plan === 'free_byok') || planHint === 'free_byok' || (ob && ob.plan === 'free_byok')); }
 let err = '';
 let toast = '';
 let staffMe = null; // platform staff (admin / pricing) see the Admin section instead of a customer workspace
@@ -748,6 +753,7 @@ function loginView() {
     ${mode==='signin'?'<button type="button" class="linkbtn small" data-act="mode" data-mode="forgot" style="align-self:flex-end;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Forgot password?</button>':''}
     <div class="err">${esc(err)}</div>
     ${notice?`<p class="small" role="status">${esc(notice)}</p>`:''}
+    ${mode==='create'?`<label>AI setup<select name="signupPlan" data-signup-plan><option value="credits" ${planHint==='free_byok'?'':'selected'}>Included AI credits (no API key needed)</option><option value="free_byok" ${planHint==='free_byok'?'selected':''}>Free (BYOK) with my own OpenRouter API key</option></select></label>`:''}
     <button class="btn" type="submit">${mode==='create'?'Create account':'Sign in'}</button>
     ${mode==='create'?'<p class="small legal-note">By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>':''}
     ${meta.google ? '<div class="auth-divider" aria-hidden="true">or</div><a class="btn-ghost google-signin" href="/api/auth/google/start?next=clinic' + (entryPack() ? '&path=' + encodeURIComponent(entryPack().path) : '') + '"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</a>' : ''}
@@ -767,7 +773,8 @@ function aiProviders() { const l = state && state.aiKey && state.aiKey.providers
 function aiKeyFields(ctx, opts = {}) {
   const k = (state && state.aiKey) || {};
   const provs = aiProviders();
-  const cur = provs.find((p) => p.id === k.provider) || provs[0];
+  const want = (k.source === 'own' ? k.provider : (opts.defaultProvider || k.provider));
+  const cur = provs.find((p) => p.id === want) || provs[0];
   const own = k.source === 'own';
   const model = own ? (k.model || '') : '';
   return `<label>AI provider<select name="provider" data-ai-provider>${provs.map((p) => `<option value="${esc(p.id)}" ${p.id === cur.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
@@ -776,8 +783,8 @@ function aiKeyFields(ctx, opts = {}) {
     <label class="ai-region" ${cur.regions ? '' : 'hidden'}>AWS region<select name="region" data-ai-region>${regionOptions(cur, own && k.provider === cur.id ? k.region : '')}</select></label>
     <label class="model-other" ${modelIsOther(cur, model) ? '' : 'hidden'}>Model id<input name="modelOther" value="${esc(modelIsOther(cur, model) ? model : '')}" placeholder="Exact model id from the provider" autocomplete="off" spellcheck="false"></label>
     <p class="small ai-load-msg" role="status" hidden></p>
-    <label>API key<input name="key" type="password" autocomplete="off" placeholder="${own ? 'Saved ' + esc(k.name || '') + ' key ' + esc(k.hint || '') + '. Paste a new one to replace it' : 'Paste the whole key'}" ${opts.required && !own ? 'required' : ''}></label>
-    <p class="small">The model list fills in from the provider once your key is pasted. The key is checked once, stored encrypted, and only the last 4 characters are shown.</p>`;
+    <label>${opts.openrouterLink ? 'OpenRouter API key' : 'API key'}<input name="key" type="password" autocomplete="off" placeholder="${own ? 'Saved ' + esc(k.name || '') + ' key ' + esc(k.hint || '') + '. Paste a new one to replace it' : (opts.openrouterLink ? 'sk-or-v1-...' : 'Paste the whole key')}" ${opts.required && !own ? 'required' : ''}></label>
+    <p class="small">${opts.openrouterLink ? 'Create or copy your key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. ' : ''}The model list fills in from the provider once your key is pasted. The key is checked once, stored encrypted, and only the last 4 characters are shown.</p>`;
 }
 const liveModels = {}; // provider id -> models loaded from the provider this session
 function modelList(p) { return liveModels[p.id] || p.models || []; }
@@ -820,7 +827,7 @@ const OB_DRAFT = 'aaas_ob_draft';
 const OB_LISTS = { locations: 'location', services: 'services', audience: 'audience', offers: 'offers' };
 let ob = null;
 function obDraft() { try { return JSON.parse(sessionStorage.getItem(OB_DRAFT) || 'null') || {}; } catch (e) { return {}; } }
-function obDraftSave() { if (!ob) return; try { sessionStorage.setItem(OB_DRAFT, JSON.stringify({ step: ob.step, role: ob.role, businessType: ob.businessType, biz: ob.biz, locations: ob.locations, services: ob.services, audience: ob.audience, offers: ob.offers, aiSkipped: ob.aiSkipped })); } catch (e) {} }
+function obDraftSave() { if (!ob) return; try { sessionStorage.setItem(OB_DRAFT, JSON.stringify({ step: ob.step, role: ob.role, businessType: ob.businessType, biz: ob.biz, locations: ob.locations, services: ob.services, audience: ob.audience, offers: ob.offers, aiSkipped: ob.aiSkipped, plan: ob.plan || '' })); } catch (e) {} }
 function obDraftClear() { try { sessionStorage.removeItem(OB_DRAFT); } catch (e) {} }
 function obInit() {
   if (ob) return ob;
@@ -829,7 +836,7 @@ function obInit() {
   ob = { step: 0, role: (state && state.role) || d.role || (ep && ep.id) || '', businessType: d.businessType || p.businessType || '',
     biz: d.biz || (state && state.biz) || '', locations: arr('location', d.locations, p.locations && p.locations.length ? p.locations : (state && state.city)),
     services: arr('services', d.services, p.services), audience: arr('audience', d.audience, p.audience), offers: arr('offers', d.offers, p.offers && p.offers.length ? p.offers.map((o) => o.label) : p.offer),
-    aiSkipped: !!d.aiSkipped, errs: {}, seen: {} };
+    aiSkipped: !!d.aiSkipped, plan: (state && state.plan) || d.plan || (planHint === 'free_byok' ? 'free_byok' : ''), errs: {}, seen: {} };
   // open on the step in the address (?step=3) or the saved one, but never past the first unanswered question
   const steps = obSteps(), want = Number(new URLSearchParams(location.search).get('step')) - 1;
   const target = Number.isInteger(want) && want >= 0 ? want : Number(d.step) || 0;
@@ -844,7 +851,7 @@ function obSteps() {
   return [
     ...(locked ? [] : [{ id: 'role', label: 'Business' }]),
     { id: 'biz', label: 'Name' }, { id: 'city', label: 'Locations' }, { id: 'services', label: 'Services & offers' },
-    { id: 'audience', label: 'Customers' }, ...(meta && meta.credits ? [] : [{ id: 'ai', label: 'AI key' }]), { id: 'review', label: 'Review' }, // with AI credits the platform provides the AI: no key step
+    { id: 'audience', label: 'Customers' }, ...(isByokSignup() || !(meta && meta.credits) ? [{ id: 'ai', label: isByokSignup() ? 'OpenRouter key' : 'AI key' }] : []), { id: 'review', label: 'Review' }, // paid plans use included AI credits; Free (BYOK) prompts for an OpenRouter key
   ];
 }
 function obPacks() { return (state && state.packs) || meta.packs || []; }
@@ -954,6 +961,7 @@ function obKey(n) { return `<span class="ob-n">${n}<span aria-hidden="true">→<
 function obAiLine() {
   const k = (state && state.aiKey) || {};
   if (k.source === 'own') return `Connected · ${k.name || 'your'} key ${k.hint || ''}`;
+  if (isByokSignup()) return 'Free (BYOK): OpenRouter API key required before running AI.';
   if (meta && meta.credits) return 'Included in your plan and paid with credits. No key needed.';
   return 'Not connected yet. Agents stay off until you add a key in Settings › AI & API key.';
 }
@@ -997,8 +1005,12 @@ function profileView() {
     ${step('audience', { q: 'Who do you want to reach?', sub: `Tap the customers that fit, or type your own. Nothing is selected for you. Up to ${L.audience.count}.`,
       html: `${obTagsHtml('audience', 'e.g. ' + ((sug.audience || [])[0] || 'Families nearby'), 'Add a customer group', L.audience.max)}${obErr('audience')}<p class="ob-cheer" data-cheer="audience" aria-live="polite">${esc(obCheer('audience'))}</p>
         <p class="ob-lab2">Recommended for ${esc(kit ? R.clean(ob.businessType).toLowerCase() : (pk && pk.title.toLowerCase()) || 'your business')}</p>${obChips('audience', sug.audience || [])}` })}
-    ${step('ai', { q: 'Connect your AI', sub: 'Agents run on your own key and you pay the provider directly. Press OK to check the key. You can skip this and add it later in Settings › AI & API key.',
-      html: `<div class="ob-ai">${aiKeyFields('profile')}</div><p class="ob-ai-status" data-ai-status role="status" aria-live="polite" hidden></p>${obErr('ai')}` }, { ok: 'Check key & continue', skip: 'Skip for now' })}
+    ${step('ai', isByokSignup()
+      ? { q: 'Connect your OpenRouter API key', sub: 'Your Free (BYOK) plan runs AI on your own OpenRouter key so you never spend platform credits. Paid plans include AI credits with no key needed.',
+          html: `<div class="ob-ai">${aiKeyFields('profile', { required: true, defaultProvider: 'openrouter', openrouterLink: true })}</div><p class="ob-ai-status" data-ai-status role="status" aria-live="polite" hidden></p>${obErr('ai')}` }
+      : { q: 'Connect your AI', sub: 'Agents run on your own key and you pay the provider directly. Press OK to check the key. You can skip this and add it later in Settings › AI & API key.',
+          html: `<div class="ob-ai">${aiKeyFields('profile')}</div><p class="ob-ai-status" data-ai-status role="status" aria-live="polite" hidden></p>${obErr('ai')}` },
+      isByokSignup() ? { ok: 'Verify OpenRouter key & continue', skip: meta && meta.credits ? 'Use included AI credits instead' : '' } : { ok: 'Check key & continue', skip: 'Skip for now' })}
     ${step('review', { q: 'All set? Here’s your team brief.', sub: 'Check it once. Your team is created as soon as you confirm.',
       html: `<dl class="ob-review">${reviewRows.map(([k, v, id]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd><button type="button" class="ob-edit" data-ob="goto" data-to="${id}" aria-label="Edit ${esc(k)}">Edit</button></div>`).join('')}</dl>
       <div class="err">${esc(err)}</div>
@@ -1108,7 +1120,7 @@ async function obCheckKey(form) {
   const f = Object.fromEntries(new FormData(form).entries());
   const box = root.querySelector('[data-ai-status]'); const say = (cls, t) => { if (box) { box.hidden = !t; box.className = 'ob-ai-status ' + cls; box.textContent = t; } };
   const own = state && state.aiKey && state.aiKey.source === 'own';
-  if (!String(f.key || '').trim() && !own) { obSetErr('ai', 'Paste your API key and press OK, or choose “Skip for now”.'); const k = form.querySelector('[name="key"]'); if (k) k.focus(); return false; }
+  if (!String(f.key || '').trim() && !own) { obSetErr('ai', isByokSignup() ? 'Paste your OpenRouter API key to continue on the Free (BYOK) plan.' : 'Paste your API key and press OK, or choose “Skip for now”.'); const k = form.querySelector('[name="key"]'); if (k) k.focus(); return false; }
   say('busy', 'Validating your key with the provider…');
   try {
     const saved = await saveAiFrom({ provider: f.provider, model: f.model, modelOther: f.modelOther, key: f.key, region: f.region });
@@ -1768,17 +1780,18 @@ function setBusiness() {
     </form>`;
 }
 // QA 8 Dec 2026 (items 8/F): with AI included (credits), there is no key to add, no model names and no dollar costs
-const aiIncluded = () => !!(meta && meta.credits) && !((state && state.aiKey && state.aiKey.source) === 'own');
+const aiIncluded = () => !!(meta && meta.credits) && !(state && state.plan === 'free_byok') && !((state && state.aiKey && state.aiKey.source) === 'own');
 function setAi() {
   const k = state.aiKey || { source: 'none' };
   if (aiIncluded()) return `<div class="card stack" style="padding:14px"><b>AI</b><p class="small" role="status"><span class="pill approved">Included</span> AI is included in your plan and paid with credits. You don’t need an API key. See <button class="linkbtn" type="button" data-act="tab" data-screen="settings" data-tab="credits">Settings › AI credits</button> for your balance.</p>
     <details><summary class="small">Use your own AI key instead (optional, advanced)</summary><form class="stack" data-act="ai-key" style="margin-top:8px">${aiKeyFields('settings')}<div><button class="btn" type="submit">Test & save</button></div></form></details></div>`;
   const using = k.source === 'own' ? `Connected: your own ${k.name} key (${k.hint}). Model: ${k.model}. ${k.label || ''}` : (k.label || 'No AI key yet. Agent calls stay off until you save one.');
+  const byokMode = !!(state && state.plan === 'free_byok');
   return `<form class="card stack" data-act="ai-key" style="padding:14px">
-      <b>AI & API key <span class="pill">Optional, advanced</span></b>
+      <b>AI & API key <span class="pill">${byokMode ? 'Free (BYOK) plan' : 'Optional, advanced'}</span></b>
       <p class="small" role="status"><span class="pill ${k.source === 'own' ? 'approved' : 'pending'}">${k.source === 'own' ? 'Connected' : k.source === 'demo' ? 'Demo key' : 'Not connected'}</span> ${esc(using)}</p>
-      ${aiKeyFields('settings')}
-      <div><button class="btn" type="submit">Test & save</button>${k.source === 'own' ? ' <button class="btn-danger" type="button" data-act="ai-key-del">Remove key</button>' : ''}</div>
+      ${aiKeyFields('settings', byokMode ? { defaultProvider: 'openrouter', openrouterLink: true } : {})}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Test & save</button>${k.source === 'own' ? '<button class="btn-danger" type="button" data-act="ai-key-del">Remove key</button>' : ''}${byokMode ? '<a class="btn-ghost" href="/checkout">Upgrade to a paid plan (AI credits included)</a>' : ''}</div>
     </form>`;
 }
 // Integrations: status + Connect / Reconnect / Disconnect for each account, loaded from /api/connectors.
@@ -2405,7 +2418,8 @@ function setCredits() {
     : upi ? `<a class="cred-pack" href="/checkout?pack=${encodeURIComponent(p.id)}"><b>₹${credN(p.inr)}</b><span>${credN(p.credits)} credits</span></a>`
     : `<button class="cred-pack" type="button" disabled><b>₹${credN(p.inr)}</b><span>${credN(p.credits)} credits</span></button>`).join('');
   const pl = c.plan || { plan: 'free', name: 'Free' };
-  const planLine = `<div class="cred-plan"><div><div class="k">Your plan</div><b>${esc(pl.name || 'Free')}</b>${pl.until ? `<span class="small"> · until ${esc(new Date(pl.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>` : ''}</div>${upi ? `<a class="btn" href="/checkout">${pl.plan === 'free' ? 'Upgrade' : 'Renew or change'}</a>` : '<span class="pill pending">UPI coming soon</span>'}</div>`;
+  const byokBanner = pl.plan === 'free_byok' ? `<div class="notice" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0"><span>You are on <b>Free (BYOK)</b>. AI calls run on your own OpenRouter key and do not spend platform credits.</span><span style="flex:1"></span><button class="btn-ghost" type="button" data-act="tab" data-screen="settings" data-tab="ai">Manage OpenRouter key</button></div>` : '';
+  const planLine = `${byokBanner}<div class="cred-plan"><div><div class="k">Your plan</div><b>${esc(pl.name || 'Free')}</b>${pl.until ? `<span class="small"> · until ${esc(new Date(pl.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>` : ''}</div>${upi ? `<a class="btn" href="/checkout">${pl.plan === 'free' || pl.plan === 'free_byok' ? 'Upgrade' : 'Renew or change'}</a>` : '<span class="pill pending">UPI coming soon</span>'}</div>`;
   const rows = (c.history || []).slice(0, 12).map((h) => `<li><div><b>${esc(h.type === 'usage' && h.cls ? cap(CRED_CLS[h.cls] || h.cls) : (CRED_WHAT[h.type] || h.type))}</b><span class="small">${esc(when(new Date(h.t).toISOString()))}${h.note ? ' · ' + esc(h.note) : ''}</span></div><span class="cred-amt ${h.credits > 0 ? 'cred-plus' : ''}">${h.credits > 0 ? '+' : ''}${credN(h.credits)}</span></li>`).join('');
   return `<h2>AI credits</h2>
     <section class="cred-hero${c.balance <= 0 ? ' empty' : c.low ? ' low' : ''}" aria-label="Your AI credits">
@@ -3086,9 +3100,11 @@ async function act(name, el) {
         if (nm.length < 2 || !/\p{L}/u.test(nm)) throw new Error('Enter your name.');
         if (!R.email(f.email).ok) throw new Error(R.MSG.email);
         if (String(f.password || '').length < 8) throw new Error('Use a password of at least 8 characters.');
+        if (f.signupPlan === 'free_byok') { planHint = 'free_byok'; try { sessionStorage.setItem('aidentify_plan_hint', 'free_byok'); } catch (e) {} }
+        else if (f.signupPlan === 'credits' && planHint === 'free_byok') { planHint = ''; try { sessionStorage.removeItem('aidentify_plan_hint'); } catch (e) {} }
         const d = await api('/api/auth/signup', { email: f.email, password: f.password, name: nm });
         // Fewer screens: sign-up opens the session straight away (the server already issued it).
-        if (d && d.token) { token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; authName = ''; skipProfile = false; ob = null; await reload(); if (state && state.role) { screen = 'dash'; applyBot(); render(); } return; }
+        if (d && d.token) { token = d.token; localStorage.setItem('aaas_clinic_token', token); err = ''; notice = ''; authEmail = ''; authName = ''; skipProfile = false; ob = null; if (planHint === 'free_byok') { await api('/api/clinic/plan', { plan: 'free_byok' }).catch(() => {}); } await reload(); if (state && state.role) { screen = 'dash'; applyBot(); render(); } return; }
         mode = 'signin'; err = ''; authEmail = String(f.email || '').trim(); notice = 'Account created. Sign in with your email and password to continue.';
         render(); const pw = document.getElementById('auth-password'); if (pw) pw.focus(); return;
       }
@@ -3163,7 +3179,7 @@ async function act(name, el) {
       if (firstBad >= 0) { const c = obCheck(steps[firstBad].id); obShow(firstBad); obFail(c); throw new Error(c.message || 'One answer still needs fixing.'); }
       const pickRole = state && state.role ? '' : ob.role;
       if (!(state && state.role) && !pickRole) throw new Error(R.MSG.role);
-      const body = { biz: ob.biz, locations: ob.locations, services: ob.services, audience: ob.audience, offers: ob.offers, final: true, role: ob.role };
+      const body = { biz: ob.biz, locations: ob.locations, services: ob.services, audience: ob.audience, offers: ob.offers, final: true, role: ob.role, ...(isByokSignup() ? { plan: 'free_byok' } : {}) };
       if (pickRole === 'other') body.businessType = ob.businessType;
       const building = pickRole ? obBuildStart(R.clean(ob.biz), (((obPacks().find((x) => x.id === pickRole) || {}).agents) || []).filter((a) => a !== 'Owner Insights')) : null;
       try {
@@ -3397,7 +3413,7 @@ root.addEventListener('click', (e) => {
   const steps = obSteps();
   if (b.dataset.ob === 'next') obNext();
   else if (b.dataset.ob === 'back') { obSave(f); ob.locQ = ''; obShow(ob.step - 1); }
-  else if (b.dataset.ob === 'skip') { const k = f.querySelector('[name="key"]'); if (k) k.value = ''; ob.aiSkipped = true; flash('Skipped. Add your AI key later in Settings › AI & API key. Agents stay off until then.'); obShow(ob.step + 1); }
+  else if (b.dataset.ob === 'skip') { const k = f.querySelector('[name="key"]'); if (k) k.value = ''; if (isByokSignup() && meta && meta.credits) { ob.plan = 'free'; planHint = 'free'; try { sessionStorage.setItem('aidentify_plan_hint', 'free'); } catch (e) {} api('/api/clinic/plan', { plan: 'free' }).then((r) => { if (r) state = { ...(state || {}), ...r }; }).catch(() => {}); flash('Switched to included AI credits. No API key needed.'); obShow(ob.step); } else { ob.aiSkipped = true; flash('Skipped. Add your AI key later in Settings › AI & API key. Agents stay off until then.'); obShow(ob.step + 1); } }
   else if (b.dataset.ob === 'goto') {
     const t = steps.findIndex((x) => x.id === b.dataset.to);
     if (t < 0) return;
