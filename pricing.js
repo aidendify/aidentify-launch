@@ -13,6 +13,8 @@ const PRICING = {
   tiers: [
     { id: 'free', name: 'Free', price: 0, credits: Number('{{FREE_CREDITS}}'), oneTime: true, blurb: 'Try it on your own business.', cta: 'Start free',
       features: ['1 website on a free link', 'AI chat widget', 'Lead CRM', 'Chief, your AI manager', 'Approve every follow-up'] },
+    { id: 'free_byok', name: 'Free (BYOK)', price: 0, credits: 0, byok: true, blurb: 'Try AIdentify free with your own OpenRouter key.', cta: 'Start with OpenRouter key',
+      features: ['Use your own OpenRouter API key', '1 website on a free link', 'AI chat widget (starter)', 'Lead CRM (up to 50 leads)', 'Chief, your AI manager', 'Upgrade to a paid plan any time'] },
     { id: 'standard', name: 'Standard', price: Number('{{STANDARD_AMOUNT}}'), credits: Number('{{STANDARD_CREDITS}}'), blurb: 'For one business that wants steady leads.', cta: 'Choose Standard', popular: true,
       features: ['Everything in Free', 'Connect your own domain', 'WhatsApp + email follow-ups', 'Invoices with UPI QR', 'Pay by UPI, no card needed'] },
     { id: 'premium', name: 'Premium', price: Number('{{PREMIUM_AMOUNT}}'), credits: Number('{{PREMIUM_CREDITS}}'), blurb: '5x the credits for growing teams.', cta: 'Choose Premium',
@@ -30,7 +32,7 @@ const PRICING = {
   ],
   credit: '₹1 buys 1 credit. Each AI job uses credits based on its real cost, so a quick chat reply uses a fraction of a credit and building a full website uses a few. Everyone starts with {{FREE_CREDITS}} free credits when they sign up. Unused monthly credits do not roll over; recharge credits last 12 months.',
   faq: [
-    ['Do I need my own AI key?', 'No. AI costs are included in your credits. Advanced users can still add their own key in Settings.'],
+    ['Do I need my own AI key?', 'No for Standard, Premium, Agency, and the Free credit trial: AI costs are included in your credits. If you pick Free (BYOK), you paste your own OpenRouter API key during onboarding and pay OpenRouter directly.'],
     ['Is there a free plan?', 'You can start free: every new account gets {{FREE_CREDITS}} AI credits to try it on your own business, with no card. When they are used up, pick a plan or recharge.'],
     ['What happens when I run out of credits?', 'Your page and chat widget stay online. New AI work pauses until your plan renews or you recharge.'],
     ['Can I change or cancel my plan?', 'Yes, any time. Paid plans are monthly; there is no lock-in.'],
@@ -42,15 +44,20 @@ const PRICING = {
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const withGst = (p) => Math.round(p * (1 + PRICING.gst));
-const signup = (id) => '/start#signup';
+const signup = (id) => id === 'free_byok' ? '/start?plan=free_byok#signup' : '/start#signup';
 function card(t) {
   const per = t.price ? `<span class="per">/month</span>` : '';
-  return `<article class="plan${t.popular ? ' popular' : ''}" id="${esc(t.id)}" data-plan="${esc(t.id)}">
-    ${t.popular ? '<span class="tag">Most popular</span>' : ''}
+  const tag = t.popular ? '<span class="tag">Most popular</span>' : t.byok ? '<span class="tag tag-byok">Bring your own key</span>' : '';
+  const gst = t.price ? `${inr(withGst(t.price))} with 18% GST · No API key needed` : t.byok ? 'No card needed · Uses your OpenRouter key' : 'No card needed';
+  const credLine = t.byok
+    ? '<b>Your OpenRouter key</b> · 0 platform credits used'
+    : `<b>${t.credits.toLocaleString('en-IN')}</b> ${t.oneTime ? 'free AI credits to start' : 'AI credits / month'}${t.workspaces ? ` · <b>${t.workspaces}</b> workspaces` : ''}`;
+  return `<article class="plan${t.popular ? ' popular' : ''}${t.byok ? ' byok' : ''}" id="${esc(t.id)}" data-plan="${esc(t.id)}">
+    ${tag}
     <h3>${esc(t.name)}</h3><p class="plan-blurb">${esc(t.blurb)}</p>
     <p class="amt"><b>${t.price ? inr(t.price) : '₹0'}</b>${per}</p>
-    <p class="gst">${t.price ? `${inr(withGst(t.price))} with 18% GST` : 'No card needed'}</p>
-    <p class="credits"><b>${t.credits.toLocaleString('en-IN')}</b> ${t.oneTime ? 'free AI credits to start' : 'AI credits / month'}${t.workspaces ? ` · <b>${t.workspaces}</b> workspaces` : ''}</p>
+    <p class="gst">${gst}</p>
+    <p class="credits">${credLine}</p>
     <a class="btn ${t.popular ? 'primary' : 'ghost'} block" href="${signup(t.id)}" data-plan-cta="${esc(t.id)}">${esc(t.cta)}</a>
     <ul class="feat">${t.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
   </article>`;
@@ -58,7 +65,7 @@ function card(t) {
 function render() {
   const root = document.getElementById('plans');
   const plans = PRICING.mode === 'single' ? [{ ...PRICING.single, popular: true }] : PRICING.tiers;
-  root.className = 'plans ' + (PRICING.mode === 'single' ? 'one' : 'four');
+  root.className = 'plans ' + (PRICING.mode === 'single' ? 'one' : (plans.length >= 5 ? 'five' : 'four'));
   root.innerHTML = plans.map(card).join('');
   document.getElementById('topups').innerHTML = PRICING.topups.map((t) => `<li><b>${t.credits.toLocaleString('en-IN')} credits</b><span>${inr(t.price)} <small>+ GST</small></span></li>`).join('');
   document.getElementById('creditNote').textContent = PRICING.credit;
