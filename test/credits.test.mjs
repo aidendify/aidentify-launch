@@ -14,7 +14,7 @@ const ADMIN = 'credits-admin@example.com';
 
 // ---------- the pure wallet rules (no server) ----------
 test('plans: the four plans, prices and credits are exactly the ones on the pricing card', () => {
-  assert.deepEqual(SAAS_PLANS.map((p) => p.id), ['free', 'standard', 'premium', 'agency']);
+  assert.deepEqual(SAAS_PLANS.map((p) => p.id), ['free', 'standard', 'premium', 'agency', 'free_byok']);
   assert.deepEqual(SAAS_PLANS.map((p) => p.priceInr), [0, 499, 1499, 4999]);
   assert.deepEqual(SAAS_PLANS.map((p) => p.gstInr), [0, 589, 1769, 5899]);
   assert.equal(gstPrice(499), 589); assert.equal(gstPrice(1499), 1769); assert.equal(gstPrice(4999), 5899);
